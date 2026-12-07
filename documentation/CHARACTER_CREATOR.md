@@ -157,6 +157,6 @@ stay planted and nothing fakes a walk.
   worry, shock and joy, with joy and relief nearly identical in the source. Elisha has no drawn
   expressions wired yet. The concept poster's other expression and hand drawings are illustrative
   and too small to use.
-- **World scale of the riverbank plate.** The painted reeds and leaves are drawn large, and the actors are placed small against them, so in wide shots the plants read as giant and foreground leaves hide the villager's feet. Fixing this means separating near and far vegetation and anchoring plant sizes to an adult's height. Scaling the whole plate is not the fix. It is open.
+- **World scale of the riverbank plate.** The painted reeds and leaves are drawn large, and the actors are placed small against them, so in wide shots the plants read as giant and foreground leaves hide the villager's feet. Fixing this means separating near and far vegetation and anchoring plant sizes to an adult's height as defined in [WORLD_SCALE.md](WORLD_SCALE.md) and `library/world_scale.json`. Scaling the whole plate is not the fix. Runtime scale checks are not implemented yet.
 - **Facing.** Every character faces screen right or the camera, even in exchanges. True facing drawings are still needed for eye lines.
 - **Approval.** David has not listened to or watched any of this. Passing tests is not artistic acceptance.

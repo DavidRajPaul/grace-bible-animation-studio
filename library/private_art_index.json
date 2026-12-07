@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "private_pack": "grace-studio-v06-claude-handoff.zip",
+  "pack_sha256": "cbace2cb5581e31f3fc568aa03cd0aa9dadb2999b1efd52d09d4ee6f82d18d26",
+  "manifest_sha256": "229c0a3126a6091b0c191acb51ae9854fdd1c411469aad9713f186097431af07",
+  "file_count": 127,
+  "concepts": {
+    "female_character_sheet": "four generated character designs, uncalibrated; no female production rigs",
+    "expanded_asset_concept_sheet": "illustrative overview only, not a collection of working rigged assets",
+    "female_motion_preview": "10 s, 1280x720, 30fps, 300 frames, silent, local image deformation; not generic renderer"
+  },
+  "files": {
+    "concepts/existing_expression_references.jpg": {
+      "sha256": "1229fa3c3ffb14142582fcd5ec5a6a786ab33973b46327b5996d2420a2b5d122",
+      "bytes": 237785
+    },
+    "concepts/existing_face_layers.jpg": {
+      "sha256": "a93522d880d3ac6d558412053c242fdc49e5b71cff0d763990ea9551909c3018",
+      "bytes": 174028
+    },
+    "concepts/expanded_asset_concept_sheet.png": {
+      "sha256": "7c6ffb0896de4fcfb6c91448cde1bf5db875fa9b794eaa271554e071cb487f58",
+      "bytes": 2770463
+    },
+    "concepts/female_character_sheet.png": {
+      "sha256": "c7409e1ed001a545d6139d6cff3f8a4863c89a652c6fb9bef4cf544cb0e8230d",
+      "bytes": 2525050
+    },
+    "concepts/female_face_comparison.png": {
+      "sha256": "ad3b67137e31f97fd7b8cb6c824274c753c1136f8f8b76c16d5514cc256dbcc2",
+      "bytes": 605149
+    },
+    "concepts/legacy_mouth_inventory.jpg": {
+      "sha256": "4c4ab37c3d35fd164b4100d871330d279387925fdf4067770244c68c1ca6fc99",
+      "bytes": 82042
+    },
+    "evidence/female_motion_frame.jpg": {
+      "sha256": "454bb72495e5ac218d6bc6c8302a59a93bac00e1c086d8a6cdfcb95d4eb929c9",
+      "bytes": 298542
+    },
+    "evidence/female_motion_preview.mp4": {
+      "sha256": "ac3f0b335e562fc5c2e5b3cb86174b3cedf4b516f953289034e5f276fc932c6e",
+      "bytes": 900343
+    },
+    "evidence/v05_comparison.mp4": {
+      "sha256": "f760cc1ae5e4c1ff4e20b2619267243bbd52a877aa761976bedd666d8a1dd70b",
+      "bytes": 8788291
+    },
+    "tools/female_motion_preview.py": {
+      "sha256": "20f677918c0610aa1af2b2b0a787ce8cbe84de596a696b51d861971e3eeb1bf4",
+      "bytes": 5180
+    }
+  },
+  "original_pack": "approved_pack/",
+  "catalog": "painted_catalog/catalog/catalog.json"
+}

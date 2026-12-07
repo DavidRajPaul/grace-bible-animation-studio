@@ -4,9 +4,19 @@ An open-source, script-driven 2D animation production system for expressive, fam
 
 **Status: experimental (0.6.0).** A generic engine (`studio/`) compiles a screenplay into multi-scene films. It has hierarchical rigs, IK-planted feet, acting clips, real Kokoro voices with Rhubarb lip sync, layered animated environments, props, automatic cameras and native-HD export. Since 0.4 the approved painted Elisha and woodcutter art is animated with mesh-skinned raster rigs, painted-in face acting and a directed 1080×1920 acceptance scene with Kokoro voices and Rhubarb lip sync ([painted-art rigs](documentation/RASTER_RIGS.md)). 0.5 added deterministic wind-driven cloth and hair, and 0.6 adds a first character creator: drawn hand and face substitutions, garment shapes taken from other drawings, rig variants and clips retargeted through a shared skeleton contract ([character creator](documentation/CHARACTER_CREATOR.md)). Nothing has had human listening or visual approval yet. It is not yet a production-ready studio. See [current capabilities](documentation/STATUS.md), [architecture](documentation/ARCHITECTURE.md), [review findings](documentation/AUDIT.md) and [changelog](CHANGELOG.md).
 
+## Painted artwork assembly (experimental)
+
+The [painted asset catalog](documentation/PAINTED_CATALOG.md) resolves a structured cast request into compatible artwork choices and produces a deterministic RGBA drawing plus provenance. Same-geometry palette studies may derive a review-required rig candidate. The private artwork pack is not in Git; complete new anatomy, hand drawings, and facing poses still need calibration.
+
+The [v0.6 maintainer handoff](documentation/V06_HANDOFF.md) records session recovery, the private asset inventory and acceptance milestones. The checksum index is `library/private_art_index.json`. The four female concepts and their silent 10-second motion study are diagnostic artwork, not calibrated rigs.
+
+## Character and environment scale
+
+The [world-scale standard](documentation/WORLD_SCALE.md) and `library/world_scale.json` define consistent metric heights, age-appropriate child designs, body-build variation, environment dimensions and story overrides. This is a required art contract; renderer integration remains pending.
+
 ## Animation production standard
 
-See [Modular artwork and secondary motion](documentation/ASSET_LIBRARY.md) for the next incremental art-library design (planned, not yet implemented).
+See [Modular artwork and secondary motion](documentation/ASSET_LIBRARY.md) for the incremental asset-library design. The v0.5 shared wind and secondary motion are implemented; the v0.6 catalog and new character artwork are under review.
 
 All contributors follow the [shared visual, acting, sound and acceptance rules](documentation/ANIMATION_STANDARD.md). The current Python backend remains supported; Godot 4 is an optional future rendering backend, not a dependency. A production candidate must use approved art, natural recorded voices, verified rig capabilities, cinematic framing and human visual/audio approval. Engine fixtures and animatics are not films.
 

@@ -11,6 +11,13 @@
 - `tests/test_v06.py`: 14 tests. Total: 128.
 - Documentation: `documentation/CHARACTER_CREATOR.md` added. STATUS, AUDIT, ASSET_LIBRARY, RASTER_RIGS, SECONDARY_MOTION (current tail limits 24°/30° and re-rendered figures) and README updated.
 
+### Unreleased — painted asset assembly and character concept handoff
+- Define shared metric scale and age/body diversity profiles in WORLD_SCALE.md and world_scale.json; add private adult/child concept lineup reference. Runtime integration remains pending.
+- Record Claude's independent palette-candidate render, mask defects and derived texture requirement; clarify sheet-specific preview CLI.
+- Added versioned source for a silent female concept motion study, private asset/evidence checksum index, and the v0.6 collaboration and acceptance handoff. New female drawings remain uncalibrated; no new production rig or full cartoon is claimed.
+- Added a compatible family/slot catalog, structured cast request resolver, deterministic artwork composition and provenance records, resource validation and same-geometry rig-candidate generation.
+- Added nine regression tests and a private pilot artwork catalog; no claim of complete new character rigging or production readiness.
+
 ## 0.5.0 — 2026-12-07 (secondary motion, eye lines, coverage, depth)
 - `studio/wind.py`: one shared, time-dependent scene wind. It has a steady breeze, gust envelopes whose front travels across the location, and seeded turbulence. Its value is a pure function of `(t, x)`.
 - `studio/secondary.py`: anchored deformation chains (two or three bones per piece). Each bone is a damped angular spring driven by the wind, attachment inertia, gravity follow and parent follow-through, with per-chain angle limits as collision. The simulation runs once per scene at a fixed 240 Hz with a fixed warm-up, so frames do not depend on order or worker count.

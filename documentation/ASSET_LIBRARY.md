@@ -54,3 +54,15 @@ Do not claim arbitrary mix-and-match characters, wind simulation or a production
 - Drawing substitutions: https://docs.toonboom.com/help/harmony-21/essentials/cut-out-animation/about-swap-drawing.html
 - Multiplane: https://docs.toonboom.com/help/harmony-20/essentials/getting-started/multiplane.html
 - Godot 4 cutout: https://docs.godotengine.org/en/4.2/tutorials/animation/cutout_animation.html
+
+## Concrete painted artwork selection
+
+The experimental `studio.painted_catalog` module now implements family/view/slot-compatible artwork composition, deterministic cast request resolution, resource hash verification and same-geometry rig-candidate generation. See [PAINTED_CATALOG.md](PAINTED_CATALOG.md) for the private catalog commands and known limitations. This complements the existing motion/material manifest; the script compiler still needs integration. Palette masks are not articulated wardrobe layers.
+
+## v0.6 art expansion and recovery
+
+The private handoff includes four female concepts with distinct garment silhouettes, a facial-design comparison and an expanded asset concept poster. These images are design targets, not separated interchangeable assets. Prioritize true hand and garment substitutions, one calibrated female base rig, compatible facial changes and reusable painted motion clips before increasing catalog breadth. See [V06_HANDOFF.md](V06_HANDOFF.md) and `library/private_art_index.json`.
+
+## Physical size and character families
+
+Use [WORLD_SCALE.md](WORLD_SCALE.md) and `library/world_scale.json` for metric dimensions, ground/depth anchors, adult and age-specific child defaults, all-gender body-build variation and environment/prop scale. New private lineup is concept art; no newly calibrated rigs are claimed. Add metric manifests and validation incrementally.

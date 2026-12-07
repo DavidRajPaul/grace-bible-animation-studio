@@ -1,0 +1,239 @@
+{
+  "version": 1,
+  "status": "normative_design_pending_renderer_integration",
+  "units": "metres",
+  "adult": {
+    "male": {
+      "default": 1.7,
+      "ordinary_range": [
+        1.52,
+        1.83
+      ]
+    },
+    "female": {
+      "default": 1.6,
+      "ordinary_range": [
+        1.45,
+        1.75
+      ]
+    }
+  },
+  "children": {
+    "note": "Rounded artistic reference anchors informed by WHO growth charts, not clinical cutoffs or ancient population statistics. Interpolate by age; script can override.",
+    "anchors": [
+      {
+        "age": 2,
+        "boy": 0.87,
+        "girl": 0.86
+      },
+      {
+        "age": 3,
+        "boy": 0.96,
+        "girl": 0.95
+      },
+      {
+        "age": 4,
+        "boy": 1.03,
+        "girl": 1.02
+      },
+      {
+        "age": 5,
+        "boy": 1.1,
+        "girl": 1.09
+      },
+      {
+        "age": 6,
+        "boy": 1.16,
+        "girl": 1.15
+      },
+      {
+        "age": 8,
+        "boy": 1.27,
+        "girl": 1.27
+      },
+      {
+        "age": 10,
+        "boy": 1.38,
+        "girl": 1.39
+      },
+      {
+        "age": 12,
+        "boy": 1.49,
+        "girl": 1.51
+      },
+      {
+        "age": 14,
+        "boy": 1.63,
+        "girl": 1.6
+      },
+      {
+        "age": 16,
+        "boy": 1.73,
+        "girl": 1.62
+      }
+    ]
+  },
+  "body_types": [
+    "slender",
+    "average",
+    "athletic",
+    "broad",
+    "fuller",
+    "stocky"
+  ],
+  "age_families": [
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent",
+    "young_adult",
+    "adult",
+    "older_adult"
+  ],
+  "environment": {
+    "short_grass": {
+      "range": [
+        0.03,
+        0.2
+      ],
+      "default": 0.12
+    },
+    "tall_grass": {
+      "range": [
+        0.2,
+        0.45
+      ],
+      "default": 0.3
+    },
+    "flowers": {
+      "range": [
+        0.1,
+        0.6
+      ],
+      "default": 0.25
+    },
+    "reeds": {
+      "range": [
+        0.5,
+        2.5
+      ],
+      "default": 1
+    },
+    "low_bush": {
+      "range": [
+        0.3,
+        0.8
+      ],
+      "default": 0.55
+    },
+    "shrub": {
+      "range": [
+        0.8,
+        2
+      ],
+      "default": 1.2
+    },
+    "small_tree": {
+      "range": [
+        2,
+        5
+      ],
+      "default": 3.5
+    },
+    "mature_tree": {
+      "range": [
+        5,
+        15
+      ],
+      "default": 8
+    },
+    "large_tree": {
+      "range": [
+        15,
+        30
+      ],
+      "default": 20
+    },
+    "rock": {
+      "range": [
+        0.1,
+        0.6
+      ],
+      "default": 0.3
+    },
+    "boulder": {
+      "range": [
+        0.6,
+        2.5
+      ],
+      "default": 1
+    },
+    "door": {
+      "range": [
+        1.7,
+        2.2
+      ],
+      "default": 1.9
+    },
+    "one_storey_house": {
+      "range": [
+        2.5,
+        4
+      ],
+      "default": 3.2
+    },
+    "two_storey_house": {
+      "range": [
+        4.5,
+        7
+      ],
+      "default": 5.5
+    },
+    "tent": {
+      "range": [
+        1.8,
+        3
+      ],
+      "default": 2.3
+    },
+    "seat": {
+      "range": [
+        0.35,
+        0.5
+      ],
+      "default": 0.45
+    },
+    "table": {
+      "range": [
+        0.65,
+        0.85
+      ],
+      "default": 0.75
+    },
+    "staff": {
+      "range": [
+        1.2,
+        1.9
+      ],
+      "default": 1.55
+    },
+    "axe_handle": {
+      "range": [
+        0.45,
+        0.95
+      ],
+      "default": 0.7
+    }
+  },
+  "projection": {
+    "required": [
+      "height_m",
+      "ground_anchor",
+      "depth",
+      "physical_width_m",
+      "asset_family"
+    ],
+    "note": "Measure crown to sole excluding hair volume, hats and props; use same depth-dependent px/m for objects sharing ground. Physical size independent of camera. Existing painted plates require calibration. Rivers, mountains and distant landscapes are location-specific."
+  },
+  "art_status": "New lineup is visual concept; ruler and text are illustrative, JSON is authoritative."
+}
