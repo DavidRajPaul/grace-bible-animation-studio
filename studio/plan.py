@@ -43,19 +43,26 @@ def validate_plan(plan: dict, characters: dict, clips, location, props: dict) ->
         if a["type"] == "reach":
             require(number(a.get("end")) and a["end"] > a["start"], f"{where}: reach needs an end after start")
             tg = a.get("target")
-            require(pair(tg) or tg in actors, f"{where}: reach target must be [x, y] or an actor")
+            require(pair(tg) or (isinstance(tg, str) and tg in actors), f"{where}: reach target must be [x, y] or an actor")
         if a["type"] == "look":
             tg = a.get("target")
-            require(pair(tg) or tg in actors, f"{where}: look target must be [x, y] or an actor")
+            require(pair(tg) or (isinstance(tg, str) and tg in actors), f"{where}: look target must be [x, y] or an actor")
     for name, p in plan.get("props", {}).items():
         require(safe_id(name) and p.get("prop") in props, f"{sid}: prop {name!r} uses unknown prop {p.get('prop')!r}")
         validate_events(name, p.get("events"), set(actors))
-    last = -1.0
+        for event in p["events"]:
+            require(0 <= event["t"] <= dur, f"{sid}: prop {name} event outside scene")
+            if event.get("worn"):
+                require(event["type"] == "attach" and props[p["prop"]].wear is not None, f"{sid}: prop {name} has no wear slot")
+    last = 0.0
+    line_ids = set()
     for i, d in enumerate(plan.get("dialogue", [])):
         where = f"{sid}.dialogue[{i}]"
         require(safe_id(d.get("id")), f"{where}: invalid id")
+        require(d["id"] not in line_ids, f"{where}: duplicate line id")
+        line_ids.add(d["id"])
         require(d.get("actor") is None or d.get("actor") in actors, f"{where}: unknown speaker {d.get('actor')!r}")
-        require(number(d.get("start")) and d["start"] >= last, f"{where}: dialogue must be in time order")
+        require(number(d.get("start")) and 0 <= d["start"] and d["start"] >= last, f"{where}: dialogue must be in time order")
         require(isinstance(d.get("text"), str) and d["text"].strip(), f"{where}: empty text")
         require(number(d.get("duration")) and d["duration"] > 0 and d["start"] + d["duration"] <= dur + 1e-6, f"{where}: line exceeds scene")
         last = d["start"] + d["duration"] - 1e-6
