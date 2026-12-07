@@ -4,6 +4,12 @@ An open-source, script-driven 2D animation production system for expressive, fam
 
 **Status: experimental (0.3.0).** A generic engine (`studio/`) compiles a screenplay into multi-scene films. It has hierarchical rigs, IK-planted feet, acting clips, real Kokoro voices with Rhubarb lip sync, layered animated environments, props, automatic cameras and native-HD export. Its evidence film uses original test characters. The approved pilot characters are not yet rendered on it, and nothing has had human listening or visual approval. It is not yet a production-ready studio. See [current capabilities](documentation/STATUS.md), [architecture](documentation/ARCHITECTURE.md), [review findings](documentation/AUDIT.md) and [changelog](CHANGELOG.md).
 
+## Animation production standard
+
+All contributors follow the [shared visual, acting, sound and acceptance rules](documentation/ANIMATION_STANDARD.md). The current Python backend remains supported; Godot 4 is an optional future rendering backend, not a dependency. A production candidate must use approved art, natural recorded voices, verified rig capabilities, cinematic framing and human visual/audio approval. Engine fixtures and animatics are not films.
+
+The camera compiler now uses actor-size envelopes and sampled walk boundaries rather than one reference height; unresolved screenplay warnings block voiced CLI rendering. These changes require independent visual validation.
+
 ## Pipeline
 
 ```mermaid
@@ -64,6 +70,10 @@ python rendering/render_v2.py --mode release
 ```
 
 `release` is a historical CLI name for the recorded-voice diagnostic, not a publication approval. It checks cue ranges, transcript, WAV hash and timeline, but cannot judge a performance. The Kokoro/Rhubarb path is not verified against real models locally. It still outputs 540×960. The legacy V1 scripts are retained for provenance, not recommended for production.
+
+## Visual acceptance diagnostic
+
+With the privately supplied asset pack extracted under `assets/`, run `python tools/visual_proof.py --root . --out previews/painted_proof.mp4`. This separate 8-second, 540×960 visual study tests an object insert, splash, reaction shot and stable two-shot using the approved painted artwork. It contains ambience only, is clearly marked diagnostic, and is not a render from the generic engine. It does not certify full-body rigging, voice, or native-HD release quality.
 
 ## Project structure
 
