@@ -79,24 +79,30 @@ class Chain:
 def chains_from_manifest(manifest: dict, materials: dict[str, Material]) -> list[Chain]:
     out = []
     bones = manifest["bones"]
+    used_names, used_bones = set(), set()
     for c in manifest.get("chains", []):
         name = c.get("name", "?")
+        require(isinstance(name, str) and name and name not in used_names, "secondary chains need unique names")
+        used_names.add(name)
         require(isinstance(c.get("bones"), list) and c["bones"], f"chain {name}: needs bones")
         for b in c["bones"]:
-            require(b in bones, f"chain {name}: unknown bone {b}")
+            require(isinstance(b, str) and b in bones and b not in used_bones, f"chain {name}: unknown or reused bone {b}")
+            used_bones.add(b)
         for a, b in zip(c["bones"], c["bones"][1:]):
             require(bones[b].get("parent") == a, f"chain {name}: {b} must be a child of {a}")
         anchor = bones[c["bones"][0]].get("parent")
         require(anchor is not None, f"chain {name}: the first bone needs a body parent (the attachment)")
         require(c.get("material") in materials, f"chain {name}: unknown material {c.get('material')!r}")
         require(isinstance(c.get("tip"), list) and len(c["tip"]) == 2, f"chain {name}: needs a tip point")
-        lo, hi = c.get("limits", [-10, 10])
+        limits = c.get("limits", [-10, 10])
+        require(isinstance(limits, (list, tuple)) and len(limits) == 2, f"chain {name}: expected two limits")
+        lo, hi = limits
         require(number(lo) and number(hi) and lo < 0 < hi, f"chain {name}: limits must straddle 0")
         pts = np.array([bones[b]["pivot"] for b in c["bones"]] + [c["tip"]], np.float64)
         seg = np.linalg.norm(np.diff(pts, axis=0), axis=1)
-        require(np.all(seg > 2), f"chain {name}: bone lengths must be > 2 px")
+        require(np.isfinite(pts).all() and np.all(seg > 2), f"chain {name}: bone lengths must be > 2 px")
         w = c.get("weights", [1.0] * len(c["bones"]))
-        require(len(w) == len(c["bones"]), f"chain {name}: one weight per bone")
+        require(isinstance(w, list) and len(w) == len(c["bones"]) and all(number(v) and 0 <= v <= 4 for v in w), f"chain {name}: one finite weight 0..4 per bone")
         fs = c.get("freq_scale", 1.0)
         require(number(fs) and 0.25 <= fs <= 4, f"chain {name}: freq_scale must be 0.25..4")
         out.append(Chain(name, list(c["bones"]), anchor, pts, materials[c["material"]], (float(lo), float(hi)), [float(x) for x in w], float(fs)))
@@ -168,7 +174,11 @@ def simulate(chains: list[Chain], pose_at, wind, world_x_of, fps: int, n_frames:
                 o_[i] += alpha * dt
                 t_[i] += o_[i] * dt
                 # hard guard: never past 1.25x the limit even under a violent pose change
-                t_[i] = min(max(t_[i], lo * 1.25), hi * 1.25)
+                lower, upper = lo * 1.25, hi * 1.25
+                if t_[i] < lower:
+                    t_[i], o_[i] = lower, max(0.0, o_[i])
+                elif t_[i] > upper:
+                    t_[i], o_[i] = upper, min(0.0, o_[i])
                 prev_alpha = alpha
             if not held and (step - warm) % SUBSTEPS == 0:
                 f = (step - warm) // SUBSTEPS
