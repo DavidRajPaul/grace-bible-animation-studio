@@ -1,5 +1,11 @@
 # Changelog
 
+### Unreleased — production direction and framing
+- Added shared animation production standard, contributor handoff rules and a proposed modular asset/secondary-motion design.
+- Improved camera planning using actor-specific heights, action point bounds, and intermediate walk boundaries; eliminated unconditional close-up push-in.
+- Use the render-level warning gate from PR #3; correct portrait close-ups after peer review.
+- Added reproducible painted-art visual diagnostic (8 s, 540×960, 30 fps, ambience only), using private approved assets; not generic-engine or production acceptance evidence.
+
 ### 0.3.0 — independent review follow-up
 - Reject negative or duplicate dialogue starts/IDs, out-of-scene prop events and invalid throw/drift durations; validate numeric prop parameters and wear slots.
 - Bind cached speech to the aligner binary, transcript, voice profile, WAV checksum and measured duration; revalidate cached mouth cues before reuse.

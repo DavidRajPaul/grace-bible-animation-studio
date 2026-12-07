@@ -73,3 +73,7 @@ Prioritize generic scene schema and assets/rig abstraction, actual phoneme/voice
 - Missing recorded-scene gate returned nonzero as expected. Real voice models remain unavailable.
 
 Reproduce smoke test: `python rendering/render_v2.py --mode visual --scene episodes/render_smoke.json --output previews/smoke.mp4`.
+
+## ChatGPT follow-up after PR #1
+
+Merged engine foundation is experimental; green CI does not certify art. Camera framing now estimates envelopes from actual rig heights rather than fixed 300-unit bodies; verify portrait composition with original rigs. Missing hand/leg image layers, real artwork integration, path avoidance, handover contact, independent audio listening and frame-accurate alignment are still open. The separately rendered painted-art diagnostic demonstrates direction, not new-engine rendering. Godot may be evaluated as an optional backend only after repeatable comparison. See ANIMATION_STANDARD.md for acceptance requirements.
