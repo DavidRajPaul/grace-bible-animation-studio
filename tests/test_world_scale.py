@@ -120,8 +120,12 @@ class MetricSceneTests(unittest.TestCase):
         rep = GroundScale(spec, PROF).report()
         self.assertEqual(rep["warnings"], [])
         board = json.loads((REPO / "library" / "scale_boards" / "v06_cast.json").read_text())
+        from tools.scale_board import STATUS
         for f in board["figures"]:
-            self.assertGreater(f["sole_y"], f["crown_y"], f["label"])
+            for st in f.get("status", "concept").split("+"):
+                self.assertIn(st, STATUS, f["label"])
+            if f.get("status") != "planned":   # planned assets have no art yet, only a height
+                self.assertGreater(f["sole_y"], f["crown_y"], f["label"])
             self.assertGreater(f["height_m"], 0.5)
 
 
