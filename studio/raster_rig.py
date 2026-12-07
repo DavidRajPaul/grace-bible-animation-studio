@@ -138,6 +138,12 @@ class FaceState:
         return (q(self.blink, 0.125), q(self.gaze[0], 0.1), q(self.gaze[1], 0.1), q(self.worry, 0.1), q(self.raise_, 0.1),
                 q(self.smile, 0.1), m, self.art_mouth)
 
+    def quantized(self) -> "FaceState":
+        """The state the cache key stands for. Painting from it (not from the first exact state seen)
+        keeps every frame independent of render order and worker cache history."""
+        b, gx, gy, w, r, sm, m, art = self.key()
+        return FaceState(b, (gx, gy), w, r, sm, dict(zip(MOUTH_KEYS, m)), art)
+
 
 def mouth_for(viseme: str, prev: str | None = None, u: float = 1.0) -> dict:
     """Mouth parameters for a viseme, eased in from the previous one over the cue's first frames."""
@@ -550,7 +556,7 @@ class RasterCharacter:
         if hit is not None:
             self._face_cache.move_to_end(key)
             return hit
-        rgb = self._paint_face(st)
+        rgb = self._paint_face(st.quantized())
         lv = [self._premul(np.dstack([rgb, self._face["alpha"]]))]
         for _ in range(3):
             lv.append(cv2.pyrDown(lv[-1]))

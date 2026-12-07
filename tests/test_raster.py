@@ -283,3 +283,12 @@ class DeterminismTests(unittest.TestCase):
         seeds = {subprocess.run([sys.executable, "-c", code], cwd=root, capture_output=True, text=True, check=True,
                                 env={**__import__("os").environ, "PYTHONHASHSEED": h}).stdout.strip() for h in ("1", "2", "3")}
         self.assertEqual(len(seeds), 1)
+
+
+class FaceCacheOrderTests(unittest.TestCase):
+    def test_quantized_state_round_trips_to_same_key(self):
+        from studio.raster_rig import FaceState, mouth_for
+        a = FaceState(blink=0.31, gaze=(0.12, -0.04), worry=0.26, raise_=0.07, smile=-0.33, mouth=mouth_for("C", "B", 0.4))
+        q = a.quantized()
+        self.assertEqual(q.key(), a.key())
+        self.assertEqual(q.quantized(), q)

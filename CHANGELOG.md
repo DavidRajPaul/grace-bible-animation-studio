@@ -14,6 +14,7 @@
 - Validate shot coverage, finite camera geometry and even output dimensions; guard full-film renders from missing speech and unsupported partial modes. Decode candidate before replacing the final local MP4.
 - Add shot coverage regression test. The approved-art acceptance scene was re-rendered after these changes (private evidence); art, voice listening and full-body movement remain unapproved.
 - Seed per-actor blinks and idle sway with a stable CRC32 instead of Python's per-process salted `hash()`, so the same plan renders identical frames in every run (regression test added).
+- Paint cached face states from their quantized key, so a frame no longer depends on which nearby face state a worker happened to cache first (render order independence verified across a worker pool and a reversed single-process pass).
 
 ### Production direction and framing (PR #2, merged before 0.4)
 - Added shared animation production standard, contributor handoff rules and a proposed modular asset/secondary-motion design.
