@@ -145,6 +145,7 @@
  "parts": [
   {
    "name": "body",
+   "under_soft_edge": ["head"],
    "z": 0,
    "mesh_step": 12,
    "falloff": 30,

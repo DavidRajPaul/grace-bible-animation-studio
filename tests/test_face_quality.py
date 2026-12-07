@@ -215,3 +215,20 @@ class BeardMouthTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SoftEdgeBodyTests(unittest.TestCase):
+    def test_under_soft_edge_is_opt_in_and_validated(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            pack, m = make_pack(root)
+            m["parts"][0]["under_soft_edge"] = ["nope"]
+            (root / "fig.json").write_text(json.dumps(m))
+            with self.assertRaises(ManifestError):
+                load_rig(root / "fig.json", pack)
+            m["parts"][0]["under_soft_edge"] = ["head"]
+            (root / "fig.json").write_text(json.dumps(m))
+            r = load_rig(root / "fig.json", pack)
+            # limbs are never rebuilt under: moving the arm away leaves no strip of paint where it was
+            fr = render(r, {"shoulder_r.rot": -80}, FaceState(art_mouth=True))
+            self.assertLess(float(fr[20 + 120:20 + 148, 40 + 84:40 + 97].max()), 0.02)
