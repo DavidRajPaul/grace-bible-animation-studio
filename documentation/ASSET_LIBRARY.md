@@ -13,6 +13,12 @@ These are implemented only for the current episode's cast. See [SECONDARY_MOTION
 - more wardrobe, hands and facing views;
 - any drawn substitution (none exist yet; poses without art are refused).
 
+## Added in 0.6 (character creator)
+- Drawing substitutions (`swaps`) for hands and whole-face expressions, garment `overlay` parts cut from another hashed drawing, rig variants with `extends`, and baked facial `features`.
+- Skeleton contract `library/skeletons/painted_biped_v1.json` and retargetable painted clips in `library/painted_clips/`.
+- Manifest entries for the young villager and its shawl and almond-face variants (concept art, pending approval), Elisha's `point` hand as art, and the woodcutter's `worry`, `shock` and `joy` expressions.
+- Details, commands and limits: [CHARACTER_CREATOR.md](CHARACTER_CREATOR.md).
+
 ## Principle
 Build a curated, reusable art library, not a random character generator. Professional 2D rigs combine layered drawings, bone/curve deformation, drawing substitutions and hand-authored key poses. Not every fold or strand needs a separate sprite. Split only what moves, changes depth or is swapped. Reuse animation controls and compatible parts; preserve individual identity, anatomy and costume.
 

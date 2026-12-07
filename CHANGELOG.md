@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.0 — 2026-12-07 (character creator, first slice)
+- `studio/raster_rig.py`: drawing substitutions (`swaps`, slots `hand.<side>` and `face`) composited onto the base layer on the same mesh; garment `overlay` parts cut from another SHA-256-checked drawing and fitted by 2 or 3 points; `extends` rig variants; baked `features`; expression faces with per-face eye, brow and mouth calibration; per-eye lid colours sampled from the surrounding skin; `fill_color` with `always`. Separation cache version v11.
+- `studio/cutout.py` and `tools/extract_concept_character.py`: lift one character off a flat-paper concept sheet into a private, hashed cut-out with a provenance record.
+- `studio/painted_clips.py`, `library/skeletons/painted_biped_v1.json` and `library/painted_clips/`: a skeleton contract with capabilities and six additive clips retargeted per rig (gain and limits). Clips that need missing capabilities are refused (`walk_cycle`: no rig has legs).
+- Rigs: `young_villager` (veil and braid chains), `young_villager_shawl` (garment shape from the village mother drawing) and `young_villager_almond` (eyes, brows and nose from the mature woman drawing), all from concept art and pending approval. Elisha gets the drawn `point_up_r` hand; the woodcutter gets drawn `worry`, `shock` and `joy` faces.
+- Scenes: `face.expression` and drawn hand swaps in plans; `clips` per actor. `projects/v06_character_showcase` (13.5 s, 1920×1080) and `projects/v06_retarget_lineup` (8 s).
+- `tools/rig_preview.py`: calibration sheet with rest pose, rebuilt body and test poses.
+- `tests/test_v06.py`: 14 tests (116 total).
+- Documentation: `documentation/CHARACTER_CREATOR.md` added. STATUS, AUDIT, ASSET_LIBRARY, RASTER_RIGS, SECONDARY_MOTION (current tail limits 24°/30° and re-rendered figures) and README updated.
+
 ## 0.5.0 — 2026-12-07 (secondary motion, eye lines, coverage, depth)
 - `studio/wind.py`: one shared, time-dependent scene wind. It has a steady breeze, gust envelopes whose front travels across the location, and seeded turbulence. Its value is a pure function of `(t, x)`.
 - `studio/secondary.py`: anchored deformation chains (two or three bones per piece). Each bone is a damped angular spring driven by the wind, attachment inertia, gravity follow and parent follow-through, with per-chain angle limits as collision. The simulation runs once per scene at a fixed 240 Hz with a fixed warm-up, so frames do not depend on order or worker count.

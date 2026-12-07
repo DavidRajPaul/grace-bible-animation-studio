@@ -117,4 +117,4 @@ The supplied mobile copy decoded all 420 frames (14.0 s, 30 fps, 512×910); meas
 ## Found while building 0.5 (secondary motion)
 - The pack's `head.png` mask contains the woodcutter's headband tails, and its `gesture_arm.png` for Elisha covers the top of the shawl. Moving cloth therefore has to be lifted out (`cut_from`, `subtract`), and the paint under it has to be rebuilt.
 - The 0.4 under-body inpaint used the pixels of the removed part (and white transparent background) as sources. A swinging shawl then revealed red or white smears. Fixed for rigs with moving cloth (`hide_source`, `fill_color`). Existing 0.4 rigs without cloth layers keep their previous separation.
-- Open: the tails show faint ink remnants beyond about 30°. Tail B exceeded its 40° soft limit in the gust (max 47.7°, inside the hard guard). Angle limits are not true collision.
+- Open: the tails show faint ink remnants beyond about 30°. With the current limits (24° soft, 30° hard) tail B reaches 29.6° and rests against its stop for 88 frames of the gust. Angle limits are not true collision.

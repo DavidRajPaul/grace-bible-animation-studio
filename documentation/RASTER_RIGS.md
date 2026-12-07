@@ -5,6 +5,8 @@ shapes. It sits beside the vector engine from 0.3. Both share voice recording (`
 lip-sync validation, audio mixing and loudness mastering, and they follow the same
 [animation standard](ANIMATION_STANDARD.md).
 
+0.6 adds drawing substitutions, garment overlays, rig variants, a skeleton contract and retargeted clips on the same renderer: see [CHARACTER_CREATOR.md](CHARACTER_CREATOR.md).
+
 ## Pipeline
 
 ```mermaid

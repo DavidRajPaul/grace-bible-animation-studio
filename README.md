@@ -2,7 +2,7 @@
 
 An open-source, script-driven 2D animation production system for expressive, family-friendly cartoon films. The long-term goal is to transform a structured story into a complete animated film using reusable artwork, rigs, performances, cameras, voice and sound. Bible storytelling is the first application, not an architectural constraint.
 
-**Status: experimental (0.4.0).** A generic engine (`studio/`) compiles a screenplay into multi-scene films. It has hierarchical rigs, IK-planted feet, acting clips, real Kokoro voices with Rhubarb lip sync, layered animated environments, props, automatic cameras and native-HD export. Since 0.4 the approved painted Elisha and woodcutter art is animated with mesh-skinned raster rigs, painted-in face acting and a directed 1080×1920 acceptance scene with Kokoro voices and Rhubarb lip sync ([painted-art rigs](documentation/RASTER_RIGS.md)). Nothing has had human listening or visual approval yet. It is not yet a production-ready studio. See [current capabilities](documentation/STATUS.md), [architecture](documentation/ARCHITECTURE.md), [review findings](documentation/AUDIT.md) and [changelog](CHANGELOG.md).
+**Status: experimental (0.6.0).** A generic engine (`studio/`) compiles a screenplay into multi-scene films. It has hierarchical rigs, IK-planted feet, acting clips, real Kokoro voices with Rhubarb lip sync, layered animated environments, props, automatic cameras and native-HD export. Since 0.4 the approved painted Elisha and woodcutter art is animated with mesh-skinned raster rigs, painted-in face acting and a directed 1080×1920 acceptance scene with Kokoro voices and Rhubarb lip sync ([painted-art rigs](documentation/RASTER_RIGS.md)). 0.5 added deterministic wind-driven cloth and hair, and 0.6 adds a first character creator: drawn hand and face substitutions, garment shapes taken from other drawings, rig variants and clips retargeted through a shared skeleton contract ([character creator](documentation/CHARACTER_CREATOR.md)). Nothing has had human listening or visual approval yet. It is not yet a production-ready studio. See [current capabilities](documentation/STATUS.md), [architecture](documentation/ARCHITECTURE.md), [review findings](documentation/AUDIT.md) and [changelog](CHANGELOG.md).
 
 ## Animation production standard
 
@@ -55,6 +55,15 @@ python -m studio.raster_scene projects/axe_head_secondary/scene.json --pack PACK
   --kokoro kokoro-v1.0.onnx --voices voices-v1.0.bin --rhubarb rhubarb --out previews/axe_head_secondary_1080x1920.mp4
 python -m studio.raster_scene projects/axe_head_acceptance/scene.json --pack PACK/assets --derived PACK/x4 \
   --kokoro kokoro-v1.0.onnx --voices voices-v1.0.bin --rhubarb rhubarb --out previews/axe_head_acceptance_1080x1920.mp4
+```
+
+### Character creator (0.6)
+
+New characters are cut from concept sheets (`tools/extract_concept_character.py`), calibrated with `python -m tools.rig_preview`, and varied with `extends` rigs, garment overlays, baked facial features and drawn substitutions. Painted clips in `library/painted_clips/` are retargeted to any rig that meets `library/skeletons/painted_biped_v1.json`. See [documentation/CHARACTER_CREATOR.md](documentation/CHARACTER_CREATOR.md).
+
+```sh
+python -m studio.raster_scene projects/v06_character_showcase/scene.json --pack PACK/assets --derived PACK/x4 \
+  --kokoro kokoro-v1.0.onnx --voices voices-v1.0.bin --rhubarb rhubarb --out previews/v06_showcase_1920x1080.mp4
 ```
 
 ## Legacy pilot renderer (v0.2)

@@ -38,7 +38,7 @@ inertia, follow and coupling. Heavy wool lags and moves a few degrees. A thin li
 the most.
 
 **Collision.** Collision is handled with angle limits and a stiff soft stop, not with
-intersection tests. For example, a headband tail may swing outward 40° but only 8° toward the
+intersection tests. For example, a headband tail may swing outward 24° (hard guard 30°) but only 6–8° toward the
 neck. QC reports the maximum angle and the number of frames spent at a limit.
 
 **Attachment.** Roots cannot detach. The first pivot is transformed by the parent bone only,
