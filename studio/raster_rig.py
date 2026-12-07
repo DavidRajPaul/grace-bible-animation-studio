@@ -132,18 +132,19 @@ class FaceState:
     mouth: dict = field(default_factory=lambda: dict(zip(MOUTH_KEYS, VISEMES["X"])))
     art_mouth: bool = False   # show the approved drawing's own mouth (only when silent)
     squint: float = 0.0       # lower lids rise (cheeks pushed up by a smile, or narrowing in thought)
+    expression: str | None = None   # drawn face substitution (a rig ``swaps`` entry with slot "face")
 
     def key(self):
         q = lambda v, s=0.05: round(v / s) * s
         m = tuple(q(self.mouth[k]) for k in MOUTH_KEYS)
         return (q(self.blink, 0.125), q(self.gaze[0], 0.1), q(self.gaze[1], 0.1), q(self.worry, 0.1), q(self.raise_, 0.1),
-                q(self.smile, 0.1), m, self.art_mouth, q(self.squint, 0.1))
+                q(self.smile, 0.1), m, self.art_mouth, q(self.squint, 0.1), self.expression)
 
     def quantized(self) -> "FaceState":
         """The state the cache key stands for. Painting from it (not from the first exact state seen)
         keeps every frame independent of render order and worker cache history."""
-        b, gx, gy, w, r, sm, m, art, sq = self.key()
-        return FaceState(b, (gx, gy), w, r, sm, dict(zip(MOUTH_KEYS, m)), art, sq)
+        b, gx, gy, w, r, sm, m, art, sq, ex = self.key()
+        return FaceState(b, (gx, gy), w, r, sm, dict(zip(MOUTH_KEYS, m)), art, sq, ex)
 
 
 def mouth_for(viseme: str, prev: str | None = None, u: float = 1.0) -> dict:
@@ -182,6 +183,7 @@ class RasterCharacter:
                             f"{self.id}: derived texture dimensions must be an integer uniform scale")
                     texture_digest = info["output_sha256"]
         self.k = k
+        self._derived = derived
         self.size = np.array([base.shape[1], base.shape[0]], np.float32)
         self.bones: dict[str, Bone] = {}
         for name, b in manifest["bones"].items():
@@ -191,7 +193,7 @@ class RasterCharacter:
         self.foot = np.asarray(manifest["foot"], np.float32)
         self.height_px = float(manifest["height_px"])
         self.sockets = {n: (s["bone"], np.asarray(s["at"], np.float32), float(s.get("angle", 0))) for n, s in manifest.get("sockets", {}).items()}
-        key = hashlib.sha256((json.dumps(manifest, sort_keys=True) + digest + texture_digest + str(k) + "v9").encode()).hexdigest()[:16]
+        key = hashlib.sha256((json.dumps(manifest, sort_keys=True) + digest + texture_digest + str(k) + "v11").encode()).hexdigest()[:16]
         cache = Path(cache_dir) / f"{self.id}-{key}.npz" if cache_dir else None
         layers = None
         if cache is not None and cache.is_file():
@@ -202,19 +204,58 @@ class RasterCharacter:
                 layers = None
         if layers is None:
             layers = self._separate(base, tex)
+            layers.update(self._substitutions(layers, derived))
             if cache is not None:
                 cache.parent.mkdir(parents=True, exist_ok=True)
                 np.savez_compressed(cache, **layers)
+        self.swaps = manifest.get("swaps", {})
+        for n in manifest.get("features", []):
+            # identity features (another eye or nose drawing of the same family) are baked into the layer for good:
+            # blinks, gaze and brows are then painted from the new drawing, and the scene cannot switch them mid-shot
+            require(n in self.swaps and self.swaps[n]["slot"] == "feature", f"{self.id}: feature {n} must be a swap with slot 'feature'")
+            layers[self.swaps[n]["part"]] = layers[f"{self.swaps[n]['part']}@{n}"]
         self.parts: list[Part] = []
+        self.variants: dict[str, dict[str, list[np.ndarray]]] = {}   # part -> swap name -> texture pyramid
         for spec in manifest["parts"]:
             rgba = layers[spec["name"]]
-            self.parts.append(self._build_part(spec, rgba))
+            names = [n for n, sw in self.swaps.items() if sw["part"] == spec["name"] and sw["slot"] != "feature"]
+            union = None
+            for n in names:   # the mesh must cover the base drawing and every substitution drawn on it
+                a_ = layers[f"{spec['name']}@{n}"][:, :, 3]
+                union = a_ if union is None else np.maximum(union, a_)
+            part = self._build_part(spec, rgba, union)
+            self.parts.append(part)
+            if names:
+                y0, x0 = int(part.origin[1]), int(part.origin[0])
+                h, w = part.levels[0].shape[:2]
+                self.variants[spec["name"]] = {}
+                for n in names:
+                    lv = [self._premul(layers[f"{spec['name']}@{n}"][y0:y0 + h, x0:x0 + w])]
+                    for _ in range(3):
+                        lv.append(cv2.pyrDown(lv[-1]))
+                    self.variants[spec["name"]][n] = lv
         self.parts.sort(key=lambda p: p.z)
         self.face_spec = manifest.get("face")
         self._face_cache: OrderedDict = OrderedDict()
         self._head_base = None
+        self._faces: dict = {}
         if self.face_spec:
             self._prepare_face(layers)
+            fpart = next(p for p in self.parts if p.face)
+            for n, sw in self.swaps.items():
+                if sw.get("slot") == "face":
+                    require(sw["part"] == fpart.name, f"{self.id}: face swap {n} must target the face part")
+                    spec = dict(self.face_spec)
+                    spec.update(sw.get("face", {}))
+                    self._prepare_face({fpart.name: layers[f"{fpart.name}@{n}"]}, spec, n)
+            self._face = self._faces[None]
+
+    def slots(self) -> dict[str, list[str]]:
+        """Substitution slots (e.g. ``hand.r``, ``face``) and the drawings each one offers."""
+        out: dict[str, list[str]] = {}
+        for n, sw in self.swaps.items():
+            out.setdefault(sw["slot"], []).append(n)
+        return out
 
     # ---------- preparation ----------
     def _topo(self):
@@ -239,7 +280,7 @@ class RasterCharacter:
         full_a = tex[:, :, 3].astype(np.float32) / 255
         masks = {}
         for spec in self.m["parts"]:
-            if spec["name"] == "body":
+            if spec["name"] == "body" or "overlay" in spec:
                 continue
             if "mask" in spec:
                 mp = self.pack / spec["mask"]["path"]
@@ -309,7 +350,7 @@ class RasterCharacter:
             # Painted-under colour for large hidden areas (cloth over a robe): a flat shade with the
             # neighbouring paint's soft variation reads better than a long inpaint smear.
             for fc in body_spec.get("fill_color", []):
-                reg = (_poly_mask((H, W), fc["polygons"], k) > 0.5) & hole & hidden
+                reg = (_poly_mask((H, W), fc["polygons"], k) > 0.5) & hole & (hidden | bool(fc.get("always", False)))
                 if reg.any():
                     col = np.asarray(fc["rgb"], np.float32)
                     shade = cv2.GaussianBlur(rgb.astype(np.float32).mean(2), (0, 0), 6 * k)
@@ -331,6 +372,12 @@ class RasterCharacter:
             n = spec["name"]
             if n == "body":
                 continue
+            if "overlay" in spec:   # garment drawn elsewhere (another drawing of the same family), placed by a point fit
+                wc, wa = self._warp_drawing(spec["overlay"], getattr(self, "_derived", None), H, W, f"overlay {n}")
+                for other in spec.get("under", []):   # parts that must stay in front of this garment where they overlap
+                    wa = wa * (1 - masks.get(other, np.zeros((H, W), np.float32)))
+                out[n] = np.dstack([np.clip(wc, 0, 255).astype(np.uint8), np.uint8(np.round(np.clip(wa, 0, 1) * 255))])
+                continue
             m = masks[n]
             prgb = tex[:, :, :3]
             if spec.get("fill") and n in lifted:
@@ -348,9 +395,95 @@ class RasterCharacter:
             out[n] = np.dstack([prgb, np.uint8(np.round(m * 255))])
         return out
 
-    def _build_part(self, spec: dict, rgba: np.ndarray) -> Part:
+    def _warp_drawing(self, sw: dict, derived: Path | None, H: int, W: int, what: str):
+        """Load a hashed drawing (approved pack or private concept art), cut ``polygons`` (source px) out of it and
+        place it in this rig's texture space with a 2- or 3-point fit (``src_points`` -> ``dst_points``, art px).
+        Returns float RGB and alpha at texture resolution."""
         k = self.k
-        a = rgba[:, :, 3]
+        src_rel = sw["source"]["path"]
+        sp = self.pack / src_rel
+        require(sp.is_file(), f"{self.id}: {what} art {src_rel} missing from the asset pack (no placeholder)")
+        d = sha256(sp)
+        require(d == sw["source"]["sha256"], f"{self.id}: {what} art {sp.name} changed; refusing a different drawing")
+        src = np.array(Image.open(sp).convert("RGBA"))
+        ks = 1
+        if derived is not None:   # prefer the upscaled copy of the same drawing when its provenance checks out
+            upp = (Path(derived) / src_rel).with_suffix(".png")
+            man = Path(derived) / "upscale_manifest.json"
+            if upp.is_file() and man.is_file():
+                info = json.loads(man.read_text())["files"].get(src_rel)
+                if info and info["source_sha256"] == d and info["output_sha256"] == sha256(upp):
+                    hi = np.array(Image.open(upp).convert("RGBA"))
+                    if hi.shape[1] % src.shape[1] == 0:
+                        ks = hi.shape[1] // src.shape[1]
+                        src = hi
+        from .cutout import region_alpha
+        alpha = region_alpha(src, [np.asarray(p_, np.float32) * ks for p_ in sw["polygons"]],
+                             key=sw.get("key", True), tol=float(sw.get("tol", 26)))
+        rgb = src[:, :, :3].astype(np.float32)
+        if "rebuild" in sw:   # paint hidden by something else in the source drawing, rebuilt from the garment's own paint
+            hole = np.zeros(alpha.shape, np.uint8)
+            for p_ in sw["rebuild"]:
+                cv2.fillPoly(hole, [np.round(np.asarray(p_, np.float32) * ks).astype(np.int32)], 255)
+            s2 = max(1, ks // 2)
+            small = cv2.resize(rgb.astype(np.uint8), (rgb.shape[1] // s2, rgb.shape[0] // s2), interpolation=cv2.INTER_AREA)
+            hm = cv2.resize(hole, (small.shape[1], small.shape[0]), interpolation=cv2.INTER_NEAREST)
+            filled = cv2.resize(cv2.inpaint(small, hm, 5, cv2.INPAINT_TELEA), (rgb.shape[1], rgb.shape[0]), interpolation=cv2.INTER_CUBIC)
+            sel = hole > 0
+            rgb[sel] = filled[sel]
+            alpha = np.maximum(alpha, cv2.GaussianBlur((hole > 0).astype(np.float32), (0, 0), 0.7))
+        if "recolor" in sw:   # match a neighbouring drawing's tone: per-channel gain
+            rgb = np.clip(rgb * np.asarray(sw["recolor"], np.float32)[None, None, :], 0, 255)
+        srcp = np.asarray(sw["src_points"], np.float32) * ks
+        dstp = np.asarray(sw["dst_points"], np.float32) * k
+        if sw.get("mirror"):
+            W_ = src.shape[1]
+            rgb, alpha = rgb[:, ::-1].copy(), alpha[:, ::-1].copy()
+            srcp = srcp.copy()
+            srcp[:, 0] = W_ - 1 - srcp[:, 0]
+        require(len(srcp) == len(dstp) and len(srcp) in (2, 3), f"{self.id}: {what} needs 2 or 3 point pairs")
+        if len(srcp) == 3:
+            M = cv2.getAffineTransform(srcp, dstp)
+        else:
+            M, _ = cv2.estimateAffinePartial2D(srcp, dstp)
+        wa = cv2.warpAffine(alpha, M, (W, H), flags=cv2.INTER_LINEAR)
+        wc = cv2.warpAffine(rgb, M, (W, H), flags=cv2.INTER_CUBIC)
+        if "dst_polygons" in sw:   # keep only this region of the placed drawing (art px), with a feathered edge
+            dm = _poly_mask((H, W), sw["dst_polygons"], k)
+            f = float(sw.get("feather", 1.5)) * k
+            if f > 0:
+                dm = cv2.GaussianBlur(cv2.erode(dm, np.ones((int(f) | 1, int(f) | 1), np.uint8)), (0, 0), f / 2)
+            wa = wa * dm
+        return wc, wa
+
+    def _substitutions(self, layers: dict, derived: Path | None) -> dict:
+        """Drawing substitutions: each ``swaps`` entry is a drawn alternative for part of a layer
+        (a pointing hand, a worried face), taken from approved or private art by hash and placed with a
+        point fit. The replaced region of the base layer is erased first, so the old drawing never shows
+        through. The result is stored as ``<part>@<name>`` and drawn on the same mesh."""
+        out = {}
+        k = self.k
+        for name, sw in self.manifest_swaps().items():
+            require(sw.get("part") in layers, f"{self.id}: swap {name} targets unknown part {sw.get('part')!r}")
+            require(isinstance(sw.get("slot"), str) and sw["slot"], f"{self.id}: swap {name} needs a slot")
+            base = layers[sw["part"]]
+            H, W = base.shape[:2]
+            wc, wa = self._warp_drawing(sw, derived, H, W, f"swap {name}")
+            keep = base[:, :, 3].astype(np.float32) / 255
+            if "erase" in sw:
+                er = cv2.GaussianBlur(_poly_mask((H, W), sw["erase"], k), (0, 0), 0.6 * k)
+                keep = keep * (1 - er)
+            a_out = wa + keep * (1 - wa)
+            c_out = (wc * wa[:, :, None] + base[:, :, :3].astype(np.float32) * (keep * (1 - wa))[:, :, None]) / np.maximum(a_out, 1e-4)[:, :, None]
+            out[f"{sw['part']}@{name}"] = np.dstack([np.clip(c_out, 0, 255).astype(np.uint8), np.uint8(np.round(np.clip(a_out, 0, 1) * 255))])
+        return out
+
+    def manifest_swaps(self) -> dict:
+        return self.m.get("swaps", {})
+
+    def _build_part(self, spec: dict, rgba: np.ndarray, union: np.ndarray | None = None) -> Part:
+        k = self.k
+        a = rgba[:, :, 3] if union is None else np.maximum(rgba[:, :, 3], union)
         ys, xs = np.nonzero(a > 2)
         require(len(xs) > 0, f"{self.id}: part {spec['name']} is empty")
         pad = 4 * k
@@ -358,7 +491,7 @@ class RasterCharacter:
         x1, y1 = min(rgba.shape[1], xs.max() + pad), min(rgba.shape[0], ys.max() + pad)
         crop = rgba[y0:y1, x0:x1]
         step = int(spec.get("mesh_step", 10) * k)
-        verts, tris = grid_mesh(crop[:, :, 3], step)
+        verts, tris = grid_mesh(a[y0:y1, x0:x1], step)
         origin = np.array([x0, y0], np.float32)
         rest = (verts + origin) / k              # rest positions in art (x1) pixels
         skin_spec = spec["skin"]
@@ -406,10 +539,10 @@ class RasterCharacter:
         return np.dstack([np.round(rgba[:, :, :3] * a), rgba[:, :, 3:4]]).astype(np.uint8)
 
     # ---------- face ----------
-    def _prepare_face(self, layers):
+    def _prepare_face(self, layers, f: dict | None = None, variant: str | None = None):
         part = next(p for p in self.parts if p.face)
         k, o = self.k, part.origin
-        f = self.face_spec
+        f = f or self.face_spec
         # straight (un-premultiplied) RGBA crop of the head layer
         x0, y0 = int(o[0]), int(o[1])
         h, w = part.levels[0].shape[:2]
@@ -440,7 +573,10 @@ class RasterCharacter:
             zone = np.zeros((h, w), np.uint8)
             cv2.ellipse(zone, (int(c[0]), int(c[1])), (int(rx * 1.12), int(ry * 1.12)), 0, 0, 360, 255, -1)
             zone = np.maximum(zone, cv2.dilate(hull, np.ones((int(1.6 * k) | 1, int(1.6 * k) | 1), np.uint8)))
-            eyes.append(dict(hull=hull, inner=inner, lidzone=zone, pupil=pupil_soft, top=ys.min(), bot=ys.max(), left=xs.min(), right=xs.max(),
+            # eyelid colour: the skin just around this eye (faces are shaded, one flat skin tone reads as a patch)
+            ring = (cv2.dilate(zone, np.ones((int(5 * k) | 1, int(5 * k) | 1), np.uint8)) > 0) & (zone == 0) & (lum > 120) & (mx - mn > 40)
+            lid = np.median(rgb[ring], axis=0).astype(np.float32) if ring.sum() > 20 else np.asarray(f["skin"], np.float32)
+            eyes.append(dict(hull=hull, inner=inner, lidzone=zone, pupil=pupil_soft, top=ys.min(), bot=ys.max(), left=xs.min(), right=xs.max(), lid=lid,
                              r=(rx, ry), sclera=np.asarray(f.get("sclera", [246, 244, 238]), np.uint8)))
         skin = np.asarray(f["skin"], np.float32)
         brows = []
@@ -479,8 +615,9 @@ class RasterCharacter:
             streak = cv2.GaussianBlur(rng.normal(0, 1, (h, w)).astype(np.float32), (0, 0), sigmaX=0.4 * k, sigmaY=2.5 * k)
             fill2 = np.clip(fill2.astype(np.float32) + (n * tex * 0.5 + streak * tex)[:, :, None], 0, 255).astype(np.uint8)
         no_mouth = np.round(no_mouth * (1 - feather) + fill2 * feather).astype(np.uint8)
-        self._face = dict(rgb=rgb, base=base, no_mouth=no_mouth, eyes=eyes, brows=brows, skin=skin,
-                          ink=np.asarray(f.get("ink", [52, 30, 22]), np.float32), mouth=mo, alpha=head[:, :, 3], part=part.name)
+        self._faces[variant] = dict(rgb=rgb, base=base, no_mouth=no_mouth, eyes=eyes, brows=brows, skin=skin,
+                                    ink=np.asarray(f.get("ink", [52, 30, 22]), np.float32), mouth=mo, alpha=head[:, :, 3], part=part.name)
+        self._face = self._faces[variant]
 
     @staticmethod
     def _inside(c, r, k, shape):
@@ -489,6 +626,8 @@ class RasterCharacter:
         return m > 0
 
     def _paint_face(self, st: FaceState) -> np.ndarray:
+        require(st.expression in self._faces, f"{self.id}: no drawn expression {st.expression!r}")
+        self._face = self._faces[st.expression]
         F, k, L = self._face, self.k, self._L
         img = (F["base"] if st.art_mouth else F["no_mouth"]).astype(np.float32)
         for b in F["brows"]:
@@ -527,7 +666,7 @@ class RasterCharacter:
                 curve = rise + (((xs - cx) / half) ** 2).clip(0, 1) * (bot - top) * 0.10
                 lid = (yy >= curve) & (e["lidzone"] > 0)
                 lid = cv2.GaussianBlur(lid.astype(np.float32), (0, 0), 0.5 * k / 2 + 0.3)[:, :, None]
-                img = img * (1 - lid) + F["skin"] * lid
+                img = img * (1 - lid) + e["lid"] * lid
                 pts = [(x, rise + (((x - cx) / half) ** 2) * (bot - top) * 0.10)
                        for x in range(int(e["left"] + 0.15 * half), int(e["right"] - 0.15 * half) + 1, max(1, k))]
                 if len(pts) > 1:
@@ -544,7 +683,7 @@ class RasterCharacter:
                 curve = edge - (1 - ((xs - cx) / half) ** 2).clip(0, 1) * (bot - top) * 0.12 * (1 - st.blink)
                 lid = (yy <= curve) & (e["lidzone"] > 0)
                 lid = cv2.GaussianBlur(lid.astype(np.float32), (0, 0), 0.5 * k / 2 + 0.3)[:, :, None]
-                shade = F["skin"] * 0.93
+                shade = e["lid"] * 0.96
                 img = img * (1 - lid) + shade * lid
                 pts = []
                 for x in range(int(e["left"] - 0.6 * k), int(e["right"] + 0.6 * k) + 1, max(1, k)):
@@ -628,7 +767,7 @@ class RasterCharacter:
             self._face_cache.move_to_end(key)
             return hit
         rgb = self._paint_face(st.quantized())
-        lv = [self._premul(np.dstack([rgb, self._face["alpha"]]))]
+        lv = [self._premul(np.dstack([rgb, self._faces[st.expression]["alpha"]]))]
         for _ in range(3):
             lv.append(cv2.pyrDown(lv[-1]))
         self._face_cache[key] = lv
@@ -664,9 +803,21 @@ class RasterCharacter:
         return affine(np.eye(2, dtype=np.float32) * s, np.array([x, y], np.float32) - s * self.foot)
 
     def draw(self, frame: np.ndarray, to_screen: np.ndarray, ch: dict, face: FaceState | None = None, tint=None,
-             G: dict | None = None):
-        """Render into a float32 RGB frame. ``to_screen``: art px -> screen px (placement + camera)."""
+             G: dict | None = None, swaps: dict | None = None, expression: str | None = None):
+        """Render into a float32 RGB frame. ``to_screen``: art px -> screen px (placement + camera).
+
+        ``swaps`` maps a substitution slot (``hand.r``) to a drawing name from the rig's ``swaps``."""
         G = G if G is not None else self.pose(ch)
+        chosen = {}
+        for slot, name in (swaps or {}).items():
+            if name is None or name not in self.swaps:
+                continue
+            require(self.swaps[name]["slot"] == slot, f"{self.id}: drawing {name} does not fit slot {slot}")
+            chosen[self.swaps[name]["part"]] = name
+        if face is None and expression:
+            fp = next((p for p in self.parts if p.face), None)
+            if fp is not None:
+                chosen[fp.name] = expression
         scale = math.sqrt(abs(np.linalg.det(to_screen[:, :2])))     # screen px per art px
         for part in self.parts:
             mats = {}
@@ -674,7 +825,12 @@ class RasterCharacter:
             lvl = 0
             while lvl < 3 and per_tex * (2 ** (lvl + 1)) <= 1.25:
                 lvl += 1
-            levels = self.face_levels(face) if (part.face and face is not None and self.face_spec) else part.levels
+            if part.face and face is not None and self.face_spec:
+                levels = self.face_levels(face)
+            elif part.name in chosen:
+                levels = self.variants[part.name][chosen[part.name]]
+            else:
+                levels = part.levels
             sk = 1.0 / self.k
             for b in part.mesh.bones:
                 # texture-crop px -> art px -> posed art px -> screen
@@ -686,11 +842,47 @@ class RasterCharacter:
             draw_mesh(frame, tex, src, part.mesh.tris, pts, tint=tint)
 
 
+def resolve_extends(manifest: dict, path: Path, depth: int = 0) -> dict:
+    """A costume or feature variant names its base rig with ``extends`` and lists only what it adds:
+    the same drawing, bones and calibration, plus extra ``parts`` (garment overlays), ``bones``,
+    ``chains``, ``swaps`` and ``face`` overrides. Base parts can be ``replace``d by name."""
+    if "extends" not in manifest:
+        return manifest
+    require(depth < 3, f"{path}: extends chain too deep")
+    bp = (Path(path).parent / manifest["extends"]).resolve()
+    require(bp.parent == Path(path).parent.resolve(), f"{path}: extends must name a rig in the same folder")
+    try:
+        base = json.loads(bp.read_text())
+    except (OSError, json.JSONDecodeError) as e:
+        raise ManifestError(f"{bp}: {e}") from e
+    base = resolve_extends(base, bp, depth + 1)
+    out = json.loads(json.dumps(base))
+    out["id"] = manifest["id"]
+    out["base"] = base["id"]
+    if "features" in manifest:
+        out["features"] = list(out.get("features", [])) + list(manifest["features"])
+    for key in ("note", "variant"):
+        if key in manifest:
+            out[key] = manifest[key]
+    out["bones"].update(manifest.get("bones", {}))
+    out.setdefault("sockets", {}).update(manifest.get("sockets", {}))
+    out.setdefault("swaps", {}).update(manifest.get("swaps", {}))
+    if "face" in manifest:
+        out["face"] = {**out.get("face", {}), **manifest["face"]}
+    repl = {p["name"]: p for p in manifest.get("replace", [])}
+    out["parts"] = [repl.get(p["name"], p) for p in out["parts"]] + list(manifest.get("parts", []))
+    out["chains"] = list(out.get("chains", [])) + list(manifest.get("chains", []))
+    if "retarget" in manifest:
+        out["retarget"] = manifest["retarget"]
+    return out
+
+
 def load_rig(path: Path, pack: Path, derived: Path | None = None, cache_dir: Path | None = None) -> RasterCharacter:
     try:
         manifest = json.loads(Path(path).read_text())
     except (OSError, json.JSONDecodeError) as e:
         raise ManifestError(f"{path}: {e}") from e
+    manifest = resolve_extends(manifest, Path(path))
     for key in ("id", "source", "parts", "bones", "foot", "height_px"):
         require(key in manifest, f"{path}: missing {key}")
     require(any(p["name"] == "body" for p in manifest["parts"]), f"{path}: a 'body' part is required")

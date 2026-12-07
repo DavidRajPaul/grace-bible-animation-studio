@@ -1,0 +1,44 @@
+{
+ "id": "nod_small",
+ "skeleton": "painted_biped_v1",
+ "needs": [
+  "head"
+ ],
+ "duration": 0.9,
+ "note": "A single restrained nod (head drops and recovers).",
+ "channels": {
+  "head.y": [
+   [
+    0,
+    0
+   ],
+   [
+    0.25,
+    3,
+    "in"
+   ],
+   [
+    0.5,
+    -0.5
+   ],
+   [
+    0.9,
+    0
+   ]
+  ],
+  "head.rot": [
+   [
+    0,
+    0
+   ],
+   [
+    0.25,
+    1.5
+   ],
+   [
+    0.9,
+    0
+   ]
+  ]
+ }
+}

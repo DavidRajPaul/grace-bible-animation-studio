@@ -1,0 +1,136 @@
+{
+ "id": "offer_open_palm_r",
+ "skeleton": "painted_biped_v1",
+ "needs": [
+  "torso",
+  "head",
+  "arm_r"
+ ],
+ "duration": 1.8,
+ "note": "Turns the screen-right hand out toward a listener on that side: anticipation dip, overshoot, hold, settle.",
+ "channels": {
+  "shoulder_r.rot": [
+   [
+    0,
+    0
+   ],
+   [
+    0.3,
+    3,
+    "in"
+   ],
+   [
+    0.75,
+    -22,
+    "overshoot"
+   ],
+   [
+    1.4,
+    -20
+   ],
+   [
+    1.8,
+    0
+   ]
+  ],
+  "elbow_r.rot": [
+   [
+    0,
+    0
+   ],
+   [
+    0.3,
+    4
+   ],
+   [
+    0.75,
+    -38,
+    "overshoot"
+   ],
+   [
+    1.4,
+    -34
+   ],
+   [
+    1.8,
+    0
+   ]
+  ],
+  "wrist_r.rot": [
+   [
+    0,
+    0
+   ],
+   [
+    0.75,
+    -12
+   ],
+   [
+    1.4,
+    -10
+   ],
+   [
+    1.8,
+    0
+   ]
+  ],
+  "chest.rot": [
+   [
+    0,
+    0
+   ],
+   [
+    0.75,
+    1.5
+   ],
+   [
+    1.8,
+    0
+   ]
+  ],
+  "head.rot": [
+   [
+    0,
+    0
+   ],
+   [
+    0.6,
+    2.5
+   ],
+   [
+    1.8,
+    0
+   ]
+  ]
+ },
+ "hand.r": [
+  [
+   0,
+   "relaxed"
+  ],
+  [
+   0.45,
+   "open"
+  ],
+  [
+   1.5,
+   "relaxed"
+  ]
+ ],
+ "face": {
+  "face.raise": [
+   [
+    0,
+    0
+   ],
+   [
+    0.6,
+    0.35
+   ],
+   [
+    1.8,
+    0
+   ]
+  ]
+ }
+}

@@ -32,6 +32,7 @@ from .lipsync import energy_envelope
 from .motion import ease
 from .assets import AssetLibrary, default_library
 from .raster_rig import FaceState, RasterCharacter, affine, apply, compose, load_rig, mouth_for, sha256, VISEMES
+from .painted_clips import clip_channels, clip_face, merge_step_track, merged_clip_tracks, retarget_clips
 from .secondary import chains_from_manifest, simulate
 from .wind import Wind
 from .validation import ManifestError, require, number, pair
@@ -281,10 +282,27 @@ class Scene:
         for aid, a in self.actors.items():
             if self.lib is not None and a["rig"].id in self.lib.d.get("characters", {}):
                 self.lib.check_rig(a["rig"].id, a["rig"].m)
-        self.acting = p.get("acting", {})
+        self.acting = {aid: dict(ch) for aid, ch in p.get("acting", {}).items()}
+        self.clips: dict[str, list] = {}
         for aid, chans in self.acting.items():
             require(aid in self.actors, f"acting for unknown actor {aid}")
+            if "clips" in chans:
+                self.clips[aid] = retarget_clips(chans.pop("clips"), self.actors[aid]["rig"], self.root, self.duration)
+                rig_id = self.actors[aid]["rig"].id
+                for track, keys in merged_clip_tracks(self.clips[aid]).items():
+                    if track.startswith("hand."):
+                        # a clip's hand keys apply only where this character has that pose (art, deform or missing);
+                        # a pose the character does not list at all is left to the drawing as is
+                        known = {} if self.lib is None or rig_id not in self.lib.d.get("characters", {}) else \
+                            self.lib.character(rig_id).get("hands", {}).get(track.split(".", 1)[1], {})
+                        keys = [k for k in keys if k[1] in known]
+                        if not keys:
+                            continue
+                    chans[track] = merge_step_track(chans.get(track), keys)
             for c, keys in chans.items():
+                if c == "face.expression":
+                    self._validate_expression(aid, keys)
+                    continue
                 if c == "look" or c.startswith("hand."):
                     self._validate_track(aid, c, keys)
                 else:
@@ -320,6 +338,39 @@ class Scene:
                 rig_id = self.actors[aid]["rig"].id
                 require(self.lib is not None, f"acting.{aid}.{name}: hand poses need library/asset_manifest.json")
                 self.lib.hand_pose(rig_id, name.split(".", 1)[1], v)   # raises for unknown or missing-art poses
+
+    def _validate_expression(self, aid, keys):
+        rig = self.actors[aid]["rig"]
+        faces = rig.slots().get("face", [])
+        last = -1e9
+        for k in keys:
+            require(isinstance(k, list) and len(k) == 2 and number(k[0]) and k[0] > last,
+                    f"acting.{aid}.face.expression: keys must be [time, name] in time order")
+            last = k[0]
+            require(k[1] is None or k[1] in faces, f"acting.{aid}.face.expression: {rig.id} has no drawn expression {k[1]!r} "
+                                                   f"(drawn: {faces or 'none'})")
+
+    def expression(self, aid, t):
+        keys = self.acting.get(aid, {}).get("face.expression")
+        if not keys:
+            return None
+        prev, cur, u = self._track_at(keys, t, 1.0 / self.fps)
+        return cur
+
+    def hand_swaps(self, aid, t) -> dict:
+        """Drawing substitutions for hand poses that have art (switch half-way through the pose blend)."""
+        out = {}
+        rig_id = self.actors[aid]["rig"].id
+        if self.lib is None:
+            return out
+        for name, keys in self.acting.get(aid, {}).items():
+            if not name.startswith("hand."):
+                continue
+            side = name.split(".", 1)[1]
+            prev, cur, u = self._track_at(keys, t, 0.18)
+            pose = self.lib.character(rig_id)["hands"][side][cur if u >= 0.5 else prev]
+            out[f"hand.{side}"] = pose.get("swap")
+        return out
 
     @staticmethod
     def _track_at(keys, t, blend):
@@ -456,6 +507,8 @@ class Scene:
         a = self.actors[aid]
         keys = self.acting.get(aid, {})
         ch = {c: curve_at(k, t) for c, k in keys.items() if "." in c and not c.startswith(("face.", "gaze.", "hand."))}
+        for c, v in clip_channels(self.clips.get(aid, []), t).items():
+            ch[c] = ch.get(c, 0.0) + v
         for c, v in self.hand_channels(aid, t).items():
             ch[c] = ch.get(c, 0.0) + v
         if "weight" in keys:
@@ -492,8 +545,11 @@ class Scene:
             gaze=self.gaze(aid, t),
             worry=curve_at(keys.get("face.worry", []), t), raise_=curve_at(keys.get("face.raise", []), t),
             smile=curve_at(keys.get("face.smile", []), t), mouth=mouth,
-            art_mouth=vis == "X" and curve_at(keys.get("face.art_mouth", []), t) > 0.5,
-            squint=curve_at(keys.get("face.squint", []), t))
+            art_mouth=vis == "X" and (curve_at(keys.get("face.art_mouth", []), t) > 0.5 or
+                                      bool(a["rig"].swaps.get(self.expression(aid, t) or "", {}).get("own_mouth"))),
+            squint=curve_at(keys.get("face.squint", []), t), expression=self.expression(aid, t))
+        for c, v in clip_face(self.clips.get(aid, []), t).items():
+            setattr(face, c, getattr(face, c) + v)
         return ch, face, energy
 
     # ---------- props ----------
@@ -790,7 +846,7 @@ def render_frame(scene: Scene, i: int) -> np.ndarray:
         foot = apply(M, (a["x"], a["y"]))
         contact_shadow(frame, foot + (0, 0.5 * s), a["height"] * 0.24 * s, a["height"] * 0.035 * s, a.get("shadow", 0.3))
         tint = np.asarray(a.get("tint", [1.0, 0.985, 0.95]), np.float32)
-        rig.draw(frame, compose(M, place), ch, face, tint=tint)
+        rig.draw(frame, compose(M, place), ch, face, tint=tint, swaps=scene.hand_swaps(key, t))
     draw_water_fx(frame, [f for f in fx if f.get("layer") == "front"], t, M, s)
     scene.loc.render(inv, scene.size, t, blur=shot.get("fg_dof", shot.get("dof", 0.0)), layer_cam=lcam, front=True, frame=frame)
     frame = grade(frame)

@@ -72,6 +72,13 @@ class AssetLibrary:
             for pname, p in poses.items():
                 for chan in p.get("channels", {}):
                     require(chan.split(".")[0] in rig_manifest["bones"], f"{cid}: hand pose {side}.{pname} drives unknown bone {chan}")
+                if "swap" in p:
+                    sw = rig_manifest.get("swaps", {}).get(p["swap"])
+                    require(sw is not None and sw.get("slot") == f"hand.{side}",
+                            f"{cid}: hand pose {side}.{pname} needs drawing {p['swap']!r} in slot hand.{side} of the rig")
+        for e in c.get("expressions", []):
+            sw = rig_manifest.get("swaps", {}).get(e)
+            require(sw is not None and sw.get("slot") == "face", f"{cid}: expression {e!r} has no drawn face in the rig")
 
     def hand_pose(self, cid: str, side: str, name: str) -> dict:
         """Bone channels for a hand pose. A pose without approved art raises (no silent fake)."""

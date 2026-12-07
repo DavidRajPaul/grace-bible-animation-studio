@@ -1,0 +1,435 @@
+{
+ "id": "young_villager_shawl",
+ "extends": "young_villager.json",
+ "note": "Costume variant of young_villager: the same drawing, skeleton and calibration, wearing the fringed blue over-shawl drawn on the village mother concept (garment shape substitution, not a recolour). Two shawl pieces are cut from that drawing and fitted at the collar, sash knot and left shoulder: a shoulder cape over the left upper arm and a long panel behind the right arm. Both hang on anchored wool chains.",
+ "variant": {
+  "of": "young_villager",
+  "kind": "costume",
+  "adds": "blue fringed over-shawl"
+ },
+ "bones": {
+  "cape_1": {
+   "parent": "shoulder_l",
+   "pivot": [
+    84,
+    392
+   ]
+  },
+  "panel_1": {
+   "parent": "chest",
+   "pivot": [
+    286,
+    262
+   ]
+  },
+  "panel_2": {
+   "parent": "panel_1",
+   "pivot": [
+    294,
+    520
+   ]
+  }
+ },
+ "parts": [
+  {
+   "name": "shawl_cape",
+   "z": 2.5,
+   "mesh_step": 8,
+   "falloff": 14,
+   "overlay": {
+    "source": {
+     "path": "characters/village_mother/full.png",
+     "sha256": "4e57c32aa8432c282cb031bbede6652ca9e00f0d4eeda14daeb278d639ed2133"
+    },
+    "key": false,
+    "polygons": [
+     [
+      [
+       80,
+       180
+      ],
+      [
+       120,
+       170
+      ],
+      [
+       165,
+       170
+      ],
+      [
+       200,
+       182
+      ],
+      [
+       214,
+       200
+      ],
+      [
+       224,
+       215
+      ],
+      [
+       228,
+       260
+      ],
+      [
+       224,
+       330
+      ],
+      [
+       200,
+       348
+      ],
+      [
+       150,
+       352
+      ],
+      [
+       132,
+       372
+      ],
+      [
+       110,
+       398
+      ],
+      [
+       60,
+       402
+      ],
+      [
+       14,
+       400
+      ],
+      [
+       14,
+       370
+      ],
+      [
+       40,
+       340
+      ],
+      [
+       58,
+       300
+      ],
+      [
+       70,
+       250
+      ],
+      [
+       76,
+       210
+      ]
+     ]
+    ],
+    "src_points": [
+     [
+      248,
+      205
+     ],
+     [
+      250,
+      345
+     ],
+     [
+      90,
+      215
+     ]
+    ],
+    "dst_points": [
+     [
+      248,
+      260
+     ],
+     [
+      254,
+      400
+     ],
+     [
+      96,
+      270
+     ]
+    ]
+   },
+   "skin": [
+    {
+     "bone": "chest",
+     "from": [
+      220,
+      250
+     ],
+     "to": [
+      250,
+      380
+     ],
+     "pin": [
+      [
+       [
+        180,
+        220
+       ],
+       [
+        290,
+        220
+       ],
+       [
+        290,
+        300
+       ],
+       [
+        180,
+        300
+       ]
+      ]
+     ]
+    },
+    {
+     "bone": "shoulder_l",
+     "from": [
+      110,
+      270
+     ],
+     "to": [
+      100,
+      380
+     ]
+    },
+    {
+     "bone": "cape_1",
+     "from": [
+      84,
+      396
+     ],
+     "to": [
+      66,
+      456
+     ]
+    }
+   ]
+  },
+  {
+   "name": "shawl_panel",
+   "z": 1.5,
+   "mesh_step": 10,
+   "falloff": 16,
+   "overlay": {
+    "source": {
+     "path": "characters/village_mother/full.png",
+     "sha256": "4e57c32aa8432c282cb031bbede6652ca9e00f0d4eeda14daeb278d639ed2133"
+    },
+    "key": false,
+    "polygons": [
+     [
+      [
+       262,
+       182
+      ],
+      [
+       290,
+       170
+      ],
+      [
+       312,
+       178
+      ],
+      [
+       326,
+       210
+      ],
+      [
+       333,
+       250
+      ],
+      [
+       335,
+       300
+      ],
+      [
+       338,
+       372
+      ],
+      [
+       331,
+       400
+      ],
+      [
+       333,
+       470
+      ],
+      [
+       339,
+       560
+      ],
+      [
+       346,
+       640
+      ],
+      [
+       352,
+       706
+      ],
+      [
+       322,
+       714
+      ],
+      [
+       290,
+       714
+      ],
+      [
+       256,
+       708
+      ],
+      [
+       254,
+       600
+      ],
+      [
+       252,
+       500
+      ],
+      [
+       252,
+       420
+      ],
+      [
+       258,
+       360
+      ],
+      [
+       262,
+       300
+      ],
+      [
+       258,
+       240
+      ]
+     ]
+    ],
+    "src_points": [
+     [
+      248,
+      205
+     ],
+     [
+      250,
+      345
+     ],
+     [
+      90,
+      215
+     ]
+    ],
+    "dst_points": [
+     [
+      248,
+      260
+     ],
+     [
+      254,
+      400
+     ],
+     [
+      96,
+      270
+     ]
+    ]
+   },
+   "skin": [
+    {
+     "bone": "chest",
+     "from": [
+      270,
+      240
+     ],
+     "to": [
+      280,
+      300
+     ],
+     "pin": [
+      [
+       [
+        240,
+        220
+       ],
+       [
+        330,
+        220
+       ],
+       [
+        330,
+        262
+       ],
+       [
+        240,
+        262
+       ]
+      ]
+     ]
+    },
+    {
+     "bone": "panel_1",
+     "from": [
+      286,
+      266
+     ],
+     "to": [
+      292,
+      516
+     ]
+    },
+    {
+     "bone": "panel_2",
+     "from": [
+      294,
+      524
+     ],
+     "to": [
+      304,
+      766
+     ]
+    }
+   ]
+  }
+ ],
+ "chains": [
+  {
+   "name": "shawl_cape",
+   "bones": [
+    "cape_1"
+   ],
+   "tip": [
+    64,
+    458
+   ],
+   "material": "wool_heavy",
+   "limits": [
+    -4,
+    6
+   ],
+   "weights": [
+    1.0
+   ]
+  },
+  {
+   "name": "shawl_panel",
+   "bones": [
+    "panel_1",
+    "panel_2"
+   ],
+   "tip": [
+    304,
+    768
+   ],
+   "material": "wool_heavy",
+   "limits": [
+    -4,
+    5
+   ],
+   "weights": [
+    0.6,
+    0.9
+   ]
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "id": "painted_biped_v1",
+ "note": "Shared bone contract for painted standing characters (front or three-quarter views). '_r' is the arm on the screen-right side of the drawing; positive rot turns a bone clockwise on screen. Clips are additive and relative to each drawing's rest pose. A rig may lack a capability (Elisha has no free left arm; no current rig has legs), and clips that need it are refused.",
+ "required": ["root", "hips", "chest", "neck", "head", "jaw"],
+ "parents": {
+  "hips": "root", "chest": "hips", "neck": "chest", "head": "neck", "jaw": "head",
+  "shoulder_r": "chest", "elbow_r": "shoulder_r", "wrist_r": "elbow_r",
+  "shoulder_l": "chest", "elbow_l": "shoulder_l", "wrist_l": "elbow_l",
+  "thigh_r": "hips", "knee_r": "thigh_r", "ankle_r": "knee_r",
+  "thigh_l": "hips", "knee_l": "thigh_l", "ankle_l": "knee_l"
+ },
+ "capabilities": {
+  "torso": ["root", "hips", "chest"],
+  "head": ["neck", "head", "jaw"],
+  "arm_r": ["shoulder_r", "elbow_r", "wrist_r"],
+  "arm_l": ["shoulder_l", "elbow_l", "wrist_l"],
+  "legs": ["thigh_r", "knee_r", "ankle_r", "thigh_l", "knee_l", "ankle_l"]
+ }
+}
