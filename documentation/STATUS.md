@@ -93,3 +93,9 @@ No production deployment or publishing is connected. Engine evidence films are d
 - `tools/visual_proof.py`: locally rendered 8-second 540×960, 30fps painted-art diagnostic; 240 frames, H.264/AAC matching durations and full decode passed. Uses private approved art with masked water motion, axe fall and reaction/ two-shot. No dialogue, no generic-engine integration, no claim of final-quality animation. Actual art quality, articulated legs/hands, real Kokoro and full scene remain pending.
 
 - Modular asset library and secondary motion design: [ASSET_LIBRARY.md](ASSET_LIBRARY.md). Implementation pending; prioritize two costume pieces and a single wind test.
+
+## Painted catalog follow-up (unreleased)
+
+- Compatible family/view/slot selection, structured cast defaults and overrides, deterministic RGBA composition, resource hash verification, and same-silhouette rig-candidate export are implemented in `studio/painted_catalog.py`.
+- Nine local unit tests passed; the private catalog reconstructs four existing drawings and contains two prototype palette studies, 31 artwork entries, two river plates and an axe prop. This is artwork assembly evidence, not an articulated new character or film.
+- Fully independent drawn features, wardrobe meshes, new body families, hand substitutions, environmental object collections and script-to-catalog integration remain pending. See [PAINTED_CATALOG.md](PAINTED_CATALOG.md).
