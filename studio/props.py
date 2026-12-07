@@ -65,11 +65,9 @@ def validate_events(name: str, events: list[dict], actors: set[str], duration: f
         require(number(e.get("t")) and e["t"] >= max(last, 0.0), f"Prop {name}: events must be time-ordered and start at or after 0")
         require(duration is None or e["t"] <= duration + 1e-6, f"Prop {name}: event at {e['t']}s is after the scene ends")
         last = e["t"]
-        for k in ("duration", "bob", "arc", "spin"):
+        for k in ("duration", "rot", "bob", "arc", "spin"):
             if k in e:
                 require(number(e[k]), f"Prop {name}: {kind} {k} must be a finite number")
-        if kind in ("throw", "drift"):
-            require(number(e.get("duration", 1.0)) and e.get("duration", 1.0) > 0, f"Prop {name}: {kind} duration must be positive")
         if kind == "place":
             require(pair(e.get("at")), f"Prop {name}: place needs 'at'")
         if kind == "attach":
@@ -80,6 +78,8 @@ def validate_events(name: str, events: list[dict], actors: set[str], duration: f
                 require(bone in rigs[e["actor"]].bones, f"Prop {name}: actor {e['actor']} has no bone {bone!r}")
         if kind in ("throw", "drift"):
             require(pair(e.get("to")), f"Prop {name}: {kind} needs 'to'")
+            span = e.get("duration", 0.8 if kind == "throw" else 3.0)
+            require(number(span) and span > 0, f"Prop {name}: {kind} needs a positive finite duration")
 
 
 class PropTrack:

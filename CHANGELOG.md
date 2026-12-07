@@ -1,5 +1,12 @@
 # Changelog
 
+### 0.3.0 — independent review follow-up
+- Reject negative or duplicate dialogue starts/IDs, out-of-scene prop events and invalid throw/drift durations; validate numeric prop parameters and wear slots.
+- Bind cached speech to the aligner binary, transcript, voice profile, WAV checksum and measured duration; revalidate cached mouth cues before reuse.
+- Rename lip-sync counters to non-rest viseme frames (not proof of open lips or alignment quality).
+- Add regression tests for validation and cache corruption. Art, collision avoidance and production acceptance remain open.
+- Merged with the parallel review-round-1 implementation below. Kept one validator per rule, `load_cached_take` (now also checks sample rate and silence), and an aligner id made of the Rhubarb version plus its binary digest. Fixed a merge regression where a throw's duration overwrote the scene length during validation.
+
 ## 0.3.0 — 2026-12-07
 - New generic engine package `studio/`: hierarchical skeletal rigs with two-bone IK and mirrored facing; additive acting clips with per-key spacing (overshoot, settle, hold); procedural footstep walks with locked feet, weight shift and crouch; follow-through springs, blinks and gaze; a parametric face with 9 visemes and named expressions.
 - Data-driven layered environments (parallax, water ripple, wind sway, cloud drift, foreground occlusion), props with attach, worn, throw, float, drift and hand-over, and splash and ripple effects.

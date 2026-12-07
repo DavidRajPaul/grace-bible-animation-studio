@@ -72,7 +72,9 @@ class VoiceEngine:
         """Rhubarb version string, part of the cache key so a new aligner never reuses old cues."""
         if self._aligner_id is None:
             r = subprocess.run([self.rhubarb, "--version"], capture_output=True, text=True)
-            self._aligner_id = (r.stdout or r.stderr).strip().splitlines()[-1] if (r.stdout or r.stderr).strip() else "rhubarb-unknown"
+            version = (r.stdout or r.stderr).strip().splitlines()[-1] if (r.stdout or r.stderr).strip() else "rhubarb-unknown"
+            # Version string plus binary digest: a rebuilt or swapped binary also invalidates cues.
+            self._aligner_id = f"{version}@{file_digest(Path(self.rhubarb))[:16]}"
         return self._aligner_id
 
     @property
@@ -147,11 +149,15 @@ def load_cached_take(wav: Path, meta_path: Path, expected: dict, lipsync: bool) 
         duration = len(x) / sr
         if not (sr > 0 and len(x) > 0 and abs(duration - float(meta.get("duration", -1))) <= 1e-3):
             return None
+        if meta.get("sample_rate") != sr:
+            return None
+        if not (np.isfinite(x).all() and np.max(np.abs(x.astype(np.float64))) > 0):
+            return None  # silent or corrupt audio is never a final speech take
         cues = None
         if lipsync:
             cues = validate_cues(meta.get("mouthCues"), duration, strict=True)
         return Take(wav, cues, duration, meta)
-    except (ValueError, OSError, TypeError, KeyError):
+    except (ValueError, OSError, TypeError, KeyError, IndexError, AttributeError, ZeroDivisionError):
         return None
 
 

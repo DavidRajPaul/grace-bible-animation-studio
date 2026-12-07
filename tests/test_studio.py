@@ -413,7 +413,7 @@ class ReviewP0Tests(unittest.TestCase):
             wavfile.write(wav, 24000, (np.sin(np.arange(24000) / 9) * 9000).astype(np.int16))
             cues = [{"start": 0, "end": 0.5, "value": "X"}, {"start": 0.5, "end": 1.0, "value": "C"}]
             expected = {"engine": "kokoro", "model_id": "m", "voice": "af_heart", "speed": 1.0, "lang": "en-us", "transcript": "hi", "aligner": "r/p"}
-            meta = dict(expected, duration=1.0, audio_sha256=file_digest(wav), mouthCues=cues)
+            meta = dict(expected, duration=1.0, sample_rate=24000, audio_sha256=file_digest(wav), mouthCues=cues)
             meta_path.write_text(json.dumps(meta))
             self.assertIsNotNone(load_cached_take(wav, meta_path, expected, True))
             self.assertIsNone(load_cached_take(wav, meta_path, dict(expected, transcript="changed"), True), "stale transcript")

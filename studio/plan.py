@@ -46,7 +46,7 @@ def validate_plan(plan: dict, characters: dict, clips, location, props: dict, vo
             require(number(a.get("end")) and a["start"] < a["end"] <= dur + 1e-6, f"{where}: reach needs an end after start, inside the scene")
             require(a.get("hand", "near") in ("near", "far"), f"{where}: reach hand must be near or far")
             tg = a.get("target")
-            require(pair(tg) or tg in actors, f"{where}: reach target must be [x, y] or an actor")
+            require(pair(tg) or (isinstance(tg, str) and tg in actors), f"{where}: reach target must be [x, y] or an actor")
         if a["type"] == "clip" and a.get("end") is not None:
             require(number(a["end"]) and a["start"] < a["end"], f"{where}: clip end must follow its start")
         if a["type"] == "clip":
@@ -54,7 +54,7 @@ def validate_plan(plan: dict, characters: dict, clips, location, props: dict, vo
                     f"{where}: clip weight/speed out of range")
         if a["type"] == "look":
             tg = a.get("target")
-            require(pair(tg) or tg in actors, f"{where}: look target must be [x, y] or an actor")
+            require(pair(tg) or (isinstance(tg, str) and tg in actors), f"{where}: look target must be [x, y] or an actor")
     for name, p in plan.get("props", {}).items():
         require(safe_id(name) and p.get("prop") in props, f"{sid}: prop {name!r} uses unknown prop {p.get('prop')!r}")
         prop = props[p["prop"]]
@@ -67,7 +67,7 @@ def validate_plan(plan: dict, characters: dict, clips, location, props: dict, vo
         require(safe_id(d.get("id")) and d["id"] not in seen, f"{where}: invalid or duplicate id")
         seen.add(d["id"])
         require(d.get("actor") is None or d.get("actor") in actors, f"{where}: unknown speaker {d.get('actor')!r}")
-        require(number(d.get("start")) and d["start"] >= last - 1e-6, f"{where}: dialogue must start at or after 0 and not overlap the previous line")
+        require(number(d.get("start")) and d["start"] >= 0 and d["start"] >= last - 1e-6, f"{where}: dialogue must start at or after 0 and not overlap the previous line")
         require(isinstance(d.get("text"), str) and d["text"].strip(), f"{where}: empty text")
         require(number(d.get("duration")) and d["duration"] > 0 and d["start"] + d["duration"] <= dur + 1e-6, f"{where}: line exceeds scene")
         last = d["start"] + d["duration"]
