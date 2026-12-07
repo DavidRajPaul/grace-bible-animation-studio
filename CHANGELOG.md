@@ -1,6 +1,7 @@
 # Changelog
 
-### Unreleased — painted asset assembly
+### Unreleased — painted asset assembly and character concept handoff
+- Added versioned source for a silent female concept motion study, private asset/evidence checksum index, and the v0.6 collaboration and acceptance handoff. New female drawings remain uncalibrated; no new production rig or full cartoon is claimed.
 - Added a compatible family/slot catalog, structured cast request resolver, deterministic artwork composition and provenance records, resource validation and same-geometry rig-candidate generation.
 - Added nine regression tests and a private pilot artwork catalog; no claim of complete new character rigging or production readiness.
 
