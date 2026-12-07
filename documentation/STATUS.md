@@ -1,4 +1,29 @@
-# Capability matrix — 0.3.0
+# Capability matrix — 0.4.0
+
+## 0.4 painted-art acceptance scene
+
+The 0.4 evidence is `axe_head_acceptance_1080x1920.mp4`: 14.0 s, 420 frames, native 1080×1920 at 30 fps, H.264/AAC with mov_text subtitles. It is rendered from `projects/axe_head_acceptance/scene.json` with the **approved Elisha and woodcutter art** (private pack, 4× Real-ESRGAN derived copy). Its three lines are real Kokoro 1.0 takes (woodcutter `am_michael`, Elisha `bm_george` at speed 0.88), aligned with Rhubarb 1.14.
+
+QC results:
+- full decode passed; −16.2 LUFS, −2.0 dBTP;
+- 73/73 and 93/93 speaking frames match the aligned cues, with 0 non-rest visemes while silent;
+- root (feet) motion is 0;
+- the stick moves 0.017 world units at release and lands 0.011 from its target.
+
+The video is kept outside Git (AGENTS.md). Render time is 225 s on 4 CPU cores.
+
+**Not passed yet:** human listening and visual approval. Known limits are in [RASTER_RIGS.md](RASTER_RIGS.md#known-limits-not-hidden): upscaled rather than native art, one drawing per character (no walking, no left-facing turn, no hand poses), procedural mouths, and the hand-written shot plan (not yet compiled from Fountain).
+
+| Capability (0.4) | State | Evidence / limits |
+|---|---|---|
+| Approved painted characters rigged (head, neck, jaw, arms with elbows and wrists, torso, planted feet) | **Implemented, rendered** | Mesh-skinned; tests on synthetic art; large arm raises stretch sleeves |
+| Face acting on painted art (blink, gaze, brows, 9 visemes, drawing's own mouth) | **Implemented, rendered** | Mouths are procedural in the art's style; the pack's mouth sprites are unusable |
+| Painted location animated in place (water, reeds, canopy, grass), splash, rings, rising iron | Implemented, rendered | Single plate, no true parallax layers |
+| Directed shot plan with cuts, depth of field, voices and props | Implemented | Hand-authored JSON; Fountain does not compile to it yet |
+| Godot 4 backend | Evaluated on paper | No side-by-side render yet; see RASTER_RIGS.md |
+
+## 0.3 vector engine
+
 
 Evidence for 0.3.0: `previews/riverside_demo_1080x1920.mp4` (48.04 s, 1153 frames), rendered from `projects/riverside_demo/script.fountain` with real Kokoro 1.0 voices and Rhubarb 1.14 cues. QC: full decode passed, −15.9 LUFS integrated, −1.9 dBTP, planted-foot slide 0.0, and ankle-to-IK-target error 0.0. These are numeric checks, not visual contact or collision checks. On the frame a hand takes a prop, it moves at most 16 world units (character height is about 300). Rendered visemes match the Rhubarb cues on all speaking frames, which checks the pipeline, not phoneme accuracy. An independent review (PR 1) rated visual and acting acceptance as **not passed**. See AUDIT.md. The same plans were also rendered at 1920×1080. The film uses original MIT-licensed **engine test characters**, not the approved pilot characters, because the private asset pack is not in the repository.
 

@@ -77,3 +77,39 @@ Reproduce smoke test: `python rendering/render_v2.py --mode visual --scene episo
 ## ChatGPT follow-up after PR #1
 
 Merged engine foundation is experimental; green CI does not certify art. Camera framing now estimates envelopes from actual rig heights rather than fixed 300-unit bodies; verify portrait composition with original rigs. Missing hand/leg image layers, real artwork integration, path avoidance, handover contact, independent audio listening and frame-accurate alignment are still open. The separately rendered painted-art diagnostic demonstrates direction, not new-engine rendering. Godot may be evaluated as an optional backend only after repeatable comparison. See ANIMATION_STANDARD.md for acceptance requirements.
+
+## Review round 2 (Claude on PR 2, and the 0.4 painted-art work)
+
+Findings on PR 2 were posted on GitHub:
+- **P1:** portrait "close" became a full-figure shot (h ≥ 1.01 × actor height at 9:16).
+- **P1:** the CLI warnings gate makes `--allow-warnings` dead after merging with PR 3.
+- **P2:** the compiler stores a walk `end` that the bake does not honour.
+- **P2:** `tools/visual_proof.py` uses hard-coded pixel coordinates and has no asset hash checks.
+
+The diagnostic film was reproduced from the private pack and reviewed against the standard. Its problems:
+- 540×960;
+- an unmotivated axe drop;
+- rotation of the whole head and whole arm only;
+- a grin held on a sad beat;
+- a detached hand and clipped feet in the medium shot;
+- mirrored approved art.
+
+Found while building 0.4:
+- The pack's `mouth_*.png` files are 27×4 px strokes, not mouth drawings.
+- The pack's `audio/*.json` cues come from eSpeak phoneme events, which the standard forbids.
+- The pack's woodcutter `gesture_arm.png` mask includes part of the vest.
+- The pack's `body.png` layers carry smeared inpainting and ghost outlines.
+
+0.4 therefore separates layers itself from `full.png` and records this in the rig manifests.
+
+Open in 0.4:
+- low source resolution (the upscale is derived art);
+- a single pose per character (no walk, no turn, no hand poses);
+- arm gestures that cross another actor read ambiguously;
+- plain inpainting under parts;
+- the hand-authored shot plan;
+- no human approval.
+
+## ChatGPT review of painted-art acceptance (PR #4)
+
+The supplied mobile copy decoded all 420 frames (14.0 s, 30 fps, 512×910); measured −16.2 LUFS and −2.0 dBTP. Five cut boundaries at 1.8, 4.7, 6.6, 9.3, 10.7 s. The painted art is a substantial improvement, but fixed feet and smiles, awkward framing/cropped staff and hands, limited body gestures, painted-in fabric and hair, and unclear weight transfer still prevent production approval. Original HD source and WAV/cues were not independently verified; no listening test. Review fixes harden texture cache identity, shot coverage, render output and missing voice guard. Tests are synthetic; actual approved-art re-render required for visual acceptance.
