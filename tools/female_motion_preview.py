@@ -1,3 +1,4 @@
+"""Sheet-specific CLI diagnostic with hard-coded calibration coordinates; runs on invocation/import, not a reusable rig or library API."""
 import argparse, hashlib, math, subprocess
 from pathlib import Path
 import cv2, numpy as np
