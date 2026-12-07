@@ -1,7 +1,7 @@
 {
  "id": "v06_cast",
  "note": "Character scale board and environment comparison. Coordinates and hashes only; the drawings stay in the private pack. Crown = top of the skull (sole to crown, excluding hair volume, veils and hats), placed by eye. Heights come from library/world_scale.json defaults and ranges, not from the concept sheet's illustrative ruler.",
- "status": "concept and approved art mixed; scale board is diagnostic, not artistic approval",
+ "status": "Status tags on every figure: approved art, calibrated animated rig, experimental rig, concept (pending approval) or planned (no art). Diagnostic, not artistic approval.",
  "px_per_m": 300,
  "figures": [
   {
@@ -13,7 +13,8 @@
     "sha256": "1b321900a3ff3032e4277bf73c64588421e2cddab9c8a2af158ec32f39c1d2f1"
    },
    "crown_y": 12,
-   "sole_y": 688
+   "sole_y": 688,
+   "status": "approved+rig"
   },
   {
    "label": "Woodcutter (approved)",
@@ -24,10 +25,11 @@
     "sha256": "bed4818638e665efabb2b605b5c8231f5b9bd5b851f64d7e69e67852a7800ddd"
    },
    "crown_y": 25,
-   "sole_y": 656
+   "sole_y": 656,
+   "status": "approved+rig"
   },
   {
-   "label": "Young villager (rig)",
+   "label": "Young villager",
    "detail": "young woman, slender",
    "height_m": 1.6,
    "source": {
@@ -35,7 +37,8 @@
     "sha256": "1ecb18261c882e60876f79072fdc8ded9c9f43ba8918623cefa63884ee78aeac"
    },
    "crown_y": 65,
-   "sole_y": 920
+   "sole_y": 920,
+   "status": "experimental"
   },
   {
    "label": "Village mother",
@@ -46,7 +49,8 @@
     "sha256": "4e57c32aa8432c282cb031bbede6652ca9e00f0d4eeda14daeb278d639ed2133"
    },
    "crown_y": 20,
-   "sole_y": 882
+   "sole_y": 882,
+   "status": "concept"
   },
   {
    "label": "Mature woman",
@@ -57,7 +61,8 @@
     "sha256": "d7a2acc8828967e75041f2b1aec8442c9a441e0e5fd808b7acb45da79dd0d4ed"
    },
    "crown_y": 18,
-   "sole_y": 888
+   "sole_y": 888,
+   "status": "concept"
   },
   {
    "label": "Young man",
@@ -71,7 +76,8 @@
     584
    ],
    "crown_y": 118,
-   "sole_y": 580
+   "sole_y": 580,
+   "status": "concept"
   },
   {
    "label": "Middle-aged man",
@@ -85,7 +91,8 @@
     584
    ],
    "crown_y": 170,
-   "sole_y": 580
+   "sole_y": 580,
+   "status": "concept"
   },
   {
    "label": "Elderly man",
@@ -99,7 +106,8 @@
     584
    ],
    "crown_y": 196,
-   "sole_y": 580
+   "sole_y": 580,
+   "status": "concept"
   },
   {
    "label": "Young woman",
@@ -113,7 +121,8 @@
     584
    ],
    "crown_y": 165,
-   "sole_y": 580
+   "sole_y": 580,
+   "status": "concept"
   },
   {
    "label": "Adult woman",
@@ -127,7 +136,8 @@
     584
    ],
    "crown_y": 190,
-   "sole_y": 580
+   "sole_y": 580,
+   "status": "concept"
   },
   {
    "label": "Elderly woman",
@@ -141,7 +151,8 @@
     584
    ],
    "crown_y": 228,
-   "sole_y": 580
+   "sole_y": 580,
+   "status": "concept"
   },
   {
    "label": "Boy, 10",
@@ -155,7 +166,8 @@
     584
    ],
    "crown_y": 242,
-   "sole_y": 580
+   "sole_y": 580,
+   "status": "concept"
   },
   {
    "label": "Girl, 10",
@@ -169,7 +181,8 @@
     584
    ],
    "crown_y": 246,
-   "sole_y": 580
+   "sole_y": 580,
+   "status": "concept"
   },
   {
    "label": "Boy, 5",
@@ -183,7 +196,8 @@
     584
    ],
    "crown_y": 318,
-   "sole_y": 580
+   "sole_y": 580,
+   "status": "concept"
   },
   {
    "label": "Girl, 5",
@@ -197,7 +211,20 @@
     584
    ],
    "crown_y": 318,
-   "sole_y": 580
+   "sole_y": 580,
+   "status": "concept"
+  },
+  {
+   "label": "Child rig (P1)",
+   "height_m": 1.1,
+   "status": "planned",
+   "detail": "5-year-old, from the child concept"
+  },
+  {
+   "label": "Female rig (P1)",
+   "height_m": 1.6,
+   "status": "planned",
+   "detail": "articulated adult woman"
   }
  ],
  "sheets": {
@@ -226,6 +253,17 @@
     "figure": "Girl, 5"
    },
    {
+    "label": "ordinary grass",
+    "kind": "short_grass",
+    "sheet": "assets",
+    "box": [
+     1086,
+     672,
+     1130,
+     708
+    ]
+   },
+   {
     "label": "tall grass",
     "kind": "tall_grass",
     "sheet": "assets",
@@ -248,20 +286,30 @@
     ]
    },
    {
-    "label": "flowers",
-    "kind": "flowers",
-    "sheet": "assets",
+    "label": "reeds (plate crop)",
+    "kind": "reeds",
+    "sheet": "plate",
     "box": [
-     928,
-     712,
-     978,
-     754
-    ]
+     262,
+     232,
+     322,
+     320
+    ],
+    "key": false,
+    "object_px": 82,
+    "base_y": 318
    },
    {
     "label": "doorway",
     "kind": "door",
     "outline": true
+   },
+   {
+    "label": "house",
+    "kind": "one_storey_house",
+    "outline": true,
+    "roof": true,
+    "width_m": 5.0
    },
    {
     "label": "tent (plate crop)",
@@ -282,10 +330,10 @@
     "kind": "small_tree",
     "sheet": "assets",
     "box": [
-     836,
-     664,
-     927,
-     756
+     834,
+     660,
+     962,
+     758
     ]
    }
   ]

@@ -28,6 +28,14 @@ from studio.world_scale import load_profile  # noqa: E402
 
 PAPER = (247, 240, 226)
 INK = (60, 40, 30)
+# Asset status, shown on every figure so the board is never read as approval of concept art
+STATUS = {
+    "approved": ("APPROVED ART", (46, 120, 60)),
+    "rig": ("CALIBRATED, ANIMATED RIG", (40, 90, 160)),
+    "experimental": ("EXPERIMENTAL RIG", (190, 110, 20)),
+    "concept": ("CONCEPT, PENDING APPROVAL", (120, 110, 100)),
+    "planned": ("PLANNED (NO ART YET)", (130, 70, 150)),
+}
 
 
 def font(size):
@@ -73,7 +81,24 @@ def scaled(rgba: np.ndarray, s: float) -> Image.Image:
     return im.resize((max(1, round(im.width * s)), max(1, round(im.height * s))), Image.LANCZOS)
 
 
+def planned_art(height_m: float, ppm: float) -> tuple[np.ndarray, float, float]:
+    """A dashed stand-in outline for a planned asset: never mistaken for drawn art."""
+    h = int(round(height_m * ppm))
+    w = max(20, int(h * 0.3))
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    col = STATUS["planned"][1] + (255,)
+    head = w * 0.42
+    d.ellipse([w / 2 - head / 2, 2, w / 2 + head / 2, 2 + head], outline=col, width=3)
+    for y in range(int(head + 6), h - 2, 14):
+        d.line([(w * 0.18, y), (w * 0.18, min(h - 2, y + 7))], fill=col, width=3)
+        d.line([(w * 0.82, y), (w * 0.82, min(h - 2, y + 7))], fill=col, width=3)
+    return np.array(im), float(h), float(h)
+
+
 def figure_art(cfg, f, pack, sheets):
+    if f.get("status") == "planned":
+        return planned_art(f["height_m"], float(cfg["px_per_m"]))
     if "source" in f:
         img = load(pack, f["source"])
         art, off_y = img, 0
@@ -106,10 +131,11 @@ def board(cfg: dict, pack: Path, root: Path) -> Image.Image:
         s = f["height_m"] * ppm / stature            # one uniform scale per figure
         figs.append((f, scaled(art, s), sole_in_art * s))
     gap, left = 26, 170
-    W = left + sum(im.width for _, im, _ in figs) + gap * (len(figs) + 1)
+    slot = lambda f, im: max(im.width, 190)      # room for the label and status tags under narrow figures
+    W = left + sum(slot(f, im) for f, im, _ in figs) + gap * (len(figs) + 1)
     top_m = 2.1
     ground = int(110 + top_m * ppm)
-    H1 = ground + 120
+    H1 = ground + 150
     env = cfg["environment"]
     eppm = float(env["px_per_m"])
     tree_m = max(prof["environment"][it["kind"]]["default"] for it in env["items"] if "kind" in it)
@@ -125,13 +151,22 @@ def board(cfg: dict, pack: Path, root: Path) -> Image.Image:
     x = left + gap
     for f, im, sole in figs:
         y = ground - sole
+        sw = slot(f, im)
+        x += (sw - im.width) / 2
         out.paste(im, (int(x), int(round(y))), im)
         crown = ground - f["height_m"] * ppm
         d.line([(x, crown), (x + im.width, crown)], fill=(170, 60, 50), width=1)
         d.text((x + im.width / 2, ground + 14), f["label"], fill=INK, font=fs, anchor="mt")
         d.text((x + im.width / 2, ground + 40), f"{f['height_m']:.2f} m", fill=(150, 50, 40), font=font(18), anchor="mt")
         d.text((x + im.width / 2, ground + 64), f["detail"], fill=(110, 90, 70), font=font(14), anchor="mt")
-        x += im.width + gap
+        for i, st in enumerate(f.get("status", "concept").split("+")):
+            require(st in STATUS, f"{f['label']}: unknown status {st!r} (one of {sorted(STATUS)})")
+            name, col = STATUS[st]
+            ty = ground + 86 + i * 22
+            tw = d.textlength(name, font=font(12)) + 10
+            d.rectangle([x + im.width / 2 - tw / 2, ty, x + im.width / 2 + tw / 2, ty + 18], fill=col)
+            d.text((x + im.width / 2, ty + 9), name, fill=(255, 255, 255), font=font(12), anchor="mm")
+        x += im.width + (sw - im.width) / 2 + gap
     d.line([(left - 20, ground), (W - 20, ground)], fill=INK, width=3)
     # ---------- environment comparison
     d.text((24, H1 + 20), f"Environment comparison at world-scale defaults ({eppm:.0f} px per metre)", fill=INK, font=fl)
@@ -146,11 +181,21 @@ def board(cfg: dict, pack: Path, root: Path) -> Image.Image:
             w, label = im2.width, it["label"]
         else:
             h_m = prof["environment"][it["kind"]]["default"]
-            label = f"{it['label']} {h_m:g} m"
+            label = f"{it['label']} {float(it.get('height_m', h_m)):g} m"
+            h_m = float(it.get("height_m", h_m))
             if it.get("outline"):
-                w = int(0.9 * eppm)
-                d.rectangle([x, eground - h_m * eppm, x + w, eground], outline=(120, 80, 50), width=4)
-                d.text((x + w / 2, eground - h_m * eppm / 2), "outline\n(no art yet)", fill=(120, 80, 50), font=font(14), anchor="mm", align="center")
+                w = int(float(it.get("width_m", 0.9)) * eppm)
+                col = STATUS["planned"][1]
+                top = eground - h_m * eppm
+                if it.get("roof"):   # a house: walls plus a low roof line inside the overall height
+                    wall = top + h_m * eppm * 0.3
+                    d.rectangle([x, wall, x + w, eground], outline=col, width=4)
+                    d.line([(x - 10, wall), (x + w / 2, top), (x + w + 10, wall)], fill=col, width=4)
+                    dw = 0.9 * eppm
+                    d.rectangle([x + w * 0.4, eground - 1.9 * eppm, x + w * 0.4 + dw, eground], outline=col, width=2)
+                else:
+                    d.rectangle([x, top, x + w, eground], outline=col, width=4)
+                d.text((x + w / 2, eground - h_m * eppm * 0.55), "planned\n(no art yet)", fill=col, font=font(14), anchor="mm", align="center")
             else:
                 art = cut(sheets[it["sheet"]], it["box"], key=it.get("key", True))
                 a = art[:, :, 3] > 128
