@@ -1,0 +1,100 @@
+{
+  "preset": "grace_colorful_cartoon_v1",
+  "fps": 30,
+  "duration": 0.4,
+  "world": {
+    "background": "assets/environments/river_detail.png",
+    "size": [
+      778,
+      390
+    ]
+  },
+  "actors": {
+    "woodcutter": {
+      "root": [
+        194,
+        352
+      ],
+      "scale": 0.217,
+      "flip": false,
+      "depth": 10,
+      "foot_anchor": [
+        160,
+        671
+      ]
+    },
+    "elisha": {
+      "root": [
+        276,
+        360
+      ],
+      "scale": 0.217,
+      "flip": true,
+      "depth": 20,
+      "foot_anchor": [
+        251,
+        696
+      ]
+    }
+  },
+  "shots": [
+    {
+      "start": 0,
+      "end": 0.4,
+      "camera": [
+        140,
+        0,
+        219,
+        390
+      ],
+      "beat": "The woodcutter seeks help"
+    }
+  ],
+  "dialogue": [],
+  "acting": {
+    "woodcutter": {
+      "arm": [
+        [
+          0,
+          0
+        ],
+        [
+          0.4,
+          1
+        ]
+      ],
+      "head": [
+        [
+          0,
+          2
+        ],
+        [
+          0.4,
+          3
+        ]
+      ]
+    },
+    "elisha": {
+      "arm": [
+        [
+          0,
+          -8
+        ],
+        [
+          0.4,
+          -7
+        ]
+      ],
+      "head": [
+        [
+          0,
+          0
+        ],
+        [
+          0.4,
+          1
+        ]
+      ]
+    }
+  }
+}

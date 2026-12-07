@@ -1,0 +1,5 @@
+{
+  "narrator": {"voice": "af_heart", "speed": 0.9, "lang": "en-us"},
+  "elisha": {"voice": "bm_george", "speed": 0.85, "lang": "en-gb"},
+  "woodcutter": {"voice": "am_michael", "speed": 0.95, "lang": "en-us"}
+}

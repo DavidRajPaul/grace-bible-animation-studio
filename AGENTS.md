@@ -1,0 +1,10 @@
+# Working agreement for AI and human contributors
+
+- Read README, documentation/STATUS.md, documentation/AUDIT.md and CHANGELOG.md before editing.
+- Keep this project isolated from production rendering and publishing workflows. Never commit credentials, personal data, private assets, model weights or generated videos.
+- Start with a scoped issue, create a branch from main, keep commits reviewable, and open a PR. Never merge changes solely because a model asserts they work.
+- Preserve character identity and script accuracy. Separate world-space staging from camera and speaker state. Only speaking actors receive speech visemes. Natural motion and fixed foot anchors are independent of audio.
+- Prefer recorded speech and aligned cues. Never silently substitute robotic fallback voices. Treat visual-only exports as diagnostics, not finished cartoons.
+- Run `python -m unittest discover -s tests -v` and compile checks. For render changes, attach before/after frame evidence and an actual playable MP4, with FFprobe/decode output and honest limitations. Test voice changes against real audio where possible.
+- Keep README general, update documentation/STATUS.md and CHANGELOG.md with capability changes, and identify untested paths in the PR. Update documentation/AUDIT.md or file an issue when discovering defects.
+- Do not claim automatic script-to-cartoon support, native HD, professional rigging, or release quality without evidence. No public publishing without owner approval.

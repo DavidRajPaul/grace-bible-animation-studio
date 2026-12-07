@@ -1,0 +1,121 @@
+{
+  "status": "planned only; full animation not rendered",
+  "preset": "grace_colorful_cartoon_v1",
+  "scripture": "2 Kings 6:1\u20137 KJV",
+  "target_voices": {
+    "narrator": "af_heart",
+    "woodcutter": "am_michael",
+    "elisha": "bm_george"
+  },
+  "estimated_duration_from_fallback_audio": 39.909,
+  "shots": [
+    {
+      "shot": 1,
+      "line": "hook",
+      "speaker": "narrator",
+      "text": "Iron sinks in water. But the Bible records a remarkable miracle.",
+      "start": 0,
+      "end": 5.143,
+      "voice_file": "assets/audio/hook.wav",
+      "mouth_cues": null,
+      "camera": "axe closeup",
+      "action": "splash and sink"
+    },
+    {
+      "shot": 2,
+      "line": "accident",
+      "speaker": "narrator",
+      "text": "One day, near the Jordan River, a man was cutting wood when his borrowed axe head fell into the water.",
+      "start": 5.143,
+      "end": 12.242,
+      "voice_file": "assets/audio/accident.wav",
+      "mouth_cues": null,
+      "camera": "establish then accident",
+      "action": "chopping and accident"
+    },
+    {
+      "shot": 3,
+      "line": "alas",
+      "speaker": "woodcutter",
+      "text": "Alas, master! for it was borrowed.",
+      "start": 12.242,
+      "end": 15.999,
+      "voice_file": "assets/audio/alas.wav",
+      "mouth_cues": "assets/audio/alas.json",
+      "camera": "woodcutter medium",
+      "action": "distress"
+    },
+    {
+      "shot": 4,
+      "line": "where",
+      "speaker": "elisha",
+      "text": "Where fell it?",
+      "start": 15.999,
+      "end": 17.736,
+      "voice_file": "assets/audio/where.wav",
+      "mouth_cues": "assets/audio/where.json",
+      "camera": "Elisha medium",
+      "action": "listen and point"
+    },
+    {
+      "shot": 5,
+      "line": "stick",
+      "speaker": "narrator",
+      "text": "The man showed him the place. Elisha cut a stick and threw it into the water.",
+      "start": 17.736,
+      "end": 23.442,
+      "voice_file": "assets/audio/stick.wav",
+      "mouth_cues": null,
+      "camera": "stick action",
+      "action": "cut and throw stick"
+    },
+    {
+      "shot": 6,
+      "line": "miracle",
+      "speaker": "narrator",
+      "text": "Then something extraordinary happened. The iron floated!",
+      "start": 23.442,
+      "end": 28.078,
+      "voice_file": "assets/audio/miracle.wav",
+      "mouth_cues": null,
+      "camera": "river closeup",
+      "action": "axe floats at surface"
+    },
+    {
+      "shot": 7,
+      "line": "take",
+      "speaker": "elisha",
+      "text": "Take it up to thee.",
+      "start": 28.078,
+      "end": 30.399,
+      "voice_file": "assets/audio/take.wav",
+      "mouth_cues": "assets/audio/take.json",
+      "camera": "two shot",
+      "action": "Elisha speaks"
+    },
+    {
+      "shot": 8,
+      "line": "recover",
+      "speaker": "narrator",
+      "text": "The man reached out and recovered it.",
+      "start": 30.399,
+      "end": 33.356,
+      "voice_file": "assets/audio/recover.wav",
+      "mouth_cues": null,
+      "camera": "recovery",
+      "action": "retrieve axe"
+    },
+    {
+      "shot": 9,
+      "line": "ending",
+      "speaker": "narrator",
+      "text": "Read this remarkable event in Second Kings, chapter six, verses one through seven.",
+      "start": 33.356,
+      "end": 39.909,
+      "voice_file": "assets/audio/ending.wav",
+      "mouth_cues": null,
+      "camera": "ending wide",
+      "action": "relief and end title"
+    }
+  ]
+}

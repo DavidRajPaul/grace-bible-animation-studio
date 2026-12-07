@@ -1,0 +1,39 @@
+{
+  "preset": "grace_colorful_cartoon_v1",
+  "fps": 30,
+  "duration": 12.6,
+  "render_size": [
+    540,
+    960
+  ],
+  "export_size": [
+    1080,
+    1920
+  ],
+  "shots": [
+    {
+      "id": "est",
+      "start": 0,
+      "end": 1.25,
+      "camera": "two"
+    },
+    {
+      "id": "alas",
+      "start": 1.25,
+      "end": 5.15,
+      "camera": "wood"
+    },
+    {
+      "id": "where",
+      "start": 5.15,
+      "end": 7.6,
+      "camera": "eli"
+    },
+    {
+      "id": "point",
+      "start": 7.6,
+      "end": 12.6,
+      "camera": "two"
+    }
+  ]
+}

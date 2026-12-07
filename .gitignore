@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+*.onnx
+*.bin
+*.wav
+*.mp4
+*.log
+previews/
+validation/
+assets/*
+!assets/README.md

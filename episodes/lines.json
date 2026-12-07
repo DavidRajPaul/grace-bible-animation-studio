@@ -1,0 +1,65 @@
+[
+  {
+    "id": "hook",
+    "speaker": "narrator",
+    "text": "Iron sinks in water. But the Bible records a remarkable miracle.",
+    "duration": 4.792834467120182,
+    "voice": "en-us+f3"
+  },
+  {
+    "id": "accident",
+    "speaker": "narrator",
+    "text": "One day, near the Jordan River, a man was cutting wood when his borrowed axe head fell into the water.",
+    "duration": 6.748888888888889,
+    "voice": "en-us+f3"
+  },
+  {
+    "id": "alas",
+    "speaker": "woodcutter",
+    "text": "Alas, master! for it was borrowed.",
+    "duration": 3.4071655328798185,
+    "voice": "en-us+m2"
+  },
+  {
+    "id": "where",
+    "speaker": "elisha",
+    "text": "Where fell it?",
+    "duration": 1.3871655328798187,
+    "voice": "en-uk+m3"
+  },
+  {
+    "id": "stick",
+    "speaker": "narrator",
+    "text": "The man showed him the place. Elisha cut a stick and threw it into the water.",
+    "duration": 5.355873015873016,
+    "voice": "en-us+f3"
+  },
+  {
+    "id": "miracle",
+    "speaker": "narrator",
+    "text": "Then something extraordinary happened. The iron floated!",
+    "duration": 4.285850340136054,
+    "voice": "en-us+f3"
+  },
+  {
+    "id": "take",
+    "speaker": "elisha",
+    "text": "Take it up to thee.",
+    "duration": 1.9709750566893425,
+    "voice": "en-uk+m3"
+  },
+  {
+    "id": "recover",
+    "speaker": "narrator",
+    "text": "The man reached out and recovered it.",
+    "duration": 2.60702947845805,
+    "voice": "en-us+f3"
+  },
+  {
+    "id": "ending",
+    "speaker": "narrator",
+    "text": "Read this remarkable event in Second Kings, chapter six, verses one through seven.",
+    "duration": 6.203401360544218,
+    "voice": "en-us+f3"
+  }
+]
