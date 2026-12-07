@@ -310,9 +310,10 @@ class Compiler:
         if abs(x - st.x) < 2:
             return t
         char = self.project.characters[aid]
-        feet = {c.name: st.x + st.facing * (1 if c.name.endswith("near") else -1) * char.rig.stance / 2 for c in char.rig.leg_chains()}
+        scale = self.scene["actors"][aid].get("scale", 1.0)
+        feet = {c.name: st.x + st.facing * (1 if c.name.endswith("near") else -1) * char.rig.stance * scale / 2 for c in char.rig.leg_chains()}
         facing = 1 if x > st.x else -1
-        w = plan_walk(t, st.x, x, facing, feet, char.rig.stance, leg_length(char.rig), 1.0)
+        w = plan_walk(t, st.x, x, facing, feet, char.rig.stance, leg_length(char.rig), scale)
         self._act(type="walk", actor=aid, start=t, end=w.end, to=x)
         st.x, st.facing = x, facing
         return w.end
