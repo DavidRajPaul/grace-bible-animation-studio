@@ -19,6 +19,7 @@ import os
 import tempfile
 import subprocess
 import time
+import zlib
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -47,6 +48,11 @@ def curve_at(keys: list, t: float, default: float = 0.0) -> float:
             e = a[2] if len(a) > 2 else "ease"
             return float(a[1] + (b[1] - a[1]) * ease(e, (t - a[0]) / max(1e-6, b[0] - a[0])))
     return float(keys[-1][1])
+
+
+def stable_seed(name: str) -> int:
+    """Per-actor seed that is identical in every process (built-in hash() is salted per run)."""
+    return zlib.crc32(name.encode("utf-8"))
 
 
 def validate_curve(keys, where):
@@ -221,7 +227,7 @@ class Scene:
 
     # ---------- acting ----------
     def _blink_times(self, aid):
-        rng = np.random.default_rng(abs(hash(aid)) % (2 ** 31))
+        rng = np.random.default_rng(stable_seed(aid))
         out, t = [], rng.uniform(0.6, 1.8)
         while t < self.duration:
             out.append(t)
@@ -233,7 +239,7 @@ class Scene:
         a = self.actors[aid]
         keys = self.acting.get(aid, {})
         ch = {c: curve_at(k, t) for c, k in keys.items() if "." in c and not c.startswith(("face.", "gaze."))}
-        rng_phase = (abs(hash(aid)) % 1000) / 1000 * 6.28
+        rng_phase = (stable_seed(aid) % 1000) / 1000 * 6.28
         # breathing and idle weight shift (never touching the planted root/feet)
         breath = math.sin(2 * math.pi * t / 3.7 + rng_phase)
         ch["chest.sy"] = ch.get("chest.sy", 1.0) * (1 + 0.006 * breath)

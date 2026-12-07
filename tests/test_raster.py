@@ -273,3 +273,13 @@ class ShotValidationReviewTests(unittest.TestCase):
                 validate_shots([good[0], second], 2, 30, (1080, 1920))
         with self.assertRaises(ManifestError):
             validate_shots(good[:1], 2, 30, (1080, 1920))
+
+
+class DeterminismTests(unittest.TestCase):
+    def test_actor_seed_is_stable_across_processes(self):
+        import subprocess, sys
+        code = "from studio.raster_scene import stable_seed; print(stable_seed('elisha'))"
+        root = Path(__file__).resolve().parents[1]
+        seeds = {subprocess.run([sys.executable, "-c", code], cwd=root, capture_output=True, text=True, check=True,
+                                env={**__import__("os").environ, "PYTHONHASHSEED": h}).stdout.strip() for h in ("1", "2", "3")}
+        self.assertEqual(len(seeds), 1)

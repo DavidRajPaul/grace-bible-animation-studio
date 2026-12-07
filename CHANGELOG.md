@@ -9,6 +9,12 @@
 - `tests/test_raster.py`: 14 tests on synthetic art covering refusals, rest-pose fidelity, no ghost, elbow FK, blink, gaze, mouth shapes, speaker-only lips, throw continuity, planted feet and frame render.
 - Documentation: `documentation/RASTER_RIGS.md`, including the Godot 4 evaluation. README, STATUS and AUDIT updated.
 
+### Independent painted-art review follow-up
+- Key raster layer caches to actual derived-art hashes and reject non-uniform derived scales.
+- Validate shot coverage, finite camera geometry and even output dimensions; guard full-film renders from missing speech and unsupported partial modes. Decode candidate before replacing the final local MP4.
+- Add shot coverage regression test. No new approved-art render after these changes; art, voice listening, and full-body movement remain unapproved.
+- Seed per-actor blinks and idle sway with a stable CRC32 instead of Python's per-process salted `hash()`, so the same plan renders identical frames in every run (regression test added).
+
 ### 0.3.0 — independent review follow-up
 - Reject negative or duplicate dialogue starts/IDs, out-of-scene prop events and invalid throw/drift durations; validate numeric prop parameters and wear slots.
 - Bind cached speech to the aligner binary, transcript, voice profile, WAV checksum and measured duration; revalidate cached mouth cues before reuse.
@@ -46,8 +52,3 @@
 
 ## 0.1.0
 - Initial limited cutout rig, artwork separation, speech phoneme diagnostic and acceptance preview.
-
-### Independent painted-art review follow-up
-- Key raster layer caches to actual derived-art hashes and reject non-uniform derived scales.
-- Validate shot coverage, finite camera geometry and even output dimensions; guard full-film renders from missing speech and unsupported partial modes. Decode candidate before replacing the final local MP4.
-- Add shot coverage regression test. No new approved-art render after these changes; art, voice listening, and full-body movement remain unapproved.
