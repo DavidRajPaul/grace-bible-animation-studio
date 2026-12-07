@@ -244,5 +244,27 @@ class WindySceneTests(unittest.TestCase):
         self.assertGreater(far_shift, 0)
 
 
+class IndependentReviewTests(unittest.TestCase):
+    def test_nonfinite_wind_rejected(self):
+        for spec in ({"front_speed": float("inf")}, {"origin_x": float("nan")}, {"gusts": [{"t": 0, "peak": 1, "attack": float("inf")}]}, {"base": "bad"}):
+            with self.subTest(spec=spec), self.assertRaises(ManifestError):
+                Wind(spec)
+
+    def test_duplicate_chain_and_nonfinite_weight_rejected(self):
+        import copy
+        with tempfile.TemporaryDirectory() as d:
+            _, rig = make_pack(Path(d))
+        rig = add_cape(rig)
+        materials = AssetLibrary(LIB).materials
+        bad = copy.deepcopy(rig)
+        bad["chains"].append(copy.deepcopy(bad["chains"][0]))
+        with self.assertRaises(ManifestError):
+            chains_from_manifest(bad, materials)
+        bad = copy.deepcopy(rig)
+        bad["chains"][0]["weights"] = [1, float("nan")]
+        with self.assertRaises(ManifestError):
+            chains_from_manifest(bad, materials)
+
+
 if __name__ == "__main__":
     unittest.main()
