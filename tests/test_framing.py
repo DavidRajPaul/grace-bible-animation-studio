@@ -48,3 +48,9 @@ class FramingTests(unittest.TestCase):
                                (self.compiler.loc.width, self.compiler.loc.height))
         self.assertLessEqual(y, 200)
         self.assertGreaterEqual(y + h, 1000)
+
+    def test_portrait_close_is_close_not_full_body(self):
+        from types import SimpleNamespace
+        self.compiler.state = {"mira": SimpleNamespace(facing=1)}
+        close = self.compiler._frame("close", ["mira"], [], 0, 1, "mira")
+        self.assertLessEqual(close[2], self.project.characters["mira"].rig.height * 0.51)
