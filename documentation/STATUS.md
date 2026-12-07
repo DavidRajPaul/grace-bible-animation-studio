@@ -99,3 +99,10 @@ No production deployment or publishing is connected. Engine evidence films are d
 - Compatible family/view/slot selection, structured cast defaults and overrides, deterministic RGBA composition, resource hash verification, and same-silhouette rig-candidate export are implemented in `studio/painted_catalog.py`.
 - Nine local unit tests passed; the private catalog reconstructs four existing drawings and contains two prototype palette studies, 31 artwork entries, two river plates and an axe prop. This is artwork assembly evidence, not an articulated new character or film.
 - Fully independent drawn features, wardrobe meshes, new body families, hand substitutions, environmental object collections and script-to-catalog integration remain pending. See [PAINTED_CATALOG.md](PAINTED_CATALOG.md).
+
+## v0.6 concept-art and handoff follow-up (unreleased)
+
+- Four new female designs, facial comparison and wardrobe silhouette concepts are supplied privately. Independent facial features, female skeletal rigs, true wardrobe substitutions and retargeted painted walk cycles are pending.
+- The silent female concept motion study is 10 s, 1280×720, 30 fps, 300 frames, H.264; full decode passed. It uses image deformation, not skeletal animation or audio-aligned speech. Reproduction source: `tools/female_motion_preview.py` (relocated CLI syntax-checked; not re-rendered after relocation).
+- All current private evidence and asset packs are consolidated in the handoff archive indexed by `library/private_art_index.json`. See [v0.6 handoff](V06_HANDOFF.md).
+- The v0.5 tail-angle figures above are from Claude's pre-review comparison. Merged PR #5 subsequently lowered the tail limit; real-art re-render remains pending.
