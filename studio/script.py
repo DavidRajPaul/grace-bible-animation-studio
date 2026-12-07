@@ -657,9 +657,9 @@ class Compiler:
             x = pos1[speaker]
             ground = self.loc.ground(x)
             if kind == "close":
-                h = max(h_actor * 0.70, h_actor * 0.57 / self.aspect)
+                h = max(h_actor * 0.48, h_actor * 0.27 / self.aspect)
                 return [x + self.state[speaker].facing * h_actor * 0.045,
-                        ground - h_actor * 0.76, h]
+                        ground - h_actor * 0.81, h]
             h = max(h_actor * 1.12, h_actor * 0.76 / self.aspect)
             return [x + self.state[speaker].facing * h_actor * 0.035,
                     ground - h_actor * 0.58, h]
