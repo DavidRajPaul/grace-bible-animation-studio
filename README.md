@@ -4,6 +4,10 @@ An open-source, script-driven 2D animation production system for expressive, fam
 
 **Status: experimental (0.4.0).** A generic engine (`studio/`) compiles a screenplay into multi-scene films. It has hierarchical rigs, IK-planted feet, acting clips, real Kokoro voices with Rhubarb lip sync, layered animated environments, props, automatic cameras and native-HD export. Since 0.4 the approved painted Elisha and woodcutter art is animated with mesh-skinned raster rigs, painted-in face acting and a directed 1080×1920 acceptance scene with Kokoro voices and Rhubarb lip sync ([painted-art rigs](documentation/RASTER_RIGS.md)). Nothing has had human listening or visual approval yet. It is not yet a production-ready studio. See [current capabilities](documentation/STATUS.md), [architecture](documentation/ARCHITECTURE.md), [review findings](documentation/AUDIT.md) and [changelog](CHANGELOG.md).
 
+## Painted artwork assembly (experimental)
+
+The [painted asset catalog](documentation/PAINTED_CATALOG.md) resolves a structured cast request into compatible artwork choices and produces a deterministic RGBA drawing plus provenance. Same-geometry palette studies may derive a review-required rig candidate. The private artwork pack is not in Git; complete new anatomy, hand drawings, and facing poses still need calibration.
+
 ## Animation production standard
 
 See [Modular artwork and secondary motion](documentation/ASSET_LIBRARY.md) for the next incremental art-library design (planned, not yet implemented).
