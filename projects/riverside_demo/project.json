@@ -1,0 +1,13 @@
+{
+ "id": "riverside_demo",
+ "title": "The Hat and the River",
+ "description": "Engine demonstration with original MIT-licensed test characters. Not a Grace In A Minute episode and not a release.",
+ "script": "projects/riverside_demo/script.fountain",
+ "cast": {"bram": "library/characters/bram.json", "mira": "library/characters/mira.json"},
+ "locations": {"riverbank": "library/locations/riverbank.json"},
+ "props": {"hat": "library/props/hat.json", "stick": "library/props/stick.json"},
+ "clips": "library/clips",
+ "verbs": "library/verbs.json",
+ "narrator": {"engine": "kokoro", "voice": "bf_emma", "speed": 0.95, "lang": "en-gb"},
+ "output": {"resolution": [1080, 1920], "fps": 24}
+}

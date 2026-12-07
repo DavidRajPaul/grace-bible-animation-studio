@@ -2,7 +2,7 @@
 
 An open-source, script-driven 2D animation production system for expressive, family-friendly cartoon films. The long-term goal is to transform a structured story into a complete animated film using reusable artwork, rigs, performances, cameras, voice and sound. Bible storytelling is the first application, not an architectural constraint.
 
-**Status: experimental (0.2.1).** A limited-animation pilot dialogue scene is playable. This is not yet a general text-to-cartoon generator or a production-ready studio. See [current capabilities](documentation/STATUS.md), [review findings](documentation/AUDIT.md), and [changelog](CHANGELOG.md).
+**Status: experimental (0.3.0).** A generic engine (`studio/`) compiles a screenplay into multi-scene films. It has hierarchical rigs, IK-planted feet, acting clips, real Kokoro voices with Rhubarb lip sync, layered animated environments, props, automatic cameras and native-HD export. Its evidence film uses original test characters. The approved pilot characters are not yet rendered on it, and nothing has had human listening or visual approval. It is not yet a production-ready studio. See [current capabilities](documentation/STATUS.md), [architecture](documentation/ARCHITECTURE.md), [review findings](documentation/AUDIT.md) and [changelog](CHANGELOG.md).
 
 ## Pipeline
 
@@ -16,9 +16,27 @@ flowchart LR
   F --> G[Technical checks and human review]
 ```
 
-Today the structured scene is authored manually; automatic script breakdown, clip scheduling and full-body animation are planned. The current compositor is tied to pilot art and masks. It must be generalized before claiming arbitrary scene support.
+Scripts are written in a [Fountain](https://fountain.io) subset. Action lines use a controlled, extensible verb vocabulary (`library/verbs.json`). The compiler writes inspectable scene plans (`build/<project>/plans.json`) before anything is drawn.
 
-## Quick start
+## Quick start (studio engine)
+
+Requires Python 3.11+, FFmpeg/FFprobe and DejaVu fonts. For dialogue it also needs the Kokoro v1.0 model files (`kokoro-v1.0.onnx`, `voices-v1.0.bin`, from the [kokoro-onnx releases](https://github.com/thewh1teagle/kokoro-onnx/releases)) and the [Rhubarb Lip Sync](https://github.com/DanielSWolf/rhubarb-lip-sync/releases) executable. All of these are free and open source, and no API key or subscription is needed.
+
+```sh
+pip install -r requirements-voice.txt          # includes requirements.txt
+python -m unittest discover -s tests -v
+# compile the demo script and inspect the plans (records and caches voices)
+python -m studio compile projects/riverside_demo/project.json --voice-dir /path/to/kokoro --rhubarb /path/to/rhubarb
+# render a native 1080x1920 film with a QC report next to it
+python -m studio render projects/riverside_demo/project.json --voice-dir /path/to/kokoro --rhubarb /path/to/rhubarb --out previews/demo.mp4
+# the same script in landscape, or a few stills for review
+python -m studio render projects/riverside_demo/project.json ... --resolution 1920x1080 --out previews/demo_16x9.mp4
+python -m studio render projects/riverside_demo/project.json ... --frames 2,10,30 --out previews/still.mp4
+```
+
+`--animatic` renders a silent timing preview without voice models. It is watermarked and is never a finished film.
+
+## Legacy pilot renderer (v0.2)
 
 Requires Python 3.11+ (local audit used 3.13), FFmpeg/FFprobe and DejaVu Sans fonts. Linux is the verified environment. The visual renderer also needs the separately supplied pilot asset pack extracted at `assets/`. No API keys or publishing credentials are needed.
 
@@ -52,7 +70,10 @@ python rendering/render_v2.py --mode release
 | Directory | Purpose |
 |---|---|
 | `assets/` | Separately licensed reference art, character layers, environments, props, voice takes |
-| `rigs/` | Actor masks, joint coordinates and rig definitions |
+| `studio/` | Generic engine: rig, motion, performance, environment, props, compiler, voice, audio, render |
+| `library/` | Reusable characters, clips, locations, props and the verb lexicon (original MIT test content) |
+| `projects/` | Project manifests and scripts (`riverside_demo` is the engine demo) |
+| `rigs/` | v0.2 pilot actor masks and joint coordinates |
 | `episodes/` | Scene definitions, dialogue, voice profiles; pilot fixture only |
 | `rendering/` | Asset preparation, validation, timing, voice and raster compositor |
 | `tests/` | Automated regression tests |
@@ -62,10 +83,10 @@ python rendering/render_v2.py --mode release
 
 ## Development priorities
 
-1. General scene/actor asset manifests, reusable hierarchical skeletal and facial rigs, layered environments and prop attachments.
-2. Natural recorded voices, verified phoneme alignment and expressive acting clips; sound mixing and loudness verification.
-3. Script-to-scene compiler, reusable action clips, camera planning, scene continuity, narration and multi-scene assembly.
-4. Native HD export, subtitle/thumbnail generation, automated render checks, human visual/audio approval.
+1. Render the approved pilot characters on the new rig. This needs the asset pack and limb-separated layers.
+2. Human listening review of the Kokoro voices and a frame-accurate lip-sync review.
+3. Path avoidance, turnaround drawings, hand poses, more clips (run, sit, carry), and richer camera grammar.
+4. Faster rendering (layer caching, GPU or Skia), thumbnails, and release approval workflow.
 
 ## Contributing (humans and AI agents)
 
@@ -73,4 +94,4 @@ Read [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md). Use focused 
 
 ## License and assets
 
-Project code is offered under the MIT license in [LICENSE](LICENSE). User-supplied reference illustrations, derived art, voice/media files, logos and model weights are excluded from that grant until their rights are verified. See [asset policy](assets/README.md). Third-party software retains its own licenses. The private working asset package is not automatically cleared for public redistribution.
+Project code is offered under the MIT license in [LICENSE](LICENSE). User-supplied reference illustrations, derived art, voice/media files, logos and model weights are excluded from that grant until their rights are verified. See [asset policy](assets/README.md). Content in `library/` and `projects/riverside_demo/` is original work released under MIT. Third-party software keeps its own licenses: Kokoro code and weights (Apache-2.0), Rhubarb Lip Sync (MIT, with bundled PocketSphinx under BSD), FFmpeg (LGPL/GPL depending on the build), and Pillow, NumPy, SciPy and OpenCV (permissive). The private working asset package is not automatically cleared for public redistribution.

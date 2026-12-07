@@ -1,0 +1,8 @@
+{"id": "hat", "license": "MIT", "description": "Wide-brimmed straw hat.",
+ "palette": {"outline": "#3b2a1c", "straw": "#e2b85c", "straw_dark": "#c4963e", "band": "#8a3b2e"},
+ "grip": [0, 4], "grip_rot": -90,
+ "wear": {"bone": "head", "at": [6, -74], "rot": -4},
+ "shapes": [
+  {"type": "smooth", "points": [[-38, 4], [-20, -2], [20, -2], [40, 4], [20, 10], [-20, 10]], "fill": "straw_dark"},
+  {"type": "smooth", "points": [[-22, 2], [-20, -20], [-8, -30], [10, -30], [20, -20], [22, 2]], "fill": "straw"},
+  {"type": "poly", "points": [[-21, -6], [21, -6], [22, 1], [-22, 1]], "fill": "band"}]}

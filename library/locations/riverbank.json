@@ -1,0 +1,5241 @@
+{
+ "id": "riverbank",
+ "name": "Riverbank meadow",
+ "license": "MIT",
+ "author": "Grace Animation Studio contributors",
+ "description": "Original engine test location: meadow, tree and river with animated water, wind and foreground reeds.",
+ "size": [
+  2000,
+  1125
+ ],
+ "density": 2.0,
+ "palette": {
+  "outline": "#3d3326",
+  "sky_top": "#7fbfe6",
+  "sky_bot": "#eef6ee",
+  "cloud": [
+   255,
+   255,
+   255,
+   235
+  ],
+  "cloud_shade": [
+   226,
+   236,
+   244,
+   235
+  ],
+  "hill_far": "#a7cbb2",
+  "hill_mid": "#86b793",
+  "tree_far": "#5d9e6a",
+  "tree_far2": "#4f8f5f",
+  "grass": "#86c45e",
+  "grass_dark": "#6aa94a",
+  "grass_light": "#a3d673",
+  "dirt": "#cfab72",
+  "dirt_dark": "#b38c55",
+  "water": "#4f9fc4",
+  "water_deep": "#3b84aa",
+  "water_light": "#9fd6ea",
+  "rock": "#a39d8f",
+  "rock_dark": "#7e786c",
+  "trunk": "#7a5436",
+  "trunk_dark": "#5e3f27",
+  "leaf": "#4e9a56",
+  "leaf_dark": "#3c7f45",
+  "leaf_light": "#6db86a",
+  "reed": "#76a33e",
+  "reed_dark": "#587f2b",
+  "cattail": "#7a4f2e",
+  "flower": "#f4d35e",
+  "flower2": "#f29bb3"
+ },
+ "ground": [
+  [
+   0,
+   1000
+  ],
+  [
+   1150,
+   1004
+  ],
+  [
+   1215,
+   1016
+  ],
+  [
+   1260,
+   1040
+  ],
+  [
+   1300,
+   1080
+  ],
+  [
+   2000,
+   1080
+  ]
+ ],
+ "marks": {
+  "far_left": 260,
+  "left": 520,
+  "center": 800,
+  "right": 1000,
+  "bank": 1170,
+  "offscreen_left": -150,
+  "offscreen_right": 2150
+ },
+ "objects": {
+  "river": [
+   1500,
+   1045
+  ],
+  "tree": [
+   170,
+   700
+  ],
+  "water_edge": [
+   1262,
+   1036
+  ],
+  "stick_spot": [
+   900,
+   1004
+  ]
+ },
+ "water": {
+  "polygon": [
+   [
+    1240,
+    1125
+   ],
+   [
+    1262,
+    1040
+   ],
+   [
+    1300,
+    990
+   ],
+   [
+    1380,
+    940
+   ],
+   [
+    1520,
+    905
+   ],
+   [
+    1700,
+    880
+   ],
+   [
+    2000,
+    868
+   ],
+   [
+    2100,
+    866
+   ],
+   [
+    2100,
+    1125
+   ]
+  ]
+ },
+ "ambience": {
+  "wind": 0.35,
+  "water": 0.6,
+  "birds": 0.5
+ },
+ "layers": [
+  {
+   "id": "sky",
+   "parallax": 0.05,
+   "gradient": [
+    "sky_top",
+    "sky_bot"
+   ],
+   "shapes": []
+  },
+  {
+   "id": "clouds",
+   "parallax": 0.1,
+   "shapes": [
+    {
+     "type": "ellipse",
+     "center": [
+      200.0,
+      180.0
+     ],
+     "radii": [
+      48.0,
+      32.0
+     ],
+     "fill": "cloud",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      245.0,
+      158.0
+     ],
+     "radii": [
+      66.0,
+      44.0
+     ],
+     "fill": "cloud",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      300.0,
+      170.0
+     ],
+     "radii": [
+      55.199999999999996,
+      36.800000000000004
+     ],
+     "fill": "cloud",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      345.0,
+      184.0
+     ],
+     "radii": [
+      40.8,
+      27.200000000000003
+     ],
+     "fill": "cloud",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      260.0,
+      192.0
+     ],
+     "radii": [
+      60.0,
+      40.0
+     ],
+     "fill": "cloud",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      260,
+      204.0
+     ],
+     "radii": [
+      110.0,
+      16.0
+     ],
+     "fill": "cloud_shade",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      822.0,
+      123.0
+     ],
+     "radii": [
+      62.4,
+      41.6
+     ],
+     "fill": "cloud",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      880.5,
+      94.4
+     ],
+     "radii": [
+      85.8,
+      57.2
+     ],
+     "fill": "cloud",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      952.0,
+      110.0
+     ],
+     "radii": [
+      71.76,
+      47.84
+     ],
+     "fill": "cloud",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1010.5,
+      128.2
+     ],
+     "radii": [
+      53.04,
+      35.36000000000001
+     ],
+     "fill": "cloud",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      900.0,
+      138.6
+     ],
+     "radii": [
+      78.0,
+      52.0
+     ],
+     "fill": "cloud",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      900,
+      154.2
+     ],
+     "radii": [
+      143.0,
+      20.8
+     ],
+     "fill": "cloud_shade",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1446.0,
+      219.0
+     ],
+     "radii": [
+      43.199999999999996,
+      28.8
+     ],
+     "fill": "cloud",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1486.5,
+      199.2
+     ],
+     "radii": [
+      59.4,
+      39.6
+     ],
+     "fill": "cloud",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1536.0,
+      210.0
+     ],
+     "radii": [
+      49.68,
+      33.12
+     ],
+     "fill": "cloud",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1576.5,
+      222.6
+     ],
+     "radii": [
+      36.72,
+      24.480000000000004
+     ],
+     "fill": "cloud",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1500.0,
+      229.8
+     ],
+     "radii": [
+      54.0,
+      36.0
+     ],
+     "fill": "cloud",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1500,
+      240.6
+     ],
+     "radii": [
+      99.0,
+      14.4
+     ],
+     "fill": "cloud_shade",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1784.0,
+      131.0
+     ],
+     "radii": [
+      52.8,
+      35.2
+     ],
+     "fill": "cloud",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1833.5,
+      106.8
+     ],
+     "radii": [
+      72.60000000000001,
+      48.400000000000006
+     ],
+     "fill": "cloud",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1894.0,
+      120.0
+     ],
+     "radii": [
+      60.72,
+      40.480000000000004
+     ],
+     "fill": "cloud",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1943.5,
+      135.4
+     ],
+     "radii": [
+      44.88,
+      29.920000000000005
+     ],
+     "fill": "cloud",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1850.0,
+      144.2
+     ],
+     "radii": [
+      66.0,
+      44.00000000000001
+     ],
+     "fill": "cloud",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1850,
+      157.4
+     ],
+     "radii": [
+      121.00000000000001,
+      17.6
+     ],
+     "fill": "cloud_shade",
+     "stroke": null
+    }
+   ],
+   "effects": [
+    {
+     "type": "drift",
+     "speed": 5
+    }
+   ]
+  },
+  {
+   "id": "far_hills",
+   "parallax": 0.3,
+   "shapes": [
+    {
+     "type": "smooth",
+     "points": [
+      [
+       -200,
+       790
+      ],
+      [
+       -100,
+       600
+      ],
+      [
+       200,
+       520
+      ],
+      [
+       520,
+       590
+      ],
+      [
+       800,
+       500
+      ],
+      [
+       1150,
+       580
+      ],
+      [
+       1450,
+       510
+      ],
+      [
+       1800,
+       600
+      ],
+      [
+       2200,
+       560
+      ],
+      [
+       2200,
+       790
+      ]
+     ],
+     "fill": "hill_far",
+     "stroke": null
+    },
+    {
+     "type": "smooth",
+     "points": [
+      [
+       -200,
+       800
+      ],
+      [
+       0,
+       650
+      ],
+      [
+       350,
+       640
+      ],
+      [
+       700,
+       690
+      ],
+      [
+       1000,
+       620
+      ],
+      [
+       1350,
+       680
+      ],
+      [
+       1700,
+       640
+      ],
+      [
+       2200,
+       700
+      ],
+      [
+       2200,
+       800
+      ]
+     ],
+     "fill": "hill_mid",
+     "stroke": null
+    }
+   ]
+  },
+  {
+   "id": "far_trees",
+   "parallax": 0.55,
+   "shapes": [
+    {
+     "type": "poly",
+     "points": [
+      [
+       -106,
+       760
+      ],
+      [
+       -94,
+       760
+      ],
+      [
+       -96,
+       716.9041808791709
+      ],
+      [
+       -104,
+       716.9041808791709
+      ]
+     ],
+     "fill": "trunk_dark",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      -122,
+      716.2850170550051
+     ],
+     "radii": [
+      34,
+      30.6
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      -80,
+      714.2850170550051
+     ],
+     "radii": [
+      32,
+      28.8
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      -100,
+      690.2850170550051
+     ],
+     "radii": [
+      40,
+      36.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      -110,
+      712.2850170550051
+     ],
+     "radii": [
+      30,
+      27.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "poly",
+     "points": [
+      [
+       -11,
+       760
+      ],
+      [
+       1,
+       760
+      ],
+      [
+       -1,
+       721.2287706518874
+      ],
+      [
+       -9,
+       721.2287706518874
+      ]
+     ],
+     "fill": "trunk_dark",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      -27,
+      721.4745247822649
+     ],
+     "radii": [
+      34,
+      30.6
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      15,
+      719.4745247822649
+     ],
+     "radii": [
+      32,
+      28.8
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      -5,
+      695.4745247822649
+     ],
+     "radii": [
+      40,
+      36.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      -15,
+      717.4745247822649
+     ],
+     "radii": [
+      30,
+      27.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "poly",
+     "points": [
+      [
+       84,
+       760
+      ],
+      [
+       96,
+       760
+      ],
+      [
+       94,
+       708.7266381740037
+      ],
+      [
+       86,
+       708.7266381740037
+      ]
+     ],
+     "fill": "trunk_dark",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      68,
+      706.4719658088044
+     ],
+     "radii": [
+      34,
+      30.6
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      110,
+      704.4719658088044
+     ],
+     "radii": [
+      32,
+      28.8
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      90,
+      680.4719658088044
+     ],
+     "radii": [
+      40,
+      36.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      80,
+      702.4719658088044
+     ],
+     "radii": [
+      30,
+      27.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "poly",
+     "points": [
+      [
+       179,
+       760
+      ],
+      [
+       191,
+       760
+      ],
+      [
+       189,
+       723.1890928333114
+      ],
+      [
+       181,
+       723.1890928333114
+      ]
+     ],
+     "fill": "trunk_dark",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      163,
+      723.8269113999737
+     ],
+     "radii": [
+      34,
+      30.6
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      205,
+      721.8269113999737
+     ],
+     "radii": [
+      32,
+      28.8
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      185,
+      697.8269113999737
+     ],
+     "radii": [
+      40,
+      36.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      175,
+      719.8269113999737
+     ],
+     "radii": [
+      30,
+      27.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "poly",
+     "points": [
+      [
+       274,
+       760
+      ],
+      [
+       286,
+       760
+      ],
+      [
+       284,
+       711.6029498923327
+      ],
+      [
+       276,
+       711.6029498923327
+      ]
+     ],
+     "fill": "trunk_dark",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      258,
+      709.9235398707993
+     ],
+     "radii": [
+      34,
+      30.6
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      300,
+      707.9235398707993
+     ],
+     "radii": [
+      32,
+      28.8
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      280,
+      683.9235398707993
+     ],
+     "radii": [
+      40,
+      36.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      270,
+      705.9235398707993
+     ],
+     "radii": [
+      30,
+      27.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "poly",
+     "points": [
+      [
+       369,
+       760
+      ],
+      [
+       381,
+       760
+      ],
+      [
+       379,
+       715.8577770771853
+      ],
+      [
+       371,
+       715.8577770771853
+      ]
+     ],
+     "fill": "trunk_dark",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      353,
+      715.0293324926224
+     ],
+     "radii": [
+      34,
+      30.6
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      395,
+      713.0293324926224
+     ],
+     "radii": [
+      32,
+      28.8
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      375,
+      689.0293324926224
+     ],
+     "radii": [
+      40,
+      36.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      365,
+      711.0293324926224
+     ],
+     "radii": [
+      30,
+      27.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "poly",
+     "points": [
+      [
+       464,
+       760
+      ],
+      [
+       476,
+       760
+      ],
+      [
+       474,
+       723.5500268806323
+      ],
+      [
+       466,
+       723.5500268806323
+      ]
+     ],
+     "fill": "trunk_dark",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      448,
+      724.2600322567588
+     ],
+     "radii": [
+      34,
+      30.6
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      490,
+      722.2600322567588
+     ],
+     "radii": [
+      32,
+      28.8
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      470,
+      698.2600322567588
+     ],
+     "radii": [
+      40,
+      36.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      460,
+      720.2600322567588
+     ],
+     "radii": [
+      30,
+      27.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "poly",
+     "points": [
+      [
+       559,
+       760
+      ],
+      [
+       571,
+       760
+      ],
+      [
+       569,
+       712.3141066702644
+      ],
+      [
+       561,
+       712.3141066702644
+      ]
+     ],
+     "fill": "trunk_dark",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      543,
+      710.7769280043174
+     ],
+     "radii": [
+      34,
+      30.6
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      585,
+      708.7769280043174
+     ],
+     "radii": [
+      32,
+      28.8
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      565,
+      684.7769280043174
+     ],
+     "radii": [
+      40,
+      36.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      555,
+      706.7769280043174
+     ],
+     "radii": [
+      30,
+      27.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "poly",
+     "points": [
+      [
+       654,
+       760
+      ],
+      [
+       666,
+       760
+      ],
+      [
+       664,
+       724.0626085389504
+      ],
+      [
+       656,
+       724.0626085389504
+      ]
+     ],
+     "fill": "trunk_dark",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      638,
+      724.8751302467405
+     ],
+     "radii": [
+      34,
+      30.6
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      680,
+      722.8751302467405
+     ],
+     "radii": [
+      32,
+      28.8
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      660,
+      698.8751302467405
+     ],
+     "radii": [
+      40,
+      36.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      650,
+      720.8751302467405
+     ],
+     "radii": [
+      30,
+      27.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "poly",
+     "points": [
+      [
+       749,
+       760
+      ],
+      [
+       761,
+       760
+      ],
+      [
+       759,
+       714.1588579084404
+      ],
+      [
+       751,
+       714.1588579084404
+      ]
+     ],
+     "fill": "trunk_dark",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      733,
+      712.9906294901284
+     ],
+     "radii": [
+      34,
+      30.6
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      775,
+      710.9906294901284
+     ],
+     "radii": [
+      32,
+      28.8
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      755,
+      686.9906294901284
+     ],
+     "radii": [
+      40,
+      36.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      745,
+      708.9906294901284
+     ],
+     "radii": [
+      30,
+      27.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "poly",
+     "points": [
+      [
+       844,
+       760
+      ],
+      [
+       856,
+       760
+      ],
+      [
+       854,
+       723.2536144106346
+      ],
+      [
+       846,
+       723.2536144106346
+      ]
+     ],
+     "fill": "trunk_dark",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      828,
+      723.9043372927614
+     ],
+     "radii": [
+      34,
+      30.6
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      870,
+      721.9043372927614
+     ],
+     "radii": [
+      32,
+      28.8
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      850,
+      697.9043372927614
+     ],
+     "radii": [
+      40,
+      36.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      840,
+      719.9043372927614
+     ],
+     "radii": [
+      30,
+      27.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "poly",
+     "points": [
+      [
+       939,
+       760
+      ],
+      [
+       951,
+       760
+      ],
+      [
+       949,
+       722.7321746664034
+      ],
+      [
+       941,
+       722.7321746664034
+      ]
+     ],
+     "fill": "trunk_dark",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      923,
+      723.278609599684
+     ],
+     "radii": [
+      34,
+      30.6
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      965,
+      721.278609599684
+     ],
+     "radii": [
+      32,
+      28.8
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      945,
+      697.278609599684
+     ],
+     "radii": [
+      40,
+      36.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      935,
+      719.278609599684
+     ],
+     "radii": [
+      30,
+      27.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "poly",
+     "points": [
+      [
+       1034,
+       760
+      ],
+      [
+       1046,
+       760
+      ],
+      [
+       1044,
+       714.3870202714371
+      ],
+      [
+       1036,
+       714.3870202714371
+      ]
+     ],
+     "fill": "trunk_dark",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1018,
+      713.2644243257246
+     ],
+     "radii": [
+      34,
+      30.6
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1060,
+      711.2644243257246
+     ],
+     "radii": [
+      32,
+      28.8
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1040,
+      687.2644243257246
+     ],
+     "radii": [
+      40,
+      36.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1030,
+      709.2644243257246
+     ],
+     "radii": [
+      30,
+      27.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "poly",
+     "points": [
+      [
+       1129,
+       760
+      ],
+      [
+       1141,
+       760
+      ],
+      [
+       1139,
+       704.3286968831991
+      ],
+      [
+       1131,
+       704.3286968831991
+      ]
+     ],
+     "fill": "trunk_dark",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1113,
+      701.1944362598389
+     ],
+     "radii": [
+      34,
+      30.6
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1155,
+      699.1944362598389
+     ],
+     "radii": [
+      32,
+      28.8
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1135,
+      675.1944362598389
+     ],
+     "radii": [
+      40,
+      36.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1125,
+      697.1944362598389
+     ],
+     "radii": [
+      30,
+      27.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "poly",
+     "points": [
+      [
+       1224,
+       760
+      ],
+      [
+       1236,
+       760
+      ],
+      [
+       1234,
+       721.9049509712588
+      ],
+      [
+       1226,
+       721.9049509712588
+      ]
+     ],
+     "fill": "trunk_dark",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1208,
+      722.2859411655106
+     ],
+     "radii": [
+      34,
+      30.6
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1250,
+      720.2859411655106
+     ],
+     "radii": [
+      32,
+      28.8
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1230,
+      696.2859411655106
+     ],
+     "radii": [
+      40,
+      36.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1220,
+      718.2859411655106
+     ],
+     "radii": [
+      30,
+      27.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "poly",
+     "points": [
+      [
+       1319,
+       760
+      ],
+      [
+       1331,
+       760
+      ],
+      [
+       1329,
+       719.4190258848246
+      ],
+      [
+       1321,
+       719.4190258848246
+      ]
+     ],
+     "fill": "trunk_dark",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1303,
+      719.3028310617896
+     ],
+     "radii": [
+      34,
+      30.6
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1345,
+      717.3028310617896
+     ],
+     "radii": [
+      32,
+      28.8
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1325,
+      693.3028310617896
+     ],
+     "radii": [
+      40,
+      36.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1315,
+      715.3028310617896
+     ],
+     "radii": [
+      30,
+      27.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "poly",
+     "points": [
+      [
+       1414,
+       760
+      ],
+      [
+       1426,
+       760
+      ],
+      [
+       1424,
+       709.3141694398603
+      ],
+      [
+       1416,
+       709.3141694398603
+      ]
+     ],
+     "fill": "trunk_dark",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1398,
+      707.1770033278324
+     ],
+     "radii": [
+      34,
+      30.6
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1440,
+      705.1770033278324
+     ],
+     "radii": [
+      32,
+      28.8
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1420,
+      681.1770033278324
+     ],
+     "radii": [
+      40,
+      36.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1410,
+      703.1770033278324
+     ],
+     "radii": [
+      30,
+      27.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "poly",
+     "points": [
+      [
+       1509,
+       760
+      ],
+      [
+       1521,
+       760
+      ],
+      [
+       1519,
+       701.3072764385748
+      ],
+      [
+       1511,
+       701.3072764385748
+      ]
+     ],
+     "fill": "trunk_dark",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1493,
+      697.5687317262898
+     ],
+     "radii": [
+      34,
+      30.6
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1535,
+      695.5687317262898
+     ],
+     "radii": [
+      32,
+      28.8
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1515,
+      671.5687317262898
+     ],
+     "radii": [
+      40,
+      36.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1505,
+      693.5687317262898
+     ],
+     "radii": [
+      30,
+      27.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "poly",
+     "points": [
+      [
+       1604,
+       760
+      ],
+      [
+       1616,
+       760
+      ],
+      [
+       1614,
+       710.5724262845625
+      ],
+      [
+       1606,
+       710.5724262845625
+      ]
+     ],
+     "fill": "trunk_dark",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1588,
+      708.6869115414751
+     ],
+     "radii": [
+      34,
+      30.6
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1630,
+      706.6869115414751
+     ],
+     "radii": [
+      32,
+      28.8
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1610,
+      682.6869115414751
+     ],
+     "radii": [
+      40,
+      36.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1600,
+      704.6869115414751
+     ],
+     "radii": [
+      30,
+      27.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "poly",
+     "points": [
+      [
+       1699,
+       760
+      ],
+      [
+       1711,
+       760
+      ],
+      [
+       1709,
+       715.0829881337305
+      ],
+      [
+       1701,
+       715.0829881337305
+      ]
+     ],
+     "fill": "trunk_dark",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1683,
+      714.0995857604765
+     ],
+     "radii": [
+      34,
+      30.6
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1725,
+      712.0995857604765
+     ],
+     "radii": [
+      32,
+      28.8
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1705,
+      688.0995857604765
+     ],
+     "radii": [
+      40,
+      36.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1695,
+      710.0995857604765
+     ],
+     "radii": [
+      30,
+      27.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "poly",
+     "points": [
+      [
+       1794,
+       760
+      ],
+      [
+       1806,
+       760
+      ],
+      [
+       1804,
+       700.593622360177
+      ],
+      [
+       1796,
+       700.593622360177
+      ]
+     ],
+     "fill": "trunk_dark",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1778,
+      696.7123468322123
+     ],
+     "radii": [
+      34,
+      30.6
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1820,
+      694.7123468322123
+     ],
+     "radii": [
+      32,
+      28.8
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1800,
+      670.7123468322123
+     ],
+     "radii": [
+      40,
+      36.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1790,
+      692.7123468322123
+     ],
+     "radii": [
+      30,
+      27.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "poly",
+     "points": [
+      [
+       1889,
+       760
+      ],
+      [
+       1901,
+       760
+      ],
+      [
+       1899,
+       723.8354329845561
+      ],
+      [
+       1891,
+       723.8354329845561
+      ]
+     ],
+     "fill": "trunk_dark",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1873,
+      724.6025195814673
+     ],
+     "radii": [
+      34,
+      30.6
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1915,
+      722.6025195814673
+     ],
+     "radii": [
+      32,
+      28.8
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1895,
+      698.6025195814673
+     ],
+     "radii": [
+      40,
+      36.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1885,
+      720.6025195814673
+     ],
+     "radii": [
+      30,
+      27.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "poly",
+     "points": [
+      [
+       1984,
+       760
+      ],
+      [
+       1996,
+       760
+      ],
+      [
+       1994,
+       703.538288523783
+      ],
+      [
+       1986,
+       703.538288523783
+      ]
+     ],
+     "fill": "trunk_dark",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1968,
+      700.2459462285397
+     ],
+     "radii": [
+      34,
+      30.6
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      2010,
+      698.2459462285397
+     ],
+     "radii": [
+      32,
+      28.8
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1990,
+      674.2459462285397
+     ],
+     "radii": [
+      40,
+      36.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1980,
+      696.2459462285397
+     ],
+     "radii": [
+      30,
+      27.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "poly",
+     "points": [
+      [
+       2079,
+       760
+      ],
+      [
+       2091,
+       760
+      ],
+      [
+       2089,
+       717.7597678417081
+      ],
+      [
+       2081,
+       717.7597678417081
+      ]
+     ],
+     "fill": "trunk_dark",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      2063,
+      717.3117214100497
+     ],
+     "radii": [
+      34,
+      30.6
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      2105,
+      715.3117214100497
+     ],
+     "radii": [
+      32,
+      28.8
+     ],
+     "fill": "tree_far2",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      2085,
+      691.3117214100497
+     ],
+     "radii": [
+      40,
+      36.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      2075,
+      713.3117214100497
+     ],
+     "radii": [
+      30,
+      27.0
+     ],
+     "fill": "tree_far",
+     "stroke": null
+    }
+   ]
+  },
+  {
+   "id": "far_river",
+   "parallax": 0.72,
+   "shapes": [
+    {
+     "type": "smooth",
+     "points": [
+      [
+       -200,
+       720
+      ],
+      [
+       500,
+       730
+      ],
+      [
+       1200,
+       722
+      ],
+      [
+       2200,
+       728
+      ],
+      [
+       2200,
+       760
+      ],
+      [
+       -200,
+       760
+      ]
+     ],
+     "fill": "grass_dark",
+     "stroke": null
+    },
+    {
+     "type": "smooth",
+     "points": [
+      [
+       -200,
+       742
+      ],
+      [
+       400,
+       748
+      ],
+      [
+       900,
+       738
+      ],
+      [
+       1400,
+       752
+      ],
+      [
+       2200,
+       744
+      ],
+      [
+       2200,
+       812
+      ],
+      [
+       1400,
+       806
+      ],
+      [
+       900,
+       816
+      ],
+      [
+       400,
+       808
+      ],
+      [
+       -200,
+       814
+      ]
+     ],
+     "fill": "water",
+     "stroke": null
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       100,
+       770
+      ],
+      [
+       300,
+       772
+      ]
+     ],
+     "stroke": "water_light",
+     "width": 3
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       1100,
+       780
+      ],
+      [
+       1350,
+       778
+      ]
+     ],
+     "stroke": "water_light",
+     "width": 3
+    }
+   ],
+   "effects": [
+    {
+     "type": "ripple",
+     "mask": [
+      [
+       -200,
+       742
+      ],
+      [
+       400,
+       748
+      ],
+      [
+       900,
+       738
+      ],
+      [
+       1400,
+       752
+      ],
+      [
+       2200,
+       744
+      ],
+      [
+       2200,
+       812
+      ],
+      [
+       1400,
+       806
+      ],
+      [
+       900,
+       816
+      ],
+      [
+       400,
+       808
+      ],
+      [
+       -200,
+       814
+      ]
+     ],
+     "amplitude": 1.6,
+     "wavelength": 30,
+     "speed": 0.8,
+     "shimmer": 0.08
+    }
+   ]
+  },
+  {
+   "id": "far_bank",
+   "parallax": 0.85,
+   "shapes": [
+    {
+     "type": "smooth",
+     "points": [
+      [
+       -200,
+       800
+      ],
+      [
+       300,
+       792
+      ],
+      [
+       800,
+       806
+      ],
+      [
+       1300,
+       796
+      ],
+      [
+       2200,
+       804
+      ],
+      [
+       2200,
+       900
+      ],
+      [
+       -200,
+       900
+      ]
+     ],
+     "fill": "grass",
+     "stroke": null
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      -86,
+      798
+     ],
+     "radii": [
+      31,
+      27
+     ],
+     "fill": "leaf_dark",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      36,
+      791
+     ],
+     "radii": [
+      32,
+      28
+     ],
+     "fill": "leaf_dark",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      101,
+      796
+     ],
+     "radii": [
+      36,
+      31
+     ],
+     "fill": "leaf_dark",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      214,
+      800
+     ],
+     "radii": [
+      39,
+      34
+     ],
+     "fill": "leaf_dark",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      350,
+      804
+     ],
+     "radii": [
+      29,
+      26
+     ],
+     "fill": "leaf_dark",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      409,
+      809
+     ],
+     "radii": [
+      32,
+      28
+     ],
+     "fill": "leaf_dark",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      531,
+      805
+     ],
+     "radii": [
+      34,
+      30
+     ],
+     "fill": "leaf_dark",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      604,
+      803
+     ],
+     "radii": [
+      35,
+      30
+     ],
+     "fill": "leaf_dark",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      718,
+      809
+     ],
+     "radii": [
+      21,
+      18
+     ],
+     "fill": "leaf_dark",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      828,
+      809
+     ],
+     "radii": [
+      34,
+      30
+     ],
+     "fill": "leaf_dark",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      943,
+      799
+     ],
+     "radii": [
+      38,
+      33
+     ],
+     "fill": "leaf_dark",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1048,
+      811
+     ],
+     "radii": [
+      29,
+      25
+     ],
+     "fill": "leaf_dark",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1153,
+      793
+     ],
+     "radii": [
+      22,
+      20
+     ],
+     "fill": "leaf_dark",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1213,
+      800
+     ],
+     "radii": [
+      38,
+      33
+     ],
+     "fill": "leaf_dark",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1338,
+      801
+     ],
+     "radii": [
+      26,
+      23
+     ],
+     "fill": "leaf_dark",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1423,
+      803
+     ],
+     "radii": [
+      27,
+      24
+     ],
+     "fill": "leaf_dark",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1535,
+      805
+     ],
+     "radii": [
+      37,
+      32
+     ],
+     "fill": "leaf_dark",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1656,
+      812
+     ],
+     "radii": [
+      36,
+      32
+     ],
+     "fill": "leaf_dark",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1740,
+      809
+     ],
+     "radii": [
+      24,
+      21
+     ],
+     "fill": "leaf_dark",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1858,
+      803
+     ],
+     "radii": [
+      37,
+      32
+     ],
+     "fill": "leaf_dark",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1943,
+      808
+     ],
+     "radii": [
+      25,
+      21
+     ],
+     "fill": "leaf_dark",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      2034,
+      791
+     ],
+     "radii": [
+      26,
+      23
+     ],
+     "fill": "leaf_dark",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      -83,
+      805
+     ],
+     "radii": [
+      18,
+      15
+     ],
+     "fill": "leaf",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      34,
+      805
+     ],
+     "radii": [
+      17,
+      15
+     ],
+     "fill": "leaf",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      212,
+      813
+     ],
+     "radii": [
+      27,
+      24
+     ],
+     "fill": "leaf",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      283,
+      802
+     ],
+     "radii": [
+      24,
+      20
+     ],
+     "fill": "leaf",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      402,
+      801
+     ],
+     "radii": [
+      18,
+      15
+     ],
+     "fill": "leaf",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      579,
+      814
+     ],
+     "radii": [
+      28,
+      24
+     ],
+     "fill": "leaf",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      692,
+      803
+     ],
+     "radii": [
+      19,
+      16
+     ],
+     "fill": "leaf",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      802,
+      815
+     ],
+     "radii": [
+      26,
+      23
+     ],
+     "fill": "leaf",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      942,
+      809
+     ],
+     "radii": [
+      17,
+      15
+     ],
+     "fill": "leaf",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1049,
+      800
+     ],
+     "radii": [
+      23,
+      20
+     ],
+     "fill": "leaf",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1157,
+      817
+     ],
+     "radii": [
+      17,
+      15
+     ],
+     "fill": "leaf",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1308,
+      803
+     ],
+     "radii": [
+      24,
+      21
+     ],
+     "fill": "leaf",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1433,
+      815
+     ],
+     "radii": [
+      24,
+      21
+     ],
+     "fill": "leaf",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1551,
+      805
+     ],
+     "radii": [
+      23,
+      20
+     ],
+     "fill": "leaf",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1655,
+      800
+     ],
+     "radii": [
+      22,
+      19
+     ],
+     "fill": "leaf",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1756,
+      797
+     ],
+     "radii": [
+      27,
+      24
+     ],
+     "fill": "leaf",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1859,
+      802
+     ],
+     "radii": [
+      25,
+      22
+     ],
+     "fill": "leaf",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      2017,
+      804
+     ],
+     "radii": [
+      23,
+      20
+     ],
+     "fill": "leaf",
+     "stroke": null,
+     "samples": 28
+    }
+   ]
+  },
+  {
+   "id": "ground",
+   "parallax": 1.0,
+   "shapes": [
+    {
+     "type": "smooth",
+     "points": [
+      [
+       -100,
+       860
+      ],
+      [
+       400,
+       848
+      ],
+      [
+       900,
+       864
+      ],
+      [
+       1300,
+       858
+      ],
+      [
+       1700,
+       852
+      ],
+      [
+       2100,
+       860
+      ],
+      [
+       2100,
+       1125
+      ],
+      [
+       -100,
+       1125
+      ]
+     ],
+     "fill": "grass",
+     "stroke": null
+    },
+    {
+     "type": "smooth",
+     "points": [
+      [
+       1240,
+       1125
+      ],
+      [
+       1262,
+       1040
+      ],
+      [
+       1300,
+       990
+      ],
+      [
+       1380,
+       940
+      ],
+      [
+       1520,
+       905
+      ],
+      [
+       1700,
+       880
+      ],
+      [
+       2000,
+       868
+      ],
+      [
+       2100,
+       866
+      ],
+      [
+       2100,
+       1125
+      ]
+     ],
+     "fill": "water",
+     "stroke": null
+    },
+    {
+     "type": "smooth",
+     "points": [
+      [
+       1330,
+       1125
+      ],
+      [
+       1360,
+       1060
+      ],
+      [
+       1450,
+       1000
+      ],
+      [
+       1600,
+       960
+      ],
+      [
+       1800,
+       940
+      ],
+      [
+       2100,
+       935
+      ],
+      [
+       2100,
+       1125
+      ]
+     ],
+     "fill": "water_deep",
+     "stroke": null
+    },
+    {
+     "type": "smooth",
+     "points": [
+      [
+       -100,
+       990
+      ],
+      [
+       300,
+       980
+      ],
+      [
+       700,
+       996
+      ],
+      [
+       1000,
+       990
+      ],
+      [
+       1200,
+       1000
+      ],
+      [
+       1250,
+       1060
+      ],
+      [
+       1230,
+       1125
+      ],
+      [
+       -100,
+       1125
+      ]
+     ],
+     "fill": "grass_dark",
+     "stroke": null
+    },
+    {
+     "type": "smooth",
+     "points": [
+      [
+       -100,
+       1004
+      ],
+      [
+       350,
+       996
+      ],
+      [
+       700,
+       1010
+      ],
+      [
+       1000,
+       1004
+      ],
+      [
+       1180,
+       1012
+      ],
+      [
+       1205,
+       1040
+      ],
+      [
+       1180,
+       1125
+      ],
+      [
+       -100,
+       1125
+      ]
+     ],
+     "fill": "dirt",
+     "stroke": null
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       0,
+       1060
+      ],
+      [
+       300,
+       1070
+      ],
+      [
+       600,
+       1058
+      ],
+      [
+       900,
+       1072
+      ]
+     ],
+     "stroke": "dirt_dark",
+     "width": 3,
+     "curve": true
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1215,
+      1050
+     ],
+     "radii": [
+      33.800000000000004,
+      20.8
+     ],
+     "fill": "rock",
+     "stroke": "rock_dark",
+     "width": 2
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1262,
+      1012
+     ],
+     "radii": [
+      26.0,
+      16.0
+     ],
+     "fill": "rock",
+     "stroke": "rock_dark",
+     "width": 2
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1196,
+      1092
+     ],
+     "radii": [
+      39.0,
+      24.0
+     ],
+     "fill": "rock",
+     "stroke": "rock_dark",
+     "width": 2
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1290,
+      980
+     ],
+     "radii": [
+      18.2,
+      11.200000000000001
+     ],
+     "fill": "rock",
+     "stroke": "rock_dark",
+     "width": 2
+    },
+    {
+     "type": "smooth",
+     "points": [
+      [
+       130,
+       1000
+      ],
+      [
+       200,
+       1004
+      ],
+      [
+       188,
+       900
+      ],
+      [
+       196,
+       760
+      ],
+      [
+       176,
+       640
+      ],
+      [
+       150,
+       640
+      ],
+      [
+       138,
+       770
+      ],
+      [
+       146,
+       900
+      ]
+     ],
+     "fill": "trunk"
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       168,
+       980
+      ],
+      [
+       164,
+       820
+      ],
+      [
+       170,
+       690
+      ]
+     ],
+     "stroke": "trunk_dark",
+     "width": 4,
+     "curve": true
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      -8,
+      627
+     ],
+     "radii": [
+      106,
+      92
+     ],
+     "fill": "leaf_dark",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      37,
+      570
+     ],
+     "radii": [
+      104,
+      90
+     ],
+     "fill": "leaf_dark",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      74,
+      577
+     ],
+     "radii": [
+      104,
+      90
+     ],
+     "fill": "leaf_dark",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      134,
+      522
+     ],
+     "radii": [
+      85,
+      74
+     ],
+     "fill": "leaf_dark",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      160,
+      588
+     ],
+     "radii": [
+      118,
+      102
+     ],
+     "fill": "leaf_dark",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      203,
+      634
+     ],
+     "radii": [
+      126,
+      109
+     ],
+     "fill": "leaf_dark",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      264,
+      497
+     ],
+     "radii": [
+      109,
+      95
+     ],
+     "fill": "leaf_dark",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      292,
+      480
+     ],
+     "radii": [
+      105,
+      91
+     ],
+     "fill": "leaf_dark",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      341,
+      475
+     ],
+     "radii": [
+      92,
+      80
+     ],
+     "fill": "leaf_dark",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      15,
+      550
+     ],
+     "radii": [
+      92,
+      80
+     ],
+     "fill": "leaf",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      56,
+      506
+     ],
+     "radii": [
+      69,
+      60
+     ],
+     "fill": "leaf",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      111,
+      554
+     ],
+     "radii": [
+      97,
+      84
+     ],
+     "fill": "leaf",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      173,
+      549
+     ],
+     "radii": [
+      88,
+      77
+     ],
+     "fill": "leaf",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      210,
+      474
+     ],
+     "radii": [
+      84,
+      73
+     ],
+     "fill": "leaf",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      285,
+      573
+     ],
+     "radii": [
+      71,
+      62
+     ],
+     "fill": "leaf",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      311,
+      501
+     ],
+     "radii": [
+      93,
+      81
+     ],
+     "fill": "leaf",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      49,
+      525
+     ],
+     "radii": [
+      62,
+      54
+     ],
+     "fill": "leaf_light",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      125,
+      475
+     ],
+     "radii": [
+      50,
+      44
+     ],
+     "fill": "leaf_light",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      157,
+      531
+     ],
+     "radii": [
+      51,
+      45
+     ],
+     "fill": "leaf_light",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      212,
+      474
+     ],
+     "radii": [
+      58,
+      51
+     ],
+     "fill": "leaf_light",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      274,
+      542
+     ],
+     "radii": [
+      56,
+      49
+     ],
+     "fill": "leaf_light",
+     "stroke": null,
+     "samples": 28
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       40,
+       995.4425508335744
+      ],
+      [
+       43,
+       977.4425508335744
+      ],
+      [
+       48,
+       971.4425508335744
+      ]
+     ],
+     "stroke": "grass_light",
+     "width": 3,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       77,
+       995.1779223807837
+      ],
+      [
+       80,
+       977.1779223807837
+      ],
+      [
+       85,
+       971.1779223807837
+      ]
+     ],
+     "stroke": "grass_light",
+     "width": 3,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       114,
+       997.0848182410193
+      ],
+      [
+       117,
+       979.0848182410193
+      ],
+      [
+       122,
+       973.0848182410193
+      ]
+     ],
+     "stroke": "grass_light",
+     "width": 3,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       151,
+       1002.1612635912003
+      ],
+      [
+       154,
+       984.1612635912003
+      ],
+      [
+       159,
+       978.1612635912003
+      ]
+     ],
+     "stroke": "grass_light",
+     "width": 3,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       188,
+       995.8072637992394
+      ],
+      [
+       191,
+       977.8072637992394
+      ],
+      [
+       196,
+       971.8072637992394
+      ]
+     ],
+     "stroke": "grass_light",
+     "width": 3,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       225,
+       999.8160016366246
+      ],
+      [
+       228,
+       981.8160016366246
+      ],
+      [
+       233,
+       975.8160016366246
+      ]
+     ],
+     "stroke": "grass_light",
+     "width": 3,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       262,
+       1000.3891346892618
+      ],
+      [
+       265,
+       982.3891346892618
+      ],
+      [
+       270,
+       976.3891346892618
+      ]
+     ],
+     "stroke": "grass_light",
+     "width": 3,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       299,
+       997.7239754272573
+      ],
+      [
+       302,
+       979.7239754272573
+      ],
+      [
+       307,
+       973.7239754272573
+      ]
+     ],
+     "stroke": "grass_light",
+     "width": 3,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       336,
+       999.4774446570956
+      ],
+      [
+       339,
+       981.4774446570956
+      ],
+      [
+       344,
+       975.4774446570956
+      ]
+     ],
+     "stroke": "grass_light",
+     "width": 3,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       373,
+       994.6278897497332
+      ],
+      [
+       376,
+       976.6278897497332
+      ],
+      [
+       381,
+       970.6278897497332
+      ]
+     ],
+     "stroke": "grass_light",
+     "width": 3,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       410,
+       994.5960116996623
+      ],
+      [
+       413,
+       976.5960116996623
+      ],
+      [
+       418,
+       970.5960116996623
+      ]
+     ],
+     "stroke": "grass_light",
+     "width": 3,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       447,
+       996.0595871281932
+      ],
+      [
+       450,
+       978.0595871281932
+      ],
+      [
+       455,
+       972.0595871281932
+      ]
+     ],
+     "stroke": "grass_light",
+     "width": 3,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       484,
+       1000.8039997318178
+      ],
+      [
+       487,
+       982.8039997318178
+      ],
+      [
+       492,
+       976.8039997318178
+      ]
+     ],
+     "stroke": "grass_light",
+     "width": 3,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       521,
+       998.2759230566941
+      ],
+      [
+       524,
+       980.2759230566941
+      ],
+      [
+       529,
+       974.2759230566941
+      ]
+     ],
+     "stroke": "grass_light",
+     "width": 3,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       558,
+       997.1414717037679
+      ],
+      [
+       561,
+       979.1414717037679
+      ],
+      [
+       566,
+       973.1414717037679
+      ]
+     ],
+     "stroke": "grass_light",
+     "width": 3,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       595,
+       999.8556186350764
+      ],
+      [
+       598,
+       981.8556186350764
+      ],
+      [
+       603,
+       975.8556186350764
+      ]
+     ],
+     "stroke": "grass_light",
+     "width": 3,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       632,
+       998.5318437637078
+      ],
+      [
+       635,
+       980.5318437637078
+      ],
+      [
+       640,
+       974.5318437637078
+      ]
+     ],
+     "stroke": "grass_light",
+     "width": 3,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       669,
+       996.9976699686368
+      ],
+      [
+       672,
+       978.9976699686368
+      ],
+      [
+       677,
+       972.9976699686368
+      ]
+     ],
+     "stroke": "grass_light",
+     "width": 3,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       706,
+       1001.9437948152249
+      ],
+      [
+       709,
+       983.9437948152249
+      ],
+      [
+       714,
+       977.9437948152249
+      ]
+     ],
+     "stroke": "grass_light",
+     "width": 3,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       743,
+       1000.9899443372957
+      ],
+      [
+       746,
+       982.9899443372957
+      ],
+      [
+       751,
+       976.9899443372957
+      ]
+     ],
+     "stroke": "grass_light",
+     "width": 3,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       780,
+       996.4409651072215
+      ],
+      [
+       783,
+       978.4409651072215
+      ],
+      [
+       788,
+       972.4409651072215
+      ]
+     ],
+     "stroke": "grass_light",
+     "width": 3,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       817,
+       999.7442371025867
+      ],
+      [
+       820,
+       981.7442371025867
+      ],
+      [
+       825,
+       975.7442371025867
+      ]
+     ],
+     "stroke": "grass_light",
+     "width": 3,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       854,
+       999.2519650381145
+      ],
+      [
+       857,
+       981.2519650381145
+      ],
+      [
+       862,
+       975.2519650381145
+      ]
+     ],
+     "stroke": "grass_light",
+     "width": 3,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       891,
+       1002.7513749557343
+      ],
+      [
+       894,
+       984.7513749557343
+      ],
+      [
+       899,
+       978.7513749557343
+      ]
+     ],
+     "stroke": "grass_light",
+     "width": 3,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       928,
+       1001.2944528943922
+      ],
+      [
+       931,
+       983.2944528943922
+      ],
+      [
+       936,
+       977.2944528943922
+      ]
+     ],
+     "stroke": "grass_light",
+     "width": 3,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       965,
+       996.8793776489018
+      ],
+      [
+       968,
+       978.8793776489018
+      ],
+      [
+       973,
+       972.8793776489018
+      ]
+     ],
+     "stroke": "grass_light",
+     "width": 3,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       1002,
+       1003.8017484749258
+      ],
+      [
+       1005,
+       985.8017484749258
+      ],
+      [
+       1010,
+       979.8017484749258
+      ]
+     ],
+     "stroke": "grass_light",
+     "width": 3,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       1039,
+       995.1806577825496
+      ],
+      [
+       1042,
+       977.1806577825496
+      ],
+      [
+       1047,
+       971.1806577825496
+      ]
+     ],
+     "stroke": "grass_light",
+     "width": 3,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       1076,
+       998.1812282178523
+      ],
+      [
+       1079,
+       980.1812282178523
+      ],
+      [
+       1084,
+       974.1812282178523
+      ]
+     ],
+     "stroke": "grass_light",
+     "width": 3,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       1113,
+       1001.5714092956525
+      ],
+      [
+       1116,
+       983.5714092956525
+      ],
+      [
+       1121,
+       977.5714092956525
+      ]
+     ],
+     "stroke": "grass_light",
+     "width": 3,
+     "curve": true
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      420,
+      984
+     ],
+     "radii": [
+      6,
+      6
+     ],
+     "fill": "flower",
+     "stroke": "outline",
+     "width": 1.2
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      470,
+      984
+     ],
+     "radii": [
+      6,
+      6
+     ],
+     "fill": "flower2",
+     "stroke": "outline",
+     "width": 1.2
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      760,
+      984
+     ],
+     "radii": [
+      6,
+      6
+     ],
+     "fill": "flower",
+     "stroke": "outline",
+     "width": 1.2
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      980,
+      984
+     ],
+     "radii": [
+      6,
+      6
+     ],
+     "fill": "flower2",
+     "stroke": "outline",
+     "width": 1.2
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      520,
+      984
+     ],
+     "radii": [
+      6,
+      6
+     ],
+     "fill": "flower",
+     "stroke": "outline",
+     "width": 1.2
+    }
+   ],
+   "effects": [
+    {
+     "type": "ripple",
+     "mask": [
+      [
+       1240,
+       1125
+      ],
+      [
+       1262,
+       1040
+      ],
+      [
+       1300,
+       990
+      ],
+      [
+       1380,
+       940
+      ],
+      [
+       1520,
+       905
+      ],
+      [
+       1700,
+       880
+      ],
+      [
+       2000,
+       868
+      ],
+      [
+       2100,
+       866
+      ],
+      [
+       2100,
+       1125
+      ]
+     ],
+     "amplitude": 2.6,
+     "wavelength": 42,
+     "speed": 1.0,
+     "shimmer": 0.1,
+     "feather": 4
+    },
+    {
+     "type": "sway",
+     "mask": [
+      [
+       -60,
+       400
+      ],
+      [
+       420,
+       400
+      ],
+      [
+       420,
+       680
+      ],
+      [
+       -60,
+       680
+      ]
+     ],
+     "base_y": 700,
+     "height": 260,
+     "amplitude": 4,
+     "speed": 0.8,
+     "feather": 20
+    }
+   ]
+  },
+  {
+   "id": "foreground",
+   "parallax": 1.18,
+   "front": true,
+   "shapes": [
+    {
+     "type": "line",
+     "points": [
+      [
+       1245,
+       1135
+      ],
+      [
+       1245.6587276860903,
+       1078.8126804749377
+      ],
+      [
+       1246.6468192152258,
+       1032.8412372271596
+      ]
+     ],
+     "stroke": "reed_dark",
+     "width": 4.5,
+     "curve": true
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1246.6468192152258,
+      1022.8412372271596
+     ],
+     "radii": [
+      5,
+      16
+     ],
+     "rotate": 0.6587276860903117,
+     "fill": "cattail",
+     "stroke": "outline",
+     "width": 1.4
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       1258,
+       1135
+      ],
+      [
+       1260.9531629636404,
+       1083.7748806899128
+      ],
+      [
+       1265.3829074091007,
+       1041.863419436205
+      ]
+     ],
+     "stroke": "reed",
+     "width": 4.5,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       1271,
+       1135
+      ],
+      [
+       1272.7347320355505,
+       1051.8588818866363
+      ],
+      [
+       1275.3368300888762,
+       983.834330702975
+      ]
+     ],
+     "stroke": "reed_dark",
+     "width": 4.5,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       1284,
+       1135
+      ],
+      [
+       1282.4159681644555,
+       1046.978976279441
+      ],
+      [
+       1280.039920411139,
+       974.961775053529
+      ]
+     ],
+     "stroke": "reed",
+     "width": 4.5,
+     "curve": true
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1280.039920411139,
+      964.961775053529
+     ],
+     "radii": [
+      5,
+      16
+     ],
+     "rotate": -1.5840318355443614,
+     "fill": "cattail",
+     "stroke": "outline",
+     "width": 1.4
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       1297,
+       1135
+      ],
+      [
+       1299.0079344269443,
+       1054.907003883959
+      ],
+      [
+       1302.0198360673605,
+       989.3763706981073
+      ]
+     ],
+     "stroke": "reed_dark",
+     "width": 4.5,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       1310,
+       1135
+      ],
+      [
+       1310.239428240658,
+       1059.9846110115705
+      ],
+      [
+       1310.5985706016452,
+       998.6083836574006
+      ]
+     ],
+     "stroke": "reed",
+     "width": 4.5,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       1323,
+       1135
+      ],
+      [
+       1329.4919180173815,
+       1048.5414176574482
+      ],
+      [
+       1339.229795043454,
+       977.8025775589967
+      ]
+     ],
+     "stroke": "reed_dark",
+     "width": 4.5,
+     "curve": true
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1339.229795043454,
+      967.8025775589967
+     ],
+     "radii": [
+      5,
+      16
+     ],
+     "rotate": 6.491918017381599,
+     "fill": "cattail",
+     "stroke": "outline",
+     "width": 1.4
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       1336,
+       1135
+      ],
+      [
+       1338.901148230076,
+       1064.6396731535356
+      ],
+      [
+       1343.2528705751895,
+       1007.0721330064284
+      ]
+     ],
+     "stroke": "reed",
+     "width": 4.5,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       1349,
+       1135
+      ],
+      [
+       1352.3790978726965,
+       1082.8305451857223
+      ],
+      [
+       1357.4477446817416,
+       1040.1464457922225
+      ]
+     ],
+     "stroke": "reed_dark",
+     "width": 4.5,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       1362,
+       1135
+      ],
+      [
+       1369.1116280251729,
+       1057.0263304007826
+      ],
+      [
+       1379.7790700629323,
+       993.2296916377866
+      ]
+     ],
+     "stroke": "reed",
+     "width": 4.5,
+     "curve": true
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1379.7790700629323,
+      983.2296916377866
+     ],
+     "radii": [
+      5,
+      16
+     ],
+     "rotate": 7.111628025172917,
+     "fill": "cattail",
+     "stroke": "outline",
+     "width": 1.4
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       1375,
+       1135
+      ],
+      [
+       1373.042822810805,
+       1049.3353093891726
+      ],
+      [
+       1370.1070570270128,
+       979.2460170712228
+      ]
+     ],
+     "stroke": "reed_dark",
+     "width": 4.5,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       1388,
+       1135
+      ],
+      [
+       1390.9587547633175,
+       1068.5251765323446
+      ],
+      [
+       1395.396886908294,
+       1014.1366846042631
+      ]
+     ],
+     "stroke": "reed",
+     "width": 4.5,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       1401,
+       1135
+      ],
+      [
+       1401.309699664637,
+       1084.507231165554
+      ],
+      [
+       1401.7742491615925,
+       1043.1949657555529
+      ]
+     ],
+     "stroke": "reed_dark",
+     "width": 4.5,
+     "curve": true
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      1401.7742491615925,
+      1033.1949657555529
+     ],
+     "radii": [
+      5,
+      16
+     ],
+     "rotate": 0.30969966463700305,
+     "fill": "cattail",
+     "stroke": "outline",
+     "width": 1.4
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       1414,
+       1135
+      ],
+      [
+       1409.8988261693662,
+       1078.105871328112
+      ],
+      [
+       1403.7470654234155,
+       1031.5561296874764
+      ]
+     ],
+     "stroke": "reed",
+     "width": 4.5,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       -40,
+       1140
+      ],
+      [
+       -35,
+       1108.5850939360485
+      ],
+      [
+       -26,
+       1087.6418232267476
+      ]
+     ],
+     "stroke": "grass",
+     "width": 5,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       -18,
+       1140
+      ],
+      [
+       -13,
+       1091.5624082766594
+      ],
+      [
+       -4,
+       1059.2706804610991
+      ]
+     ],
+     "stroke": "grass",
+     "width": 5,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       4,
+       1140
+      ],
+      [
+       9,
+       1106.8958346715515
+      ],
+      [
+       18,
+       1084.8263911192525
+      ]
+     ],
+     "stroke": "grass",
+     "width": 5,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       26,
+       1140
+      ],
+      [
+       31,
+       1104.0572439912742
+      ],
+      [
+       40,
+       1080.0954066521235
+      ]
+     ],
+     "stroke": "grass",
+     "width": 5,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       48,
+       1140
+      ],
+      [
+       53,
+       1100.6172071248025
+      ],
+      [
+       62,
+       1074.362011874671
+      ]
+     ],
+     "stroke": "grass",
+     "width": 5,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       70,
+       1140
+      ],
+      [
+       75,
+       1089.0858726209688
+      ],
+      [
+       84,
+       1055.143121034948
+      ]
+     ],
+     "stroke": "grass",
+     "width": 5,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       92,
+       1140
+      ],
+      [
+       97,
+       1108.0660487711966
+      ],
+      [
+       106,
+       1086.7767479519944
+      ]
+     ],
+     "stroke": "grass",
+     "width": 5,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       114,
+       1140
+      ],
+      [
+       119,
+       1099.219502377216
+      ],
+      [
+       128,
+       1072.0325039620268
+      ]
+     ],
+     "stroke": "grass",
+     "width": 5,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       136,
+       1140
+      ],
+      [
+       141,
+       1096.813442180543
+      ],
+      [
+       150,
+       1068.0224036342386
+      ]
+     ],
+     "stroke": "grass",
+     "width": 5,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       158,
+       1140
+      ],
+      [
+       163,
+       1088.7987881654037
+      ],
+      [
+       172,
+       1054.6646469423395
+      ]
+     ],
+     "stroke": "grass",
+     "width": 5,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       180,
+       1140
+      ],
+      [
+       185,
+       1090.3372838919422
+      ],
+      [
+       194,
+       1057.2288064865704
+      ]
+     ],
+     "stroke": "grass",
+     "width": 5,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       202,
+       1140
+      ],
+      [
+       207,
+       1089.2643727272357
+      ],
+      [
+       216,
+       1055.4406212120593
+      ]
+     ],
+     "stroke": "grass",
+     "width": 5,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       224,
+       1140
+      ],
+      [
+       229,
+       1103.3178944516665
+      ],
+      [
+       238,
+       1078.8631574194442
+      ]
+     ],
+     "stroke": "grass",
+     "width": 5,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       246,
+       1140
+      ],
+      [
+       251,
+       1100.0328835869193
+      ],
+      [
+       260,
+       1073.388139311532
+      ]
+     ],
+     "stroke": "grass",
+     "width": 5,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       268,
+       1140
+      ],
+      [
+       273,
+       1101.389492032041
+      ],
+      [
+       282,
+       1075.649153386735
+      ]
+     ],
+     "stroke": "grass",
+     "width": 5,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       290,
+       1140
+      ],
+      [
+       295,
+       1088.7793721472428
+      ],
+      [
+       304,
+       1054.6322869120713
+      ]
+     ],
+     "stroke": "grass",
+     "width": 5,
+     "curve": true
+    }
+   ],
+   "effects": [
+    {
+     "type": "sway",
+     "mask": [
+      [
+       -100,
+       850
+      ],
+      [
+       2100,
+       850
+      ],
+      [
+       2100,
+       1200
+      ],
+      [
+       -100,
+       1200
+      ]
+     ],
+     "base_y": 1140,
+     "height": 170,
+     "amplitude": 7,
+     "speed": 1.2,
+     "feather": 2
+    }
+   ]
+  }
+ ]
+}

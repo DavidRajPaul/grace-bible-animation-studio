@@ -1,0 +1,47 @@
+{
+ "description": "Action lexicon for the script compiler. Each entry maps verb phrases (as written in action lines, and -ing forms used in parentheticals) to a reusable action. Extend this file to teach the compiler new verbs; no code change is needed for clip- or expression-based verbs.",
+ "verbs": [
+  {"forms": ["walks to", "walks over to", "walks toward", "walks towards", "goes to", "steps to", "hurries to", "runs to", "comes to", "enters to", "walking to"], "do": "walk"},
+  {"forms": ["walks off", "leaves", "exits"], "do": "walk", "default_target": "offscreen"},
+  {"forms": ["turns to", "turns toward", "turns towards", "faces", "turning to"], "do": "turn"},
+  {"forms": ["turns around", "turns away"], "do": "turn", "reverse": true},
+  {"forms": ["looks at", "looks to", "looks toward", "watches", "stares at", "glances at", "looking at"], "do": "look"},
+  {"forms": ["points at", "points to", "points toward", "points", "pointing at", "pointing to", "pointing"], "do": "clip", "clip": "point", "look": true},
+  {"forms": ["nods", "nodding", "agrees"], "do": "clip", "clip": "nod"},
+  {"forms": ["gasps", "gasping", "startles", "is startled", "jumps back"], "do": "clip", "clip": "gasp", "expression": "surprised"},
+  {"forms": ["wrings hands", "wrings his hands", "wrings her hands", "frets", "worries", "worrying"], "do": "clip", "clip": "worry_hands", "expression": "worried"},
+  {"forms": ["shrugs", "shrugging"], "do": "clip", "clip": "shrug"},
+  {"forms": ["waves", "waving", "waves to", "waves at"], "do": "clip", "clip": "wave", "look": true, "expression": "happy"},
+  {"forms": ["thinks", "ponders", "scratches chin", "thinking"], "do": "clip", "clip": "think", "expression": "thoughtful"},
+  {"forms": ["laughs", "chuckles", "laughing", "chuckling"], "do": "clip", "clip": "laugh", "expression": "happy"},
+  {"forms": ["sighs", "sighing"], "do": "clip", "clip": "sigh", "expression": "sad"},
+  {"forms": ["bows", "bowing"], "do": "clip", "clip": "bow"},
+  {"forms": ["puts a hand on heart", "places a hand on heart", "hand on heart", "touches heart"], "do": "clip", "clip": "hand_on_heart", "expression": "relieved"},
+  {"forms": ["kneels", "kneels down", "crouches", "crouches down", "bends down", "kneeling", "crouching"], "do": "crouch"},
+  {"forms": ["stands up", "stands", "rises", "gets up", "straightens up"], "do": "stand"},
+  {"forms": ["picks up", "lifts", "takes", "grabs", "retrieves", "fishes out"], "do": "pickup"},
+  {"forms": ["gives", "hands", "offers", "returns", "passes"], "do": "give"},
+  {"forms": ["throws", "tosses", "casts", "flings"], "do": "throw"},
+  {"forms": ["reaches toward", "reaches towards", "reaches for", "reaches out to", "reaches out", "reaches", "stretches toward", "reaching for", "reaching toward"], "do": "reach"},
+  {"forms": ["smiles", "beams", "smiling"], "do": "expression", "expression": "happy"},
+  {"forms": ["smiles kindly", "smiles gently"], "do": "expression", "expression": "kind"},
+  {"forms": ["frowns", "frowning"], "do": "expression", "expression": "sad"},
+  {"forms": ["waits", "pauses", "watches quietly"], "do": "wait"}
+ ],
+ "prop_verbs": [
+  {"forms": ["blows into", "blows off into", "flies into", "falls into", "tumbles into", "drops into", "blows onto", "falls onto", "flies to", "falls to"], "do": "fly"},
+  {"forms": ["drifts to", "drifts toward", "drifts towards", "floats to", "floats toward", "floats towards", "bobs toward", "washes up at", "drifts"], "do": "drift"}
+ ],
+ "emotions": {
+  "worried": "worried", "anxious": "worried", "nervous": "worried", "concerned": "worried",
+  "distressed": "distressed", "upset": "distressed", "panicked": "distressed", "alarmed": "distressed",
+  "sad": "sad", "sadly": "sad", "sorrowful": "sad", "tearful": "sad",
+  "happy": "happy", "happily": "happy", "joyful": "happy", "joyfully": "happy", "cheerful": "happy", "cheerfully": "happy", "delighted": "happy",
+  "kind": "kind", "kindly": "kind", "gently": "kind", "gentle": "kind", "warmly": "kind", "softly": "kind", "reassuring": "kind", "reassuringly": "kind",
+  "surprised": "surprised", "amazed": "surprised", "astonished": "surprised", "shocked": "surprised",
+  "firmly": "determined", "determined": "determined", "resolute": "determined",
+  "relieved": "relieved", "grateful": "relieved", "gratefully": "relieved", "thankful": "relieved",
+  "thoughtful": "thoughtful", "thoughtfully": "thoughtful", "curious": "thoughtful",
+  "neutral": "neutral", "calm": "neutral", "calmly": "neutral"
+ }
+}

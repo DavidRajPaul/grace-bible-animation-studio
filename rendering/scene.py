@@ -32,6 +32,14 @@ def local_path(root, relative):
 
 
 def validate_scene(scene, lines):
+    """Validate a v0.2 scene. Malformed JSON (missing keys, wrong types) raises ValueError, not KeyError."""
+    try:
+        return _validate_scene(scene, lines)
+    except (KeyError, TypeError, IndexError, AttributeError) as e:
+        raise ValueError(f'Malformed scene: {e!r}') from e
+
+
+def _validate_scene(scene, lines):
     duration, fps = scene['duration'], scene['fps']
     require(number(duration) and 0 < duration <= 3600, 'Invalid duration')
     require(type(fps) is int and 1 <= fps <= 60, 'Invalid fps')

@@ -1,0 +1,1160 @@
+{
+ "id": "mira",
+ "name": "Mira",
+ "license": "MIT",
+ "author": "Grace Animation Studio contributors",
+ "description": "Original engine test character (young woman, teal dress). Not a pilot/approved character.",
+ "height": 300,
+ "ankle_height": 8,
+ "stance": 22,
+ "palette": {
+  "outline": "#3b2820",
+  "skin": "#f2c29c",
+  "skin_far": "#dfa984",
+  "hair": "#5b3322",
+  "hair_hi": "#7a4a32",
+  "dress": "#2e9c94",
+  "dress_shade": "#217a74",
+  "blouse": "#f6e8c9",
+  "blouse_far": "#dccfb0",
+  "leggings": "#6e4c3c",
+  "leggings_far": "#5a3d30",
+  "boots": "#8a5430",
+  "boots_far": "#6d4024",
+  "sole": "#3b2820",
+  "belt": "#e0b44c",
+  "brow": "#4a2a1c",
+  "mouth": "#6e2a2a",
+  "mouth_line": "#7a3b30",
+  "cheek": [
+   240,
+   140,
+   120,
+   90
+  ],
+  "iris": "#4a3020"
+ },
+ "bones": [
+  {
+   "name": "root"
+  },
+  {
+   "name": "pelvis",
+   "parent": "root",
+   "at": [
+    0.0,
+    -123.0
+   ]
+  },
+  {
+   "name": "torso",
+   "parent": "pelvis",
+   "at": [
+    0,
+    0
+   ]
+  },
+  {
+   "name": "chest",
+   "parent": "torso",
+   "at": [
+    0.0,
+    -46.0
+   ],
+   "rest": 0.0
+  },
+  {
+   "name": "neck",
+   "parent": "chest",
+   "at": [
+    2.0,
+    -52.0
+   ],
+   "rest": 0.0
+  },
+  {
+   "name": "head",
+   "parent": "neck",
+   "at": [
+    0.0,
+    -10.0
+   ]
+  },
+  {
+   "name": "thigh_far",
+   "parent": "pelvis",
+   "at": [
+    -5.0,
+    0.0
+   ],
+   "length": 62.0
+  },
+  {
+   "name": "shin_far",
+   "parent": "thigh_far",
+   "at": [
+    0.0,
+    62.0
+   ],
+   "length": 58.0
+  },
+  {
+   "name": "foot_far",
+   "parent": "shin_far",
+   "at": [
+    0.0,
+    58.0
+   ]
+  },
+  {
+   "name": "thigh_near",
+   "parent": "pelvis",
+   "at": [
+    7.0,
+    0.0
+   ],
+   "length": 62.0
+  },
+  {
+   "name": "shin_near",
+   "parent": "thigh_near",
+   "at": [
+    0.0,
+    62.0
+   ],
+   "length": 58.0
+  },
+  {
+   "name": "foot_near",
+   "parent": "shin_near",
+   "at": [
+    0.0,
+    58.0
+   ]
+  },
+  {
+   "name": "upper_arm_far",
+   "parent": "chest",
+   "at": [
+    -9.0,
+    -44.0
+   ],
+   "length": 46.0,
+   "rest": 6
+  },
+  {
+   "name": "forearm_far",
+   "parent": "upper_arm_far",
+   "at": [
+    0.0,
+    46.0
+   ],
+   "length": 40.0
+  },
+  {
+   "name": "hand_far",
+   "parent": "forearm_far",
+   "at": [
+    0.0,
+    40.0
+   ]
+  },
+  {
+   "name": "upper_arm_near",
+   "parent": "chest",
+   "at": [
+    7.0,
+    -44.0
+   ],
+   "length": 46.0,
+   "rest": -4
+  },
+  {
+   "name": "forearm_near",
+   "parent": "upper_arm_near",
+   "at": [
+    0.0,
+    46.0
+   ],
+   "length": 40.0
+  },
+  {
+   "name": "hand_near",
+   "parent": "forearm_near",
+   "at": [
+    0.0,
+    40.0
+   ]
+  }
+ ],
+ "ik": [
+  {
+   "name": "leg_far",
+   "upper": "thigh_far",
+   "lower": "shin_far",
+   "end": "foot_far",
+   "bend": -1,
+   "keep_end_level": true
+  },
+  {
+   "name": "leg_near",
+   "upper": "thigh_near",
+   "lower": "shin_near",
+   "end": "foot_near",
+   "bend": -1,
+   "keep_end_level": true
+  },
+  {
+   "name": "arm_far",
+   "upper": "upper_arm_far",
+   "lower": "forearm_far",
+   "end": "hand_far",
+   "bend": 1
+  },
+  {
+   "name": "arm_near",
+   "upper": "upper_arm_near",
+   "lower": "forearm_near",
+   "end": "hand_near",
+   "bend": 1
+  }
+ ],
+ "parts": [
+  {
+   "name": "thigh_far",
+   "group": "leg_far",
+   "bone": "thigh_far",
+   "z": -20,
+   "shapes": [
+    {
+     "type": "capsule",
+     "a": [
+      0,
+      0
+     ],
+     "b": [
+      0,
+      62
+     ],
+     "ra": 11,
+     "rb": 9,
+     "fill": "leggings_far"
+    }
+   ]
+  },
+  {
+   "name": "shin_far",
+   "group": "leg_far",
+   "bone": "shin_far",
+   "z": -19.9,
+   "shapes": [
+    {
+     "type": "capsule",
+     "a": [
+      0,
+      0
+     ],
+     "b": [
+      0,
+      56
+     ],
+     "ra": 9,
+     "rb": 6.5,
+     "fill": "leggings_far"
+    }
+   ]
+  },
+  {
+   "name": "foot_far",
+   "group": "leg_far",
+   "bone": "foot_far",
+   "z": -19.8,
+   "shapes": [
+    {
+     "type": "smooth",
+     "points": [
+      [
+       -8,
+       -12
+      ],
+      [
+       7,
+       -12
+      ],
+      [
+       9,
+       -2
+      ],
+      [
+       20,
+       0
+      ],
+      [
+       27,
+       4
+      ],
+      [
+       26,
+       8
+      ],
+      [
+       -9,
+       8
+      ],
+      [
+       -10,
+       0
+      ]
+     ],
+     "fill": "boots_far"
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       -9,
+       6
+      ],
+      [
+       26,
+       6
+      ]
+     ],
+     "stroke": "sole",
+     "width": 2.5
+    }
+   ]
+  },
+  {
+   "name": "upper_arm_far",
+   "group": "arm_far",
+   "bone": "upper_arm_far",
+   "z": -30,
+   "shapes": [
+    {
+     "type": "capsule",
+     "a": [
+      0,
+      0
+     ],
+     "b": [
+      0,
+      46
+     ],
+     "ra": 9,
+     "rb": 7.5,
+     "fill": "blouse_far"
+    }
+   ]
+  },
+  {
+   "name": "forearm_far",
+   "group": "arm_far",
+   "bone": "forearm_far",
+   "z": -29.9,
+   "shapes": [
+    {
+     "type": "capsule",
+     "a": [
+      0,
+      0
+     ],
+     "b": [
+      0,
+      39
+     ],
+     "ra": 7.5,
+     "rb": 5.5,
+     "fill": "blouse_far"
+    }
+   ]
+  },
+  {
+   "name": "hand_far",
+   "group": "arm_far",
+   "bone": "hand_far",
+   "z": -29.8,
+   "shapes": [
+    {
+     "type": "smooth",
+     "points": [
+      [
+       -6,
+       -2
+      ],
+      [
+       6,
+       -2
+      ],
+      [
+       8,
+       6
+      ],
+      [
+       7,
+       13
+      ],
+      [
+       2,
+       16
+      ],
+      [
+       -4,
+       15
+      ],
+      [
+       -7,
+       8
+      ]
+     ],
+     "fill": "skin_far"
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      6.5,
+      4
+     ],
+     "radii": [
+      3.2,
+      5.5
+     ],
+     "rotate": -25,
+     "fill": "skin_far"
+    }
+   ]
+  },
+  {
+   "name": "thigh_near",
+   "group": "leg_near",
+   "bone": "thigh_near",
+   "z": -10,
+   "shapes": [
+    {
+     "type": "capsule",
+     "a": [
+      0,
+      0
+     ],
+     "b": [
+      0,
+      62
+     ],
+     "ra": 11,
+     "rb": 9,
+     "fill": "leggings"
+    }
+   ]
+  },
+  {
+   "name": "shin_near",
+   "group": "leg_near",
+   "bone": "shin_near",
+   "z": -9.9,
+   "shapes": [
+    {
+     "type": "capsule",
+     "a": [
+      0,
+      0
+     ],
+     "b": [
+      0,
+      56
+     ],
+     "ra": 9,
+     "rb": 6.5,
+     "fill": "leggings"
+    }
+   ]
+  },
+  {
+   "name": "foot_near",
+   "group": "leg_near",
+   "bone": "foot_near",
+   "z": -9.8,
+   "shapes": [
+    {
+     "type": "smooth",
+     "points": [
+      [
+       -8,
+       -12
+      ],
+      [
+       7,
+       -12
+      ],
+      [
+       9,
+       -2
+      ],
+      [
+       20,
+       0
+      ],
+      [
+       27,
+       4
+      ],
+      [
+       26,
+       8
+      ],
+      [
+       -9,
+       8
+      ],
+      [
+       -10,
+       0
+      ]
+     ],
+     "fill": "boots"
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       -9,
+       6
+      ],
+      [
+       26,
+       6
+      ]
+     ],
+     "stroke": "sole",
+     "width": 2.5
+    }
+   ]
+  },
+  {
+   "name": "upper_arm_near",
+   "group": "arm_near",
+   "bone": "upper_arm_near",
+   "z": 30,
+   "shapes": [
+    {
+     "type": "capsule",
+     "a": [
+      0,
+      0
+     ],
+     "b": [
+      0,
+      46
+     ],
+     "ra": 9,
+     "rb": 7.5,
+     "fill": "blouse"
+    }
+   ]
+  },
+  {
+   "name": "forearm_near",
+   "group": "arm_near",
+   "bone": "forearm_near",
+   "z": 30.1,
+   "shapes": [
+    {
+     "type": "capsule",
+     "a": [
+      0,
+      0
+     ],
+     "b": [
+      0,
+      39
+     ],
+     "ra": 7.5,
+     "rb": 5.5,
+     "fill": "blouse"
+    }
+   ]
+  },
+  {
+   "name": "hand_near",
+   "group": "arm_near",
+   "bone": "hand_near",
+   "z": 30.2,
+   "shapes": [
+    {
+     "type": "smooth",
+     "points": [
+      [
+       -6,
+       -2
+      ],
+      [
+       6,
+       -2
+      ],
+      [
+       8,
+       6
+      ],
+      [
+       7,
+       13
+      ],
+      [
+       2,
+       16
+      ],
+      [
+       -4,
+       15
+      ],
+      [
+       -7,
+       8
+      ]
+     ],
+     "fill": "skin"
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      6.5,
+      4
+     ],
+     "radii": [
+      3.2,
+      5.5
+     ],
+     "rotate": -25,
+     "fill": "skin"
+    }
+   ]
+  },
+  {
+   "name": "skirt",
+   "bone": "torso",
+   "z": 0,
+   "shapes": [
+    {
+     "type": "smooth",
+     "points": [
+      [
+       -20,
+       -44
+      ],
+      [
+       22,
+       -44
+      ],
+      [
+       27,
+       -10
+      ],
+      [
+       38,
+       40
+      ],
+      [
+       40,
+       62
+      ],
+      [
+       0,
+       66
+      ],
+      [
+       -38,
+       62
+      ],
+      [
+       -34,
+       38
+      ],
+      [
+       -24,
+       -10
+      ]
+     ],
+     "fill": "dress"
+    },
+    {
+     "type": "smooth",
+     "points": [
+      [
+       -20,
+       -40
+      ],
+      [
+       -8,
+       -38
+      ],
+      [
+       -12,
+       10
+      ],
+      [
+       -20,
+       60
+      ],
+      [
+       -37,
+       60
+      ],
+      [
+       -33,
+       36
+      ],
+      [
+       -24,
+       -8
+      ]
+     ],
+     "fill": "dress_shade",
+     "stroke": null
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       0,
+       0
+      ],
+      [
+       -4,
+       40
+      ],
+      [
+       -6,
+       62
+      ]
+     ],
+     "stroke": "dress_shade",
+     "width": 2,
+     "curve": true
+    },
+    {
+     "type": "line",
+     "points": [
+      [
+       14,
+       0
+      ],
+      [
+       20,
+       38
+      ],
+      [
+       24,
+       62
+      ]
+     ],
+     "stroke": "dress_shade",
+     "width": 2,
+     "curve": true
+    }
+   ]
+  },
+  {
+   "name": "bodice",
+   "bone": "chest",
+   "z": 1,
+   "shapes": [
+    {
+     "type": "smooth",
+     "points": [
+      [
+       -19,
+       4
+      ],
+      [
+       21,
+       4
+      ],
+      [
+       24,
+       -22
+      ],
+      [
+       20,
+       -44
+      ],
+      [
+       10,
+       -52
+      ],
+      [
+       -10,
+       -52
+      ],
+      [
+       -20,
+       -44
+      ],
+      [
+       -22,
+       -20
+      ]
+     ],
+     "fill": "dress"
+    },
+    {
+     "type": "smooth",
+     "points": [
+      [
+       -2,
+       -50
+      ],
+      [
+       11,
+       -50
+      ],
+      [
+       8,
+       -38
+      ],
+      [
+       3,
+       -34
+      ]
+     ],
+     "fill": "blouse"
+    },
+    {
+     "type": "poly",
+     "points": [
+      [
+       -20,
+       -2
+      ],
+      [
+       22,
+       -2
+      ],
+      [
+       22,
+       5
+      ],
+      [
+       -20,
+       5
+      ]
+     ],
+     "fill": "belt"
+    }
+   ]
+  },
+  {
+   "name": "neck",
+   "bone": "neck",
+   "z": 2,
+   "shapes": [
+    {
+     "type": "capsule",
+     "a": [
+      0,
+      6
+     ],
+     "b": [
+      1,
+      -10
+     ],
+     "ra": 6.5,
+     "rb": 6,
+     "fill": "skin"
+    }
+   ]
+  },
+  {
+   "name": "hair_back",
+   "bone": "head",
+   "z": 3,
+   "shapes": [
+    {
+     "type": "smooth",
+     "points": [
+      [
+       -30,
+       -60
+      ],
+      [
+       -14,
+       -82
+      ],
+      [
+       14,
+       -84
+      ],
+      [
+       30,
+       -70
+      ],
+      [
+       24,
+       -50
+      ],
+      [
+       -6,
+       -40
+      ],
+      [
+       -16,
+       -6
+      ],
+      [
+       -30,
+       4
+      ],
+      [
+       -40,
+       -18
+      ],
+      [
+       -38,
+       -44
+      ]
+     ],
+     "fill": "hair"
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      -34,
+      -60
+     ],
+     "radii": [
+      13,
+      12
+     ],
+     "fill": "hair"
+    }
+   ]
+  },
+  {
+   "name": "head",
+   "bone": "head",
+   "z": 4,
+   "shapes": [
+    {
+     "type": "smooth",
+     "points": [
+      [
+       -24,
+       -50
+      ],
+      [
+       -10,
+       -74
+      ],
+      [
+       14,
+       -76
+      ],
+      [
+       32,
+       -62
+      ],
+      [
+       36,
+       -40
+      ],
+      [
+       38,
+       -30
+      ],
+      [
+       34,
+       -16
+      ],
+      [
+       24,
+       -4
+      ],
+      [
+       8,
+       0
+      ],
+      [
+       -10,
+       -6
+      ],
+      [
+       -22,
+       -20
+      ]
+     ],
+     "fill": "skin"
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      -12,
+      -34
+     ],
+     "radii": [
+      6,
+      9
+     ],
+     "fill": "skin"
+    },
+    {
+     "type": "smooth",
+     "points": [
+      [
+       35,
+       -38
+      ],
+      [
+       43,
+       -28
+      ],
+      [
+       38,
+       -24
+      ],
+      [
+       33,
+       -25
+      ]
+     ],
+     "fill": "skin"
+    },
+    {
+     "type": "ellipse",
+     "center": [
+      4,
+      -24
+     ],
+     "radii": [
+      6,
+      3.5
+     ],
+     "fill": "cheek",
+     "stroke": null
+    }
+   ]
+  }
+ ],
+ "face": {
+  "bone": "head",
+  "z": 5,
+  "outline": "outline",
+  "eyes": [
+   {
+    "at": [
+     9,
+     -40
+    ],
+    "r": [
+     6.5,
+     8.5
+    ],
+    "pupil": 4.0
+   },
+   {
+    "at": [
+     27,
+     -40
+    ],
+    "r": [
+     4.8,
+     8
+    ],
+    "pupil": 3.5
+   }
+  ],
+  "brows": [
+   {
+    "at": [
+     8,
+     -54
+    ],
+    "length": 13,
+    "angle": -6,
+    "inner": "right",
+    "width": 3.2
+   },
+   {
+    "at": [
+     28,
+     -53
+    ],
+    "length": 8,
+    "angle": 8,
+    "inner": "left",
+    "width": 3.0
+   }
+  ],
+  "mouth": {
+   "at": [
+    23,
+    -15
+   ],
+   "width": 14,
+   "height": 12
+  },
+  "overlay": [
+   {
+    "type": "smooth",
+    "points": [
+     [
+      -14,
+      -74
+     ],
+     [
+      6,
+      -82
+     ],
+     [
+      30,
+      -72
+     ],
+     [
+      36,
+      -58
+     ],
+     [
+      22,
+      -64
+     ],
+     [
+      10,
+      -60
+     ],
+     [
+      -6,
+      -66
+     ],
+     [
+      -16,
+      -58
+     ]
+    ],
+    "fill": "hair"
+   },
+   {
+    "type": "line",
+    "points": [
+     [
+      0,
+      -76
+     ],
+     [
+      16,
+      -70
+     ],
+     [
+      26,
+      -64
+     ]
+    ],
+    "stroke": "hair_hi",
+    "width": 2,
+    "curve": true
+   }
+  ]
+ },
+ "voice": {
+  "engine": "kokoro",
+  "voice": "af_heart",
+  "speed": 1.0,
+  "lang": "en-us"
+ }
+}
