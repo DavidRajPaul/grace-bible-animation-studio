@@ -13,7 +13,8 @@
 - Rigs gain `stature_px`; the asset manifest gains `sex`, `age_family`, `body_type` and `height_m` for the current cast.
 - `projects/v06_world_scale_riverbank`: the v0.6 scene restaged at true scale (actors had been about 0.6× physical size).
 - `tools/scale_board.py` and `library/scale_boards/v06_cast.json`: character scale board and environment comparison.
-- `tests/test_world_scale.py`: 9 tests (146 total).
+- `tools/scale_board.py` status tags (approved, rig, experimental, concept, planned) and a fuller environment row (ordinary and tall grass, bush, reeds, doorway, house, tree).
+- `tests/test_world_scale.py`: 9 tests (162 total with the facial-defect pass merged).
 
 ## 0.6.0 — 2026-12-07 (character creator, first slice)
 - `studio/raster_rig.py`: drawing substitutions (`swaps`, slots `hand.<side>` and `face`) composited onto the base layer on the same mesh; garment `overlay` parts cut from another SHA-256-checked drawing and fitted by 2 or 3 points; `extends` rig variants; baked `features`; expression faces with per-face eye, brow and mouth calibration; per-eye lid colours sampled from the surrounding skin; `fill_color` with `always`. Separation cache version v11.
