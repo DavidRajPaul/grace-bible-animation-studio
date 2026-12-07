@@ -56,3 +56,7 @@ The experimental `studio.painted_catalog` module now implements family/view/slot
 ## v0.6 art expansion and recovery
 
 The private handoff includes four female concepts with distinct garment silhouettes, a facial-design comparison and an expanded asset concept poster. These images are design targets, not separated interchangeable assets. Prioritize true hand and garment substitutions, one calibrated female base rig, compatible facial changes and reusable painted motion clips before increasing catalog breadth. See [V06_HANDOFF.md](V06_HANDOFF.md) and `library/private_art_index.json`.
+
+## Physical size and character families
+
+Use [WORLD_SCALE.md](WORLD_SCALE.md) and `library/world_scale.json` for metric dimensions, ground/depth anchors, adult and age-specific child defaults, all-gender body-build variation and environment/prop scale. New private lineup is concept art; no newly calibrated rigs are claimed. Add metric manifests and validation incrementally.
