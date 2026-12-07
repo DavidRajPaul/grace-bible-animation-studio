@@ -60,7 +60,8 @@ flowchart LR
 `projects/axe_head_acceptance/scene.json` is the editable contract required by §3 of the
 standard. It contains:
 
-* the location art and its hash, with water, reeds, canopy and grass masks;
+* the location art and its hash, with water, reeds, canopy and grass masks, and optional depth layers (0.5);
+* an optional shared `wind` (0.5);
 * actors with their rig, ground position, height and voice;
 * dialogue IDs and text, with start times fitted to the recorded takes;
 * per-actor acting curves for bones, gaze, brows, smile and the drawing's own mouth;
@@ -96,8 +97,10 @@ The `.qc.json` next to the MP4 records:
   backgrounds in medium shots are soft and are blurred deliberately as depth of field.
   Native high-resolution drawings from the illustrator would remove this limit.
 * **One drawing per character.** Large arm raises stretch the sleeves. Arms that cross
-  another actor read ambiguously. Hands have no pose variants (grip, point) because no
-  such art exists. There is no turnaround, so characters cannot face left and cannot walk.
+  another actor read ambiguously. Hands have only a mesh finger curl (0.5). A grip or a
+  pointing hand needs drawings, and the asset manifest refuses them until they exist.
+  Cloth, hair and headband tails bend on anchored chains
+  ([SECONDARY_MOTION.md](SECONDARY_MOTION.md)). There is no turnaround, so characters cannot face left and cannot walk.
   Feet stay planted.
 * **Mouth drawings.** The pack's `mouth_*.png` files are 27×4 px strokes and are not used.
   Mouths are drawn procedurally in the characters' line and colour style. An illustrator's

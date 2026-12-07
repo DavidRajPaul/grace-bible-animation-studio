@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.0 — 2026-12-07 (secondary motion, eye lines, coverage, depth)
+- `studio/wind.py`: one shared, time-dependent scene wind. It has a steady breeze, gust envelopes whose front travels across the location, and seeded turbulence. Its value is a pure function of `(t, x)`.
+- `studio/secondary.py`: anchored deformation chains (two or three bones per piece). Each bone is a damped angular spring driven by the wind, attachment inertia, gravity follow and parent follow-through, with per-chain angle limits as collision. The simulation runs once per scene at a fixed 240 Hz with a fixed warm-up, so frames do not depend on order or worker count.
+- `library/asset_manifest.json` and `studio/assets.py`: a minimal manifest for the current episode, covering style, body and head families, costume layers, features, sockets, hand poses (`art`, `deform`, `missing`) and cloth and hair materials. It checks compatibility and refuses poses that have no approved art.
+- Rigs: Elisha's shawl is cut into two panels on chains from the chest, with the robe under them rebuilt. His hair locks bend inside the head layer and his fingers have a curl bone. The woodcutter's headband tails are lifted out of the head onto two chains, with the hair behind them rebuilt. New part options: `hide_source`, `subtract`, `select`, `cut_from`, part `fill` and body `fill_color`.
+- `PaintedLocation`: depth planes with inpainted occlusions and per-plane parallax within each shot, including a foreground plane over the actors. Reeds, grass and canopy now follow the scene wind. Plans without `wind` keep the 0.4 idle sway.
+- Acting tracks: `look` (eye lines to actors, props or points, with saccades), `weight` (planted-feet weight shifts), `hand.<side>` (manifest hand poses) and `face.squint`. The ambience wind bed follows the gusts.
+- `projects/axe_head_secondary/scene.json`: the 0.4 scene re-directed. It uses the same voices and line timing, with medium close-ups, reaction shots, an insert, motivated camera moves, a gust that crosses the location, and the iron rising as the wind drops.
+- QC adds secondary-motion stats (maximum angle and frames at a limit) and the wind specification.
+- `tests/test_secondary.py`: 21 tests for still air, replay identity, wind direction, gust front order, limits, heavy versus light cloth, follow-through, root attachment, manifest compatibility, missing-art refusal, eye lines, planted weight shift, order-independent frames and parallax (100 total).
+- Documentation: `documentation/SECONDARY_MOTION.md` added. ASSET_LIBRARY, ANIMATION_STANDARD (deterministic, motivated secondary motion), RASTER_RIGS, STATUS and README updated.
+
 ## 0.4.0 — 2026-12-07 (approved painted art)
 - `studio/meshwarp.py`: triangle-mesh linear blend skinning for raster art, rasterized through a triangle-id buffer and one `cv2.remap` per part, with mip selection by screen scale.
 - `studio/raster_rig.py`: rigs for approved painted characters from a coordinate-only manifest. It cuts layers from `full.png` (using pack masks only if their hashes match, or polygons) and rebuilds the body under moved parts with no ghost edges. It provides FK bones, sockets, planted roots, and face acting painted into the head texture: blinks, gaze, brows, nine Rhubarb mouth shapes, the jaw and the drawing's own mouth. It refuses a missing or changed drawing, and refuses to mirror approved art.

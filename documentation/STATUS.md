@@ -1,4 +1,38 @@
-# Capability matrix — 0.4.0
+# Capability matrix — 0.5.0
+
+## 0.5 secondary motion and coverage
+
+The 0.5 evidence is `axe_head_secondary_1080x1920.mp4`: 14.0 s, 420 frames, 1080×1920 at 30 fps, rendered from `projects/axe_head_secondary/scene.json`. There is also a 1920×1080 side-by-side against the 0.4 render. Both are private review evidence, not published.
+
+The three Kokoro takes are byte-identical to 0.4 (same SHA-256), so one soundtrack serves both halves of the comparison.
+
+QC results:
+- decode passed; −16.1 LUFS, −2.0 dBTP;
+- lip cues 73/73 and 93/93, with 0 non-rest visemes while silent;
+- root motion 0;
+- stick release jump 0.018 and landing error 0.011.
+
+Secondary motion maxima:
+
+| Piece | Max angle | Frames at a limit |
+|---|---|---|
+| Woodcutter tail A | 34.7° | 10 |
+| Woodcutter tail B | 47.7° (soft limit 40°, hard guard 50°) | 88 |
+| Elisha's shawl panels | 5.3° and 5.5° | 0 |
+| Hair locks | under 2.9° | — |
+
+**Not passed yet:** human audio and visual approval.
+
+| Capability (0.5) | State | Evidence / limits |
+|---|---|---|
+| Shared scene wind (gust front, turbulence) driving cloth, hair, vegetation and the wind sound | **Implemented, rendered** | Pure function of time and place; tests |
+| Anchored cloth and hair chains (shawl, headband tails, hair locks) | **Implemented, rendered** | Planar bone bends; angle limits instead of collision; faint tail ink remnants at very large angles |
+| Deterministic secondary motion | Implemented | Fixed-step precomputation; frame-order test; full re-render compared by stream hash (see PR) |
+| Minimal asset manifest (families, layers, sockets, hands, materials) | Implemented | Current cast only; no drawn substitutions exist yet |
+| Hand poses | Partial | `deform` finger curl only; grip and point are marked missing (need drawings) |
+| Eye lines from world targets, weight shifts, squint | Implemented, rendered | Hand-authored targets |
+| Riverbank depth planes with parallax | Implemented, rendered | One painting, inpainted behind occluders, so only small moves are safe; no reverse angles |
+| Coverage: close-ups, reaction, insert, motivated moves | Rendered in the acceptance scene | Hand-authored shot plan |
 
 ## 0.4 painted-art acceptance scene
 

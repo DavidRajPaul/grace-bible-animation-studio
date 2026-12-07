@@ -1,64 +1,165 @@
 {
  "id": "elisha",
- "note": "Coordinates are pixels of the approved characters/elisha/full.png (486x700). Art is private and not in Git.",
+ "note": "Coordinates are pixels of the approved characters/elisha/full.png (486x700). Art is private and not in Git. Shawl panels, hair locks and fingers are separate deformation bones; see chains.",
  "source": {"path": "characters/elisha/full.png", "sha256": "1b321900a3ff3032e4277bf73c64588421e2cddab9c8a2af158ec32f39c1d2f1"},
  "foot": [205, 688],
  "height_px": 679,
  "bones": {
-  "root": {"pivot": [205, 688]},
-  "staff": {"parent": "root", "pivot": [45, 688]},
-  "hips": {"parent": "root", "pivot": [212, 560]},
-  "chest": {"parent": "hips", "pivot": [214, 345]},
-  "neck": {"parent": "chest", "pivot": [214, 232]},
-  "head": {"parent": "neck", "pivot": [214, 214]},
-  "jaw": {"parent": "head", "pivot": [214, 140]},
-  "shoulder_r": {"parent": "chest", "pivot": [300, 242]},
-  "elbow_r": {"parent": "shoulder_r", "pivot": [324, 338]},
-  "wrist_r": {"parent": "elbow_r", "pivot": [386, 304]}
- },
- "sockets": {
-  "palm_r": {"bone": "wrist_r", "at": [428, 292], "angle": -8},
-  "staff_hand": {"bone": "staff", "at": [48, 310], "angle": -90}
- },
+           "root": {"pivot": [205, 688]},
+           "staff": {"parent": "root", "pivot": [45, 688]},
+           "hips": {"parent": "root", "pivot": [212, 560]},
+           "chest": {"parent": "hips", "pivot": [214, 345]},
+           "neck": {"parent": "chest", "pivot": [214, 232]},
+           "head": {"parent": "neck", "pivot": [214, 214]},
+           "jaw": {"parent": "head", "pivot": [214, 140]},
+           "shoulder_r": {"parent": "chest", "pivot": [300, 242]},
+           "elbow_r": {"parent": "shoulder_r", "pivot": [324, 338]},
+           "wrist_r": {"parent": "elbow_r", "pivot": [386, 304]},
+           "shawl_l1": {"parent": "chest", "pivot": [116, 440]},
+           "shawl_l2": {"parent": "shawl_l1", "pivot": [114, 498]},
+           "shawl_r1": {"parent": "chest", "pivot": [298, 440]},
+           "shawl_r2": {"parent": "shawl_r1", "pivot": [292, 498]},
+           "hair_l": {"parent": "head", "pivot": [136, 52]},
+           "hair_r": {"parent": "head", "pivot": [262, 48]},
+           "fingers_r": {"parent": "wrist_r", "pivot": [430, 296]}
+          },
+ "sockets": {"palm_r": {"bone": "wrist_r", "at": [428, 292], "angle": -8}, "staff_hand": {"bone": "staff", "at": [48, 310], "angle": -90}},
  "parts": [
-  {"name": "body", "z": 0, "mesh_step": 12, "falloff": 30,
-   "fill": [[[282, 212], [300, 222], [318, 250], [328, 300], [334, 360], [337, 428], [282, 428]],
-            [[168, 186], [262, 186], [276, 246], [156, 246]]],
-   "skin": [
-    {"bone": "root", "from": [210, 700], "to": [210, 600]},
-    {"bone": "hips", "from": [212, 590], "to": [214, 380]},
-    {"bone": "chest", "from": [214, 360], "to": [214, 200]},
-    {"bone": "staff", "from": [45, 140], "to": [45, 690], "pin": [[[10, 130], [80, 130], [86, 345], [62, 360], [62, 700], [20, 700], [14, 360]]]}
-   ]},
-  {"name": "arm_r", "z": 2, "mesh_step": 8, "falloff": 12,
-   "mask": {"path": "characters/elisha/gesture_arm.png", "sha256": "7d9a0491728dbf5540d62f5705e10eaaaa9ee1f2d911c2f11bb56cb33d5e252f"},
-   "skin": [
-    {"bone": "chest", "from": [268, 222], "to": [292, 226]},
-    {"bone": "shoulder_r", "from": [300, 242], "to": [324, 330]},
-    {"bone": "elbow_r", "from": [326, 336], "to": [384, 305], "pin": [[[330, 318], [398, 306], [404, 420], [312, 424], [306, 345]]]},
-    {"bone": "wrist_r", "from": [388, 302], "to": [466, 298]}
-   ]},
-  {"name": "head", "z": 3, "mesh_step": 8, "falloff": 20, "face": true,
-   "mask": {"path": "characters/elisha/head.png", "sha256": "9bb7e724747014b832e94af7ef256bb5c85023d4bb2a6fd359e9df64b3771029"},
-   "skin": [
-    {"bone": "head", "from": [214, 60], "to": [214, 150]},
-    {"bone": "jaw", "from": [214, 160], "to": [214, 225]}
-   ],
-   "ramps": [{"bone": "jaw", "y": [141, 165], "x": [168, 262], "max": 1.0}]}
- ],
+           {
+            "name": "body",
+            "z": 0,
+            "mesh_step": 12,
+            "falloff": 30,
+            "fill": [
+                     [[282, 212], [300, 222], [318, 250], [328, 300], [334, 360], [337, 428], [282, 428]],
+                     [[168, 186], [262, 186], [276, 246], [156, 246]],
+                     [[118, 410], [170, 410], [170, 562], [104, 562]],
+                     [[256, 410], [330, 410], [332, 480], [304, 538], [299, 556], [256, 556]]
+                    ],
+            "skin": [
+                     {"bone": "root", "from": [210, 700], "to": [210, 600]},
+                     {"bone": "hips", "from": [212, 590], "to": [214, 380]},
+                     {"bone": "chest", "from": [214, 360], "to": [214, 200]},
+                     {
+                      "bone": "staff",
+                      "from": [45, 140],
+                      "to": [45, 690],
+                      "pin": [[[10, 130], [80, 130], [86, 345], [62, 360], [62, 700], [20, 700], [14, 360]]]
+                     }
+                    ],
+            "fill_color": [
+                           {"polygons": [[[256, 410], [332, 410], [334, 480], [306, 540], [300, 558], [256, 558]]], "rgb": [226, 186, 138]},
+                           {"polygons": [[[104, 410], [170, 410], [170, 564], [104, 564]]], "rgb": [226, 186, 138]}
+                          ]
+           },
+           {
+            "name": "arm_r",
+            "z": 2,
+            "mesh_step": 8,
+            "falloff": 12,
+            "mask": {"path": "characters/elisha/gesture_arm.png", "sha256": "7d9a0491728dbf5540d62f5705e10eaaaa9ee1f2d911c2f11bb56cb33d5e252f"},
+            "skin": [
+                     {"bone": "chest", "from": [268, 222], "to": [292, 226]},
+                     {"bone": "shoulder_r", "from": [300, 242], "to": [324, 330]},
+                     {"bone": "elbow_r", "from": [326, 336], "to": [384, 305], "pin": [[[330, 318], [398, 306], [404, 420], [312, 424], [306, 345]]]},
+                     {"bone": "wrist_r", "from": [388, 302], "to": [424, 298]},
+                     {"bone": "fingers_r", "from": [434, 298], "to": [468, 300], "only": [[[424, 276], [480, 276], [480, 320], [424, 320]]]}
+                    ]
+           },
+           {
+            "name": "shawl_l",
+            "z": 1,
+            "mesh_step": 7,
+            "falloff": 14,
+            "hide_source": true,
+            "polygons": [[[90, 368], [170, 368], [170, 552], [160, 562], [78, 558], [66, 522], [56, 500], [56, 436], [75, 433], [92, 425]]],
+            "skin": [
+                     {"bone": "hips", "from": [212, 590], "to": [214, 380]},
+                     {"bone": "chest", "from": [214, 360], "to": [214, 200]},
+                     {"bone": "shawl_l1", "from": [116, 440], "to": [114, 498], "only": [[[40, 428], [180, 428], [180, 600], [40, 600]]]},
+                     {"bone": "shawl_l2", "from": [114, 498], "to": [112, 560], "only": [[[40, 486], [180, 486], [180, 600], [40, 600]]]}
+                    ]
+           },
+           {
+            "name": "shawl_r",
+            "z": 1,
+            "mesh_step": 7,
+            "falloff": 14,
+            "hide_source": true,
+            "subtract": ["arm_r"],
+            "polygons": [[[257, 368], [301, 368], [302, 404], [330, 409], [353, 412], [354, 470], [336, 505], [318, 540], [306, 556], [257, 550]]],
+            "skin": [
+                     {"bone": "hips", "from": [212, 590], "to": [214, 380]},
+                     {"bone": "chest", "from": [214, 360], "to": [214, 200]},
+                     {"bone": "shawl_r1", "from": [298, 440], "to": [292, 498], "only": [[[245, 428], [370, 428], [370, 600], [245, 600]]]},
+                     {"bone": "shawl_r2", "from": [292, 498], "to": [286, 552], "only": [[[245, 486], [370, 486], [370, 600], [245, 600]]]}
+                    ]
+           },
+           {
+            "name": "head",
+            "z": 3,
+            "mesh_step": 8,
+            "falloff": 20,
+            "face": true,
+            "mask": {"path": "characters/elisha/head.png", "sha256": "9bb7e724747014b832e94af7ef256bb5c85023d4bb2a6fd359e9df64b3771029"},
+            "skin": [
+                     {"bone": "head", "from": [214, 60], "to": [214, 150]},
+                     {"bone": "jaw", "from": [214, 160], "to": [214, 225]},
+                     {
+                      "bone": "hair_l",
+                      "from": [132, 62],
+                      "to": [96, 150],
+                      "only": [[[60, 60], [100, 28], [140, 26], [150, 58], [128, 90], [116, 98], [114, 142], [132, 172], [100, 186], [56, 172]]]
+                     },
+                     {
+                      "bone": "hair_r",
+                      "from": [266, 58],
+                      "to": [292, 135],
+                      "only": [[[256, 28], [292, 38], [310, 80], [310, 150], [286, 172], [264, 142], [262, 96], [256, 60]]]
+                     }
+                    ],
+            "ramps": [{"bone": "jaw", "y": [141, 165], "x": [168, 262], "max": 1.0}]
+           }
+          ],
  "face": {
-  "skin": [252, 178, 118],
-  "ink": [48, 28, 22],
-  "eyes": [
-   {"center": [187, 86], "r": [12, 13], "pupil": [190, 89], "pupil_r": [7, 9]},
-   {"center": [232, 85], "r": [10, 13], "pupil": [232, 88], "pupil_r": [6, 9]}
-  ],
-  "brows": [
-   {"box": [163, 41, 202, 74], "pivot": [168, 68], "inner": [197, 49], "side": 1},
-   {"box": [219, 41, 253, 67], "pivot": [249, 60], "inner": [224, 48], "side": -1}
-  ],
-  "mouth": {"center": [214, 138], "width": 42,
-   "erase": [[[178, 127], [200, 133], [228, 133], [250, 126], [252, 137], [233, 150], [214, 153], [196, 150], [176, 138]]],
-   "lip": [226, 140, 120], "inside": [88, 30, 34], "fill": [176, 165, 162], "texture": 9}
- }
+          "skin": [252, 178, 118],
+          "ink": [48, 28, 22],
+          "eyes": [
+                   {"center": [187, 86], "r": [12, 13], "pupil": [190, 89], "pupil_r": [7, 9]},
+                   {"center": [232, 85], "r": [10, 13], "pupil": [232, 88], "pupil_r": [6, 9]}
+                  ],
+          "brows": [
+                    {"box": [163, 41, 202, 74], "pivot": [168, 68], "inner": [197, 49], "side": 1},
+                    {"box": [219, 41, 253, 67], "pivot": [249, 60], "inner": [224, 48], "side": -1}
+                   ],
+          "mouth": {
+                    "center": [214, 138],
+                    "width": 42,
+                    "erase": [[[178, 127], [200, 133], [228, 133], [250, 126], [252, 137], [233, 150], [214, 153], [196, 150], [176, 138]]],
+                    "lip": [226, 140, 120],
+                    "inside": [88, 30, 34],
+                    "fill": [176, 165, 162],
+                    "texture": 9
+                   }
+         },
+ "chains": [
+            {
+             "name": "shawl_l",
+             "bones": ["shawl_l1", "shawl_l2"],
+             "tip": [112, 560],
+             "material": "wool_heavy",
+             "limits": [-3, 7],
+             "weights": [1.0, 0.8]
+            },
+            {
+             "name": "shawl_r",
+             "bones": ["shawl_r1", "shawl_r2"],
+             "tip": [286, 552],
+             "material": "wool_heavy",
+             "limits": [-7, 7],
+             "weights": [1.0, 0.8]
+            },
+            {"name": "hair_l", "bones": ["hair_l"], "tip": [96, 150], "material": "hair_soft", "limits": [-2.5, 2.5]},
+            {"name": "hair_r", "bones": ["hair_r"], "tip": [292, 135], "material": "hair_soft", "limits": [-2.5, 2.5]}
+           ]
 }

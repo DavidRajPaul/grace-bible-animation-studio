@@ -1,4 +1,17 @@
-# Modular artwork and secondary motion (design, not implemented)
+# Modular artwork and secondary motion (design; first slice implemented in 0.5)
+
+## Implemented so far (0.5)
+
+These are implemented only for the current episode's cast. See [SECONDARY_MOTION.md](SECONDARY_MOTION.md) for details.
+
+- **Manifest.** `library/asset_manifest.json` and `studio/assets.py` define a style ID, body and head families, costume layers (rig parts plus chains), facial features, sockets, hand poses (`art`, `deform` or `missing`) and cloth and hair materials. Loading validates family compatibility and checks that each rig provides the parts, chains and sockets the manifest promises.
+- **Cloth and hair.** Elisha's shawl panels and hair locks, and the woodcutter's headband tails, are separate layers on anchored two-bone chains. One shared wind drives them, together with inertia, gravity follow and follow-through. Angle limits stand in for collision. The simulation is deterministic.
+- **Riverbank depth.** The riverbank plate is split into sky, far bank, water, ground and foreground depth planes.
+
+**Still design only:**
+- the private pack folder layout below;
+- more wardrobe, hands and facing views;
+- any drawn substitution (none exist yet; poses without art are refused).
 
 ## Principle
 Build a curated, reusable art library, not a random character generator. Professional 2D rigs combine layered drawings, bone/curve deformation, drawing substitutions and hand-authored key poses. Not every fold or strand needs a separate sprite. Split only what moves, changes depth or is swapped. Reuse animation controls and compatible parts; preserve individual identity, anatomy and costume.

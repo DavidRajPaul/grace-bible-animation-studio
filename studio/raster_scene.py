@@ -30,7 +30,10 @@ from PIL import Image
 from . import audio
 from .lipsync import energy_envelope
 from .motion import ease
+from .assets import AssetLibrary, default_library
 from .raster_rig import FaceState, RasterCharacter, affine, apply, compose, load_rig, mouth_for, sha256, VISEMES
+from .secondary import chains_from_manifest, simulate
+from .wind import Wind
 from .validation import ManifestError, require, number, pair
 
 LEAD = 0.04          # mouth shapes lead the sound slightly
@@ -96,9 +99,18 @@ class Take:
 
 # ---------------------------------------------------------------- location
 class PaintedLocation:
-    """A single painted plate animated in place with masked deformation fields."""
+    """A painted plate animated in place with masked deformation fields.
 
-    def __init__(self, spec: dict, pack: Path, derived: Path | None):
+    Optional ``layers`` split the plate into depth planes for parallax. Each layer lists
+    ``polygons`` (and optional ``exclude`` polygons) in plate pixels and a ``depth`` factor:
+    1.0 is the ground the actors stand on, < 1 is farther (moves less when the camera
+    moves), > 1 is foreground drawn over the actors. What a nearer layer hides is
+    inpainted in every farther layer, so a small camera move reveals painted continuation
+    rather than holes. With a ``Wind``, reeds, grass and canopy respond to the same gusts
+    as clothing; without one, the 0.4 idle sway is kept for older plans.
+    """
+
+    def __init__(self, spec: dict, pack: Path, derived: Path | None, wind: "Wind | None" = None):
         src = pack / spec["image"]
         require(src.is_file(), f"location art {spec['image']} missing from the asset pack")
         require(sha256(src) == spec["sha256"], f"location art {spec['image']} does not match its approved hash")
@@ -113,14 +125,12 @@ class PaintedLocation:
                 if info and info["output_sha256"] == sha256(up) and info["source_sha256"] == spec["sha256"]:
                     tex = np.array(Image.open(up).convert("RGB"))
         self.k = tex.shape[1] / base.shape[1]
-        self.levels = [tex.astype(np.float32) / 255]
-        for _ in range(2):
-            self.levels.append(cv2.pyrDown(self.levels[-1]))
+        self.wind = wind
         H, W = base.shape[:2]
 
-        def poly(name, blur):
+        def poly(name, blur, src_spec=spec):
             m = np.zeros((H, W), np.float32)
-            for p in spec.get(name, []):
+            for p in src_spec.get(name, []):
                 cv2.fillPoly(m, [np.asarray(p, np.int32)], 1.0)
             return cv2.GaussianBlur(m, (0, 0), blur) if blur else m
         b = base.astype(np.float32)
@@ -133,32 +143,120 @@ class PaintedLocation:
         self.canopy = poly("canopy", 4.0)
         self.grass = poly("grass", 2.0)
         self.ambience = spec.get("ambience", {"wind": 0.3, "water": 0.6, "birds": 0.5})
+        # depth layers (farthest first); the implicit ground layer (depth 1) holds everything unassigned
+        layers = []
+        assigned = np.zeros((H, W), np.float32)
+        for i, ls in enumerate(spec.get("layers", [])):
+            require(number(ls.get("depth")) and 0.2 <= ls["depth"] <= 1.6 and ls["depth"] != 1.0,
+                    f"location layer {i}: depth must be in 0.2..1.6 and not 1.0 (the ground)")
+            m = poly("polygons", 0, ls)
+            if ls.get("exclude"):
+                m *= 1 - poly("exclude", 0, ls)
+            m *= 1 - assigned
+            assigned = np.maximum(assigned, m)
+            layers.append((float(ls["depth"]), ls.get("name", f"layer{i}"), m))
+        layers.append((1.0, "ground", 1 - assigned))
+        layers.sort(key=lambda q: q[0])
+        self.layers = []
+        tex_f = tex.astype(np.float32) / 255
+        for j, (depth, name, m) in enumerate(layers):
+            nearer = np.zeros((H, W), np.float32)
+            for d2, _, m2 in layers:
+                if d2 > depth:
+                    nearer = np.maximum(nearer, m2)
+            rgb = tex_f
+            if nearer.any() and len(layers) > 1:
+                hole = cv2.dilate((nearer > 0.5).astype(np.uint8), np.ones((5, 5), np.uint8))
+                fill = cv2.inpaint(base, hole, 6, cv2.INPAINT_TELEA)
+                fill = cv2.resize(fill, (tex.shape[1], tex.shape[0]), interpolation=cv2.INTER_CUBIC).astype(np.float32) / 255
+                hk = cv2.resize(hole, (tex.shape[1], tex.shape[0]), interpolation=cv2.INTER_NEAREST)[:, :, None] > 0
+                rgb = np.where(hk, fill, tex_f)
+            if j == 0:
+                alpha = np.ones((tex.shape[0], tex.shape[1]), np.float32)
+            else:
+                alpha = cv2.resize(cv2.GaussianBlur(m, (0, 0), 0.6), (tex.shape[1], tex.shape[0]), interpolation=cv2.INTER_LINEAR)
+            rgba = np.dstack([rgb * alpha[:, :, None], alpha]).astype(np.float32)
+            lv = [rgba]
+            for _ in range(2):
+                lv.append(cv2.pyrDown(lv[-1]))
+            self.layers.append(dict(depth=depth, name=name, levels=lv))
+        self.levels = [tex_f] + [None, None]   # kept for compatibility; layers hold the pyramids
 
-    def render(self, cam_inv: np.ndarray, size, t: float, blur: float = 0.0) -> np.ndarray:
-        """cam_inv: 2x3 screen px -> world. Returns float32 RGB frame."""
+    def _sway(self, wx, wy, t, samp):
+        water, reeds, canopy, grass = samp(self.water), samp(self.reeds), samp(self.canopy), samp(self.grass)
+        wave = water * (0.55 * np.sin(wy * 1.3 + t * 3.1) + 0.30 * np.sin(wx * 0.11 - wy * 0.35 + t * 2.2))
+        if self.wind is None:
+            dx = (wave + reeds * 1.6 * np.sin(t * 1.7 + wx * 0.05) * (0.7 + 0.3 * np.sin(t * 0.63 + wx * 0.013))
+                  + grass * 0.9 * np.sin(t * 2.1 + wx * 0.09)
+                  + canopy * 1.1 * np.sin(t * 1.1 + wx * 0.021) * (0.6 + 0.4 * np.sin(t * 0.47)))
+            dy = water * 0.18 * np.sin(wx * 0.5 + t * 2.4) + canopy * 0.35 * np.sin(t * 1.3 + wx * 0.04)
+            return dx, dy
+        # Same wind as the clothing, sampled on a coarse x grid (the gust front travels across the plate).
+        xs = np.linspace(-20, float(self.world[0]) + 20, 96)
+        w_fast = np.interp(wx, xs, self.wind.lagged(t, xs, 0.12)).astype(np.float32)     # reeds, grass
+        w_slow = np.interp(wx, xs, self.wind.lagged(t - 0.15, xs, 0.45)).astype(np.float32)  # heavy canopy
+        mag = np.abs(w_fast)
+        # Plants bend away from the wind (sign of the force), plus a flutter that grows with wind speed.
+        # Displacement is sampled from upwind, so the image moves downwind: subtract.
+        flutter = np.sin(t * 7.3 + wx * 0.21) * 0.35 + np.sin(t * 11.1 - wx * 0.37) * 0.2
+        dx = (wave - reeds * (3.2 * w_fast + mag * flutter * 1.2)
+              - grass * (1.6 * w_fast + mag * flutter * 0.6)
+              - canopy * (2.0 * w_slow + np.abs(w_slow) * np.sin(t * 3.1 + wx * 0.05) * 0.6))
+        dy = (water * 0.18 * np.sin(wx * 0.5 + t * 2.4) + canopy * (0.35 * np.sin(t * 1.3 + wx * 0.04) - 0.5 * np.abs(w_slow))
+              + reeds * 0.6 * mag)
+        return dx, dy
+
+    def _sample_layer(self, layer, cam_inv, size, dx, dy):
+        Wo, Ho = size
+        xs, ys = np.meshgrid(np.arange(Wo, dtype=np.float32), np.arange(Ho, dtype=np.float32))
+        wx = cam_inv[0, 0] * xs + cam_inv[0, 1] * ys + cam_inv[0, 2]
+        wy = cam_inv[1, 0] * xs + cam_inv[1, 1] * ys + cam_inv[1, 2]
+        per_px = 1.0 / max(1e-6, math.sqrt(abs(np.linalg.det(cam_inv[:, :2]))))
+        lvl = 0
+        while lvl < 2 and per_px / self.k * (2 ** (lvl + 1)) <= 1.2:
+            lvl += 1
+        k = np.float32(self.k / (2 ** lvl))
+        return cv2.remap(layer["levels"][lvl], ((wx + dx) * k).astype(np.float32), ((wy + dy) * k).astype(np.float32),
+                         cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT101)
+
+    def render(self, cam_inv: np.ndarray, size, t: float, blur: float = 0.0, layer_cam=None, front: bool = False,
+               frame: np.ndarray | None = None) -> np.ndarray:
+        """cam_inv: 2x3 screen px -> world. ``layer_cam(depth)`` gives each depth plane's inverse camera.
+
+        ``front=False`` draws every layer up to the ground (depth <= 1) and returns a new frame;
+        ``front=True`` composites the foreground layers (depth > 1) over ``frame`` in place.
+        """
         Wo, Ho = size
         xs, ys = np.meshgrid(np.arange(Wo, dtype=np.float32), np.arange(Ho, dtype=np.float32))
         cam_inv = cam_inv.astype(np.float32)
         wx = cam_inv[0, 0] * xs + cam_inv[0, 1] * ys + cam_inv[0, 2]
         wy = cam_inv[1, 0] * xs + cam_inv[1, 1] * ys + cam_inv[1, 2]
         samp = lambda m: cv2.remap(m, wx, wy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-        water, reeds, canopy, grass = samp(self.water), samp(self.reeds), samp(self.canopy), samp(self.grass)
-        dx = (water * (0.55 * np.sin(wy * 1.3 + t * 3.1) + 0.30 * np.sin(wx * 0.11 - wy * 0.35 + t * 2.2))
-              + reeds * 1.6 * np.sin(t * 1.7 + wx * 0.05) * (0.7 + 0.3 * np.sin(t * 0.63 + wx * 0.013))
-              + grass * 0.9 * np.sin(t * 2.1 + wx * 0.09)
-              + canopy * 1.1 * np.sin(t * 1.1 + wx * 0.021) * (0.6 + 0.4 * np.sin(t * 0.47)))
-        dy = water * 0.18 * np.sin(wx * 0.5 + t * 2.4) + canopy * 0.35 * np.sin(t * 1.3 + wx * 0.04)
-        per_px = 1.0 / max(1e-6, math.sqrt(abs(np.linalg.det(cam_inv[:, :2]))))   # screen px per world unit
-        lvl = 0
-        while lvl < 2 and per_px / self.k * (2 ** (lvl + 1)) <= 1.2:
-            lvl += 1
-        k = np.float32(self.k / (2 ** lvl))
-        img = cv2.remap(self.levels[lvl], ((wx + dx) * k).astype(np.float32), ((wy + dy) * k).astype(np.float32), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT101)
-        glint = water * np.clip(np.sin(wx * 0.43 + wy * 1.9 - t * 3.6) * np.sin(wx * 0.07 - wy * 0.9 + t * 2.7), 0, 1) ** 6
-        img += glint[:, :, None] * np.float32([0.30, 0.32, 0.30])
+        dx, dy = self._sway(wx, wy, t, samp)
+        dx, dy = dx.astype(np.float32), dy.astype(np.float32)
+        out = np.zeros((Ho, Wo, 4 if front else 3), np.float32)
+        for layer in self.layers:
+            if (layer["depth"] > 1.0) != front:
+                continue
+            inv = cam_inv if (layer_cam is None or layer["depth"] == 1.0) else layer_cam(layer["depth"]).astype(np.float32)
+            px = self._sample_layer(layer, inv, size, dx, dy)
+            out *= 1 - px[:, :, 3:4]
+            out[:, :, :3] += px[:, :, :3]
+            if front:
+                out[:, :, 3:4] += px[:, :, 3:4]
+        if front:
+            if not out[:, :, 3].any():
+                return frame
+            if blur > 0.3:   # foreground is nearer than the focus plane: softer than the background
+                out = cv2.GaussianBlur(out, (0, 0), blur * 1.4)
+            frame *= 1 - out[:, :, 3:4]
+            frame += out[:, :, :3]
+            return frame
+        glint = samp(self.water) * np.clip(np.sin(wx * 0.43 + wy * 1.9 - t * 3.6) * np.sin(wx * 0.07 - wy * 0.9 + t * 2.7), 0, 1) ** 6
+        out += glint[:, :, None] * np.float32([0.30, 0.32, 0.30])
         if blur > 0.3:
-            img = cv2.GaussianBlur(img, (0, 0), blur)
-        return np.clip(img, 0, 1)
+            out = cv2.GaussianBlur(out, (0, 0), blur)
+        return np.clip(out, 0, 1)
 
 
 # ---------------------------------------------------------------- scene
@@ -174,20 +272,139 @@ class Scene:
         self.duration = p["duration"]
         validate_shots(p.get("shots"), self.duration, self.fps, self.size)
         self.pack, self.derived = Path(pack), Path(derived) if derived else None
-        self.loc = PaintedLocation(p["location"], self.pack, self.derived)
+        self.wind = Wind(p["wind"]) if "wind" in p else None
+        self.loc = PaintedLocation(p["location"], self.pack, self.derived, self.wind)
         self.actors = {}
         for aid, a in p["actors"].items():
             self.actors[aid] = dict(a, rig=load_rig(self.root / a["rig"], self.pack, self.derived, cache / "rigs"))
+        self.lib: AssetLibrary | None = default_library(self.root)
+        for aid, a in self.actors.items():
+            if self.lib is not None and a["rig"].id in self.lib.d.get("characters", {}):
+                self.lib.check_rig(a["rig"].id, a["rig"].m)
         self.acting = p.get("acting", {})
         for aid, chans in self.acting.items():
             require(aid in self.actors, f"acting for unknown actor {aid}")
             for c, keys in chans.items():
-                validate_curve(keys, f"acting.{aid}.{c}")
+                if c == "look" or c.startswith("hand."):
+                    self._validate_track(aid, c, keys)
+                else:
+                    validate_curve(keys, f"acting.{aid}.{c}")
         self.takes: list[Take] = []
         if voice_engine is not None:
             self.record(voice_engine)
         self._blinks = {aid: self._blink_times(aid) for aid in self.actors}
         self._prepare_props()
+        self._eyes = {}
+        for aid, a in self.actors.items():
+            f = a["rig"].face_spec
+            self._eyes[aid] = np.mean([e["center"] for e in f["eyes"]], axis=0) if f else a["rig"].foot - (0, a["rig"].height_px * 0.85)
+        self._sec: dict[str, dict] = {}
+        self.secondary_stats: dict[str, dict] = {}
+        self._simulate_secondary()
+
+    # ---------- discrete tracks (look targets, hand poses) ----------
+    def _validate_track(self, aid, name, keys):
+        require(isinstance(keys, list) and keys, f"acting.{aid}.{name}: empty track")
+        last = -1e9
+        for k in keys:
+            require(isinstance(k, list) and len(k) == 2 and number(k[0]) and k[0] > last, f"acting.{aid}.{name}: keys must be [time, value] in time order")
+            last = k[0]
+            v = k[1]
+            if name == "look":
+                if isinstance(v, list):
+                    ok = len(v) == 2 and all(number(x) for x in v)
+                else:
+                    ok = isinstance(v, str) and (v == "camera" or v in self.actors or v in self.p.get("props", {}))
+                require(ok and v != aid, f"acting.{aid}.look: unknown target {v!r}")
+            else:
+                rig_id = self.actors[aid]["rig"].id
+                require(self.lib is not None, f"acting.{aid}.{name}: hand poses need library/asset_manifest.json")
+                self.lib.hand_pose(rig_id, name.split(".", 1)[1], v)   # raises for unknown or missing-art poses
+
+    @staticmethod
+    def _track_at(keys, t, blend):
+        """(previous value, current value, eased mix 0..1) for a step track with a short transition."""
+        prev, cur, t0 = keys[0][1], keys[0][1], keys[0][0]
+        for k in keys:
+            if k[0] <= t:
+                prev, cur, t0 = cur, k[1], k[0]
+        u = 1.0 if t < keys[0][0] else min(1.0, max(0.0, (t - t0) / blend))
+        return prev, cur, u * u * (3 - 2 * u)
+
+    def _look_point(self, target, t):
+        if target == "camera":
+            return None
+        if isinstance(target, list):
+            return np.asarray(target, np.float32)
+        if target in self.actors:
+            b = self.actors[target]
+            rig = b["rig"]
+            return apply(rig.placement(b["x"], b["y"], b["height"]), self._eyes[target])
+        st = self.prop_state(target, t)
+        return None if st is None else np.asarray(st["pos"], np.float32)
+
+    def _gaze_to(self, aid, target, t):
+        a = self.actors[aid]
+        eye = apply(a["rig"].placement(a["x"], a["y"], a["height"]), self._eyes[aid])
+        p = self._look_point(target, t)
+        if p is None:
+            return 0.0, 0.0
+        d = p - eye
+        reach = float(a.get("look_reach", 26.0))
+        return float(np.clip(d[0] / reach, -1, 1)), float(np.clip(d[1] / reach, -0.7, 0.8))
+
+    def gaze(self, aid, t):
+        keys = self.acting.get(aid, {})
+        gx, gy = curve_at(keys.get("gaze.x", []), t), curve_at(keys.get("gaze.y", []), t)
+        if "look" in keys:
+            prev, cur, u = self._track_at(keys["look"], t, 0.12)    # eyes lead: a quick saccade
+            a0, a1 = self._gaze_to(aid, prev, t), self._gaze_to(aid, cur, t)
+            gx += a0[0] + (a1[0] - a0[0]) * u
+            gy += a0[1] + (a1[1] - a0[1]) * u
+        return gx, gy
+
+    def hand_channels(self, aid, t) -> dict:
+        out = {}
+        rig_id = self.actors[aid]["rig"].id
+        for name, keys in self.acting.get(aid, {}).items():
+            if not name.startswith("hand."):
+                continue
+            side = name.split(".", 1)[1]
+            prev, cur, u = self._track_at(keys, t, 0.18)
+            c0, c1 = self.lib.hand_pose(rig_id, side, prev), self.lib.hand_pose(rig_id, side, cur)
+            for c in set(c0) | set(c1):
+                out[c] = out.get(c, 0.0) + c0.get(c, 0.0) + (c1.get(c, 0.0) - c0.get(c, 0.0)) * u
+        return out
+
+    # ---------- secondary motion ----------
+    def _simulate_secondary(self):
+        n = int(round(self.duration * self.fps)) + 1
+        for aid, a in self.actors.items():
+            rig = a["rig"]
+            if not rig.m.get("chains"):
+                continue
+            require(self.lib is not None, f"{aid}: secondary-motion chains need library/asset_manifest.json materials")
+            chains = chains_from_manifest(rig.m, self.lib.materials)
+            s = a["height"] / rig.height_px
+            fx = float(rig.foot[0])
+            res = simulate(chains, lambda t, aid=aid: rig.pose(self.channels(aid, t, secondary=False, face=False)[0]), self.wind,
+                           lambda p, a=a: a["x"] + (p[0] - fx) * s, self.fps, n)
+            self._sec[aid] = res["angles"]
+            self.secondary_stats[aid] = res["stats"]
+
+    def secondary_at(self, aid, t) -> dict:
+        tab = self._sec.get(aid)
+        if not tab:
+            return {}
+        f = t * self.fps
+        i = int(math.floor(f))
+        u = f - i
+        out = {}
+        for b, arr in tab.items():
+            i0 = min(max(i, 0), len(arr) - 1)
+            i1 = min(i0 + 1, len(arr) - 1)
+            out[b] = float(arr[i0] * (1 - u) + arr[i1] * u)
+        return out
 
     # ---------- voice ----------
     def record(self, engine):
@@ -235,10 +452,19 @@ class Scene:
         extra = self.p["actors"][aid].get("blinks", [])
         return sorted(out + list(extra))
 
-    def channels(self, aid: str, t: float) -> tuple[dict, FaceState, float]:
+    def channels(self, aid: str, t: float, secondary: bool = True, face: bool = True) -> tuple[dict, FaceState, float]:
         a = self.actors[aid]
         keys = self.acting.get(aid, {})
-        ch = {c: curve_at(k, t) for c, k in keys.items() if "." in c and not c.startswith(("face.", "gaze."))}
+        ch = {c: curve_at(k, t) for c, k in keys.items() if "." in c and not c.startswith(("face.", "gaze.", "hand."))}
+        for c, v in self.hand_channels(aid, t).items():
+            ch[c] = ch.get(c, 0.0) + v
+        if "weight" in keys:
+            # weight onto the leading (+) or back (-) leg: hips travel, chest and head counter-balance; feet stay planted
+            w = curve_at(keys["weight"], t)
+            ch["hips.x"] = ch.get("hips.x", 0.0) + 5.0 * w
+            ch["hips.rot"] = ch.get("hips.rot", 0.0) - 1.1 * w
+            ch["chest.rot"] = ch.get("chest.rot", 0.0) + 1.8 * w
+            ch["head.rot"] = ch.get("head.rot", 0.0) - 0.8 * w
         rng_phase = (stable_seed(aid) % 1000) / 1000 * 6.28
         # breathing and idle weight shift (never touching the planted root/feet)
         breath = math.sin(2 * math.pi * t / 3.7 + rng_phase)
@@ -256,12 +482,18 @@ class Scene:
             if 0 <= d < 0.20:
                 blink = max(blink, 1 - abs(d - 0.07) / 0.13 if d > 0.07 else d / 0.07)
         blink = max(blink, curve_at(keys.get("face.blink", []), t, 0.0))
+        if secondary:
+            for b, deg in self.secondary_at(aid, t).items():
+                ch[f"{b}.rot"] = ch.get(f"{b}.rot", 0.0) + deg
+        if not face:      # pose only (props, secondary-motion sampling): eye lines are not needed
+            return ch, FaceState(), energy
         face = FaceState(
             blink=min(1.0, blink),
-            gaze=(curve_at(keys.get("gaze.x", []), t), curve_at(keys.get("gaze.y", []), t)),
+            gaze=self.gaze(aid, t),
             worry=curve_at(keys.get("face.worry", []), t), raise_=curve_at(keys.get("face.raise", []), t),
             smile=curve_at(keys.get("face.smile", []), t), mouth=mouth,
-            art_mouth=vis == "X" and curve_at(keys.get("face.art_mouth", []), t) > 0.5)
+            art_mouth=vis == "X" and curve_at(keys.get("face.art_mouth", []), t) > 0.5,
+            squint=curve_at(keys.get("face.squint", []), t))
         return ch, face, energy
 
     # ---------- props ----------
@@ -316,7 +548,7 @@ class Scene:
             return None
         if kind == "attach":
             a = self.actors[e["actor"]]
-            ch, _, _ = self.channels(e["actor"], t)
+            ch, _, _ = self.channels(e["actor"], t, face=False)
             G = a["rig"].pose(ch)
             place = a["rig"].placement(a["x"], a["y"], a["height"])
             p, ang = a["rig"].socket(e["socket"], G, place)
@@ -474,6 +706,30 @@ def contact_shadow(frame, c, rx, ry, strength=0.32):
 
 
 # ---------------------------------------------------------------- camera
+def _cam_matrix(scene: Scene, cx: float, cy: float, h: float) -> np.ndarray:
+    Wo, Ho = scene.size
+    world = scene.loc.world
+    h = min(float(h), float(world[1]), float(world[0]) * Ho / Wo)
+    w = h * Wo / Ho
+    cx = float(np.clip(cx, w / 2, world[0] - w / 2))
+    cy = float(np.clip(cy, h / 2, world[1] - h / 2))
+    s = Ho / h
+    return affine(np.eye(2, dtype=np.float32) * s, np.array([Wo / 2 - s * cx, Ho / 2 - s * cy], np.float32))
+
+
+def layer_camera(scene: Scene, t: float, depth: float) -> np.ndarray:
+    """Inverse camera for a depth plane. Within a shot a plane at ``depth`` travels ``depth`` times the
+    camera's move and zooms by the zoom ratio to the power ``depth``; at each cut all planes realign, so a
+    cut never reveals more than the shot's own move."""
+    shot = next((s for s in scene.p["shots"] if s["start"] <= t < s["end"]), scene.p["shots"][-1])
+    a, b = np.asarray(shot["from"], np.float64), np.asarray(shot.get("to", shot["from"]), np.float64)
+    u = ease(shot.get("ease", "ease"), (t - shot["start"]) / (shot["end"] - shot["start"]))
+    c = a + (b - a) * u
+    cx, cy = a[:2] + (c[:2] - a[:2]) * depth
+    h = a[2] * (c[2] / a[2]) ** depth
+    return cv2.invertAffineTransform(_cam_matrix(scene, cx, cy, h))
+
+
 def camera(scene: Scene, t: float) -> tuple[np.ndarray, dict]:
     shot = next((s for s in scene.p["shots"] if s["start"] <= t < s["end"]), scene.p["shots"][-1])
     a, b = np.asarray(shot["from"], np.float32), np.asarray(shot.get("to", shot["from"]), np.float32)
@@ -509,7 +765,8 @@ def render_frame(scene: Scene, i: int) -> np.ndarray:
     M, shot = camera(scene, t)
     s = float(M[0, 0])
     inv = cv2.invertAffineTransform(M)
-    frame = scene.loc.render(inv, scene.size, t, blur=shot.get("dof", 0.0))
+    lcam = lambda depth: layer_camera(scene, t, depth)
+    frame = scene.loc.render(inv, scene.size, t, blur=shot.get("dof", 0.0), layer_cam=lcam)
     fx = scene.p.get("effects", [])
     # depth order: things farther away (smaller ground y) first
     items = []
@@ -535,6 +792,7 @@ def render_frame(scene: Scene, i: int) -> np.ndarray:
         tint = np.asarray(a.get("tint", [1.0, 0.985, 0.95]), np.float32)
         rig.draw(frame, compose(M, place), ch, face, tint=tint)
     draw_water_fx(frame, [f for f in fx if f.get("layer") == "front"], t, M, s)
+    scene.loc.render(inv, scene.size, t, blur=shot.get("fg_dof", shot.get("dof", 0.0)), layer_cam=lcam, front=True, frame=frame)
     frame = grade(frame)
     return np.uint8(np.round(frame * 255))
 
@@ -571,7 +829,15 @@ def render(scene: Scene, out: Path, workers: int = 4, frames: list[int] | None =
     # audio
     dialogue = [{"audio": tk.audio, "start": tk.start} for tk in scene.takes]
     splashes = [f["t"] for f in scene.p.get("effects", []) if f["type"] == "splash"]
-    mix = audio.mix_scene(scene.duration, dialogue, scene.loc.ambience, [], splashes, seed=11, fade=0.35)
+    wind_env = None
+    if scene.wind is not None:
+        # the wind bed follows the same gusts the picture shows (sampled where the actors stand)
+        xs = [a["x"] for a in scene.actors.values()] or [0.0]
+        tt = np.arange(int(round(scene.duration * audio.SR))) / audio.SR
+        coarse = np.arange(0, scene.duration + 0.05, 0.02)
+        env = np.mean([np.abs(scene.wind.envelope(coarse, x)) for x in xs], axis=0)
+        wind_env = np.interp(tt, coarse, env)
+    mix = audio.mix_scene(scene.duration, dialogue, scene.loc.ambience, [], splashes, seed=11, fade=0.35, wind_env=wind_env)
     rng = np.random.default_rng(3)
     for w in scene.p.get("sounds", []):
         j = int(w["t"] * audio.SR)
@@ -663,6 +929,8 @@ def qc(scene: Scene, out: Path) -> dict:
                       "audio_sha256": sha256(tk.audio)} for tk in scene.takes],
         "lip_sync": lips,
         "max_root_motion_art_px": feet,
+        "secondary_motion": scene.secondary_stats,
+        "wind": scene.p.get("wind"),
         "props": props,
         "note": "Automated plumbing checks only. Artistic quality, lip accuracy and audibility need human review.",
     }

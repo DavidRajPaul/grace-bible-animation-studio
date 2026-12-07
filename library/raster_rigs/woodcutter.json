@@ -1,6 +1,6 @@
 {
  "id": "woodcutter",
- "note": "Coordinates are pixels of the approved characters/woodcutter/full.png (282x676). Art is private and not in Git. The pack's gesture_arm mask includes part of the vest, so arms are cut by polygons.",
+ "note": "Coordinates are pixels of the approved characters/woodcutter/full.png (282x676). Art is private and not in Git. The pack's gesture_arm mask includes part of the vest, so arms are cut by polygons. Headband tails are a separate layer on a two-bone chain (tail_a, tail_b).",
  "source": {
   "path": "characters/woodcutter/full.png",
   "sha256": "bed4818638e665efabb2b605b5c8231f5b9bd5b851f64d7e69e67852a7800ddd"
@@ -92,6 +92,34 @@
    "pivot": [
     245,
     412
+   ]
+  },
+  "tail_a1": {
+   "parent": "head",
+   "pivot": [
+    58,
+    128
+   ]
+  },
+  "tail_a2": {
+   "parent": "tail_a1",
+   "pivot": [
+    44,
+    146
+   ]
+  },
+  "tail_b1": {
+   "parent": "head",
+   "pivot": [
+    63,
+    130
+   ]
+  },
+  "tail_b2": {
+   "parent": "tail_b1",
+   "pivot": [
+    59,
+    156
    ]
   }
  },
@@ -519,25 +547,180 @@
      "max": 1.0
     }
    ],
-   "add": [
+   "fill": [
     [
      [
-      44,
-      184
+      62,
+      122
      ],
      [
-      72,
-      184
+      82,
+      122
      ],
      [
-      72,
-      208
+      82,
+      158
      ],
      [
-      44,
-      208
+      68,
+      158
      ]
     ]
+   ]
+  },
+  {
+   "name": "tails",
+   "z": 4,
+   "mesh_step": 5,
+   "falloff": 7,
+   "hide_source": true,
+   "polygons": [
+    [
+     [
+      50,
+      100
+     ],
+     [
+      80,
+      100
+     ],
+     [
+      80,
+      150
+     ],
+     [
+      74,
+      190
+     ],
+     [
+      71,
+      212
+     ],
+     [
+      38,
+      212
+     ],
+     [
+      12,
+      182
+     ],
+     [
+      12,
+      145
+     ],
+     [
+      40,
+      118
+     ]
+    ]
+   ],
+   "skin": [
+    {
+     "bone": "head",
+     "from": [
+      64,
+      104
+     ],
+     "to": [
+      64,
+      122
+     ],
+     "pin": [
+      [
+       [
+        46,
+        96
+       ],
+       [
+        82,
+        96
+       ],
+       [
+        82,
+        128
+       ],
+       [
+        46,
+        128
+       ]
+      ]
+     ]
+    },
+    {
+     "bone": "tail_a1",
+     "from": [
+      58,
+      128
+     ],
+     "to": [
+      44,
+      146
+     ]
+    },
+    {
+     "bone": "tail_a2",
+     "from": [
+      44,
+      146
+     ],
+     "to": [
+      28,
+      166
+     ]
+    },
+    {
+     "bone": "tail_b1",
+     "from": [
+      63,
+      130
+     ],
+     "to": [
+      59,
+      156
+     ]
+    },
+    {
+     "bone": "tail_b2",
+     "from": [
+      59,
+      156
+     ],
+     "to": [
+      55,
+      190
+     ]
+    }
+   ],
+   "select": {
+    "min_luma": 150,
+    "grow": 3.0,
+    "always": [
+     [
+      [
+       10,
+       136
+      ],
+      [
+       44,
+       121
+      ],
+      [
+       57,
+       130
+      ],
+      [
+       60,
+       214
+      ],
+      [
+       10,
+       214
+      ]
+     ]
+    ]
+   },
+   "cut_from": [
+    "head"
    ]
   }
  ],
@@ -681,5 +864,48 @@
    ],
    "texture": 8
   }
- }
+ },
+ "chains": [
+  {
+   "name": "tail_a",
+   "bones": [
+    "tail_a1",
+    "tail_a2"
+   ],
+   "tip": [
+    28,
+    166
+   ],
+   "material": "linen_light",
+   "limits": [
+    -8,
+    40
+   ],
+   "weights": [
+    1.0,
+    1.15
+   ]
+  },
+  {
+   "name": "tail_b",
+   "bones": [
+    "tail_b1",
+    "tail_b2"
+   ],
+   "tip": [
+    55,
+    190
+   ],
+   "material": "linen_light",
+   "limits": [
+    -6,
+    40
+   ],
+   "weights": [
+    0.75,
+    0.9
+   ],
+   "freq_scale": 0.85
+  }
+ ]
 }
