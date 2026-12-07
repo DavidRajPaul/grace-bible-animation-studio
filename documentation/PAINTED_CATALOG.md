@@ -28,9 +28,11 @@ python -m studio.painted_catalog /path/to/catalog/catalog.json \
   --rig-out build/woodcutter_study_rig.json
 ```
 
+A structured cast request can also use `--request /path/to/catalog/cast_request.json --out build/art/worker_study.png` to resolve default parts plus explicit compatible overrides. This is the interface for eventual script compiler integration, not an automatic free-prose parser.
+
 The helper verifies the original source hash, canvas, exact alpha silhouette, source-aligned item metadata and calibrated mask hashes. It writes a new private source drawing and a copy of the calibrated rig with an updated source hash and review-required marker. It preserves the existing rig ID (for capability/hand/material lookups); a scene may refer to the generated manifest as a separate actor instance. It does **not** automatically approve the art or infer new pivots. Internal landmarks, texture seams, silhouettes, motion and face painting still require visual review; matching alpha alone is not proof. Never use a palette-study candidate as a replacement for an established character without approval.
 
-The locally verified evidence is the catalog assembly itself and eight new unit tests. The rig-candidate helper was tested with synthetic calibrated geometry. Real-art rendering of the new variant through the v0.5 mesh engine remains to be verified. No new final cartoon was rendered in this PR. An eight-second silent artwork showcase is private, and is not animation-quality evidence.
+The locally verified evidence is the catalog assembly itself and nine new unit tests. The rig-candidate helper was tested with synthetic calibrated geometry. Real-art rendering of the new variant through the v0.5 mesh engine remains to be verified. No new final cartoon was rendered in this PR. An eight-second silent artwork showcase is private, and is not animation-quality evidence.
 
 ## Next artist-authored asset packs
 
