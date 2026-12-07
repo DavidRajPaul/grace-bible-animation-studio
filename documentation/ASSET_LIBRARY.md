@@ -1,0 +1,37 @@
+# Modular artwork and secondary motion (design, not implemented)
+
+## Principle
+Build a curated, reusable art library, not a random character generator. Professional 2D rigs combine layered drawings, bone/curve deformation, drawing substitutions and hand-authored key poses. Not every fold or strand needs a separate sprite. Split only what moves, changes depth or is swapped. Reuse animation controls and compatible parts; preserve individual identity, anatomy and costume.
+
+## Minimal data model
+Use ordinary versioned JSON and transparent artwork, with a style ID, body/rig family, view, slot, anchors, scale, layer/depth, mesh/weights or rigid socket, material and optional secondary-motion profile. Each asset has a stable ID, provenance, source hash and license. Character manifests select compatible assets and lock proportions, color palette, facing drawings and approved combinations. Reject missing/unsupported combinations; never randomize an established character. No database, GUI editor, procedural character generator or mandatory Godot migration.
+
+Suggested private pack folders:
+- characters/approved/<id>/<view>/ : body, head, facial drawing substitutions, costume, hair, hand poses.
+- wardrobe/<rig_family>/<view>/ : tunic, robe, shawl front/back, sleeve, belt, headband and tail.
+- features/<head_family>/<view>/ : eyes, eyelids, brows, nose, mouth chart, hair, beard and moustache.
+- props/ : staff, axe, stick, baskets, tools, each with sockets, scale and contact points.
+- environments/<location>/ : sky, far hills, architecture, trees, ground, water, foreground, masks and depth.
+- motions/ : reusable pose/clip definitions, optional secondary-motion profiles.
+
+Wardrobe and facial features are compatible within a family and view, not universal. Whole silhouettes, head turn drawings, sleeve seams and hidden overlap art need artist review. An eyebrow or eye may be a drawing substitution rather than a separate object; the nose often remains painted into the head. Use matching palettes and shading; do not stack unrelated art. Store source and derived art privately until rights verified; code and synthetic regression fixtures remain open source.
+
+## Cloth and hair
+Start with Elisha's shawl and woodcutter's headband tails. Keep shoulder/knot anchors attached to the body; put two or three deform bones or mesh control points along the free edge. Add bounded damped follow-through driven by a shared time-varying wind vector and actor acceleration. Roots stay pinned, ends respond with delay; heavier fabric moves less, light tails more. Use fixed-timestep deterministic sampling, per-material limits and collision/occlusion masks; no full cloth solver yet. Hair locks and beard tips can use the same mechanism later; avoid whole-head oscillation, rubber sleeves and perpetual sine-wave movement. Use custom drawings for extreme folds and poses. Integrate one wind event with canopy/reeds and clothing so the scene feels coherent.
+
+## Camera direction
+Use an establishing shot only as long as needed, then readable medium/close-up shots, object inserts and reactions. Actor and object positions are independent of camera. Keep eyelines and screen direction, meaningful look room, and use actual transformed bounds when available. For parallax use separate background planes with different depth factors; translating a flat painting alone is not a new camera angle. For a real reverse angle, supply matching background and character view art. Use restrained ease-in/out pans/trucks only when motivated; no constant zoom, needless camera shake or clipping. Render portrait compositions natively with legibility in mobile safe areas.
+
+## Next incremental acceptance
+1. Two approved facing poses, 3–4 hand drawings, separate shoulder-fixed shawl and headband tail, one riverbank with real depth layers. Keep current voices/mesh renderer.
+2. A 5–8 s wind/gesture test: gust begins in foliage, light tail reacts, heavy shawl lags, settles; roots/knots remain fixed. Test zero wind, deterministic replay, max deformation, joint/socket continuity and visual seams.
+3. A 10–15 s voiced exchange using natural eye contact, restrained body weight shift, readable hand/prop contact and deliberate shot changes. Include close-up, insert and reaction. Review actual video with audio.
+4. Only after passing, add one walking/crouching pose set and build the full episode; expand wardrobe, eyes, hair, props and locations when a new story needs them.
+
+Do not claim arbitrary mix-and-match characters, wind simulation or a production renderer until implemented and verified. Compare the current Python mesh backend with Godot only if the same assets and plan show a meaningful quality/performance advantage.
+
+## Reference practice
+- Toon Boom Harmony: https://docs.toonboom.com/help/harmony-25/essentials/getting-started/deformation.html
+- Drawing substitutions: https://docs.toonboom.com/help/harmony-21/essentials/cut-out-animation/about-swap-drawing.html
+- Multiplane: https://docs.toonboom.com/help/harmony-20/essentials/getting-started/multiplane.html
+- Godot 4 cutout: https://docs.godotengine.org/en/4.2/tutorials/animation/cutout_animation.html
