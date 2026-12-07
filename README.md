@@ -6,9 +6,11 @@ An open-source, script-driven 2D animation production system for expressive, fam
 
 ## Animation production standard
 
+See [Modular artwork and secondary motion](documentation/ASSET_LIBRARY.md) for the next incremental art-library design (planned, not yet implemented).
+
 All contributors follow the [shared visual, acting, sound and acceptance rules](documentation/ANIMATION_STANDARD.md). The current Python backend remains supported; Godot 4 is an optional future rendering backend, not a dependency. A production candidate must use approved art, natural recorded voices, verified rig capabilities, cinematic framing and human visual/audio approval. Engine fixtures and animatics are not films.
 
-The camera compiler now uses actor-size envelopes and sampled walk boundaries rather than one reference height; unresolved screenplay warnings block voiced CLI rendering. These changes require independent visual validation.
+The camera compiler now uses actor-size envelopes and sampled walk boundaries rather than one reference height; unresolved screenplay warnings block voiced rendering via the render-level guard in PR #3. These changes require independent visual validation.
 
 ## Pipeline
 
