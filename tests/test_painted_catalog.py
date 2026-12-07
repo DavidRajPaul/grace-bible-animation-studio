@@ -85,3 +85,12 @@ class PaintedCatalogTests(unittest.TestCase):
         self.assertEqual(lib.resource("river"),self.root/"base.png")
         Image.new("RGBA",(4,4)).save(self.root/"base.png")
         with self.assertRaises(CatalogError): lib.resource("river")
+
+    def test_script_cast_request_defaults_and_overrides(self):
+        self.data["families"]["adult"]["defaults"]={"body":"base","coat":"coat"}
+        lib=PaintedCatalog(self.data,self.root)
+        a=lib.make_recipe("adult","new_actor",{"coat":"coat"})
+        self.assertEqual(a["selection"],self.recipe["selection"])
+        self.assertEqual(a,lib.make_recipe("adult","new_actor"))
+        with self.assertRaises(CatalogError): lib.make_recipe("adult","new_actor",{"coat":"small"})
+        with self.assertRaises(CatalogError): lib.make_recipe("adult","new_actor",{"hat":"coat"})
