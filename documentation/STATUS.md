@@ -93,3 +93,20 @@ No production deployment or publishing is connected. Engine evidence films are d
 - `tools/visual_proof.py`: locally rendered 8-second 540×960, 30fps painted-art diagnostic; 240 frames, H.264/AAC matching durations and full decode passed. Uses private approved art with masked water motion, axe fall and reaction/ two-shot. No dialogue, no generic-engine integration, no claim of final-quality animation. Actual art quality, articulated legs/hands, real Kokoro and full scene remain pending.
 
 - Modular asset library and secondary motion design: [ASSET_LIBRARY.md](ASSET_LIBRARY.md). Implementation pending; prioritize two costume pieces and a single wind test.
+
+## Painted catalog follow-up (unreleased)
+
+- Compatible family/view/slot selection, structured cast defaults and overrides, deterministic RGBA composition, resource hash verification, and same-silhouette rig-candidate export are implemented in `studio/painted_catalog.py`.
+- Nine local unit tests passed; the private catalog reconstructs four existing drawings and contains two prototype palette studies, 31 artwork entries, two river plates and an axe prop. This is artwork assembly evidence, not an articulated new character or film.
+- Fully independent drawn features, wardrobe meshes, new body families, hand substitutions, environmental object collections and script-to-catalog integration remain pending. See [PAINTED_CATALOG.md](PAINTED_CATALOG.md).
+
+## v0.6 concept-art and handoff follow-up (unreleased)
+
+- Four new female designs, facial comparison and wardrobe silhouette concepts are supplied privately. Independent facial features, female skeletal rigs, true wardrobe substitutions and retargeted painted walk cycles are pending.
+- The silent female concept motion study is 10 s, 1280×720, 30 fps, 300 frames, H.264; full decode passed. It uses image deformation, not skeletal animation or audio-aligned speech. Reproduction source: `tools/female_motion_preview.py` (relocated CLI syntax-checked; not re-rendered after relocation).
+- All current private evidence and asset packs are consolidated in the handoff archive indexed by `library/private_art_index.json`. See [v0.6 handoff](V06_HANDOFF.md).
+- The v0.5 tail-angle figures above are from Claude's pre-review comparison. Merged PR #5 subsequently lowered the tail limit; Claude's main re-render reports tail A 25.7° and tail B 29.6°; tail B spends about 88 frames near its stop. This is reported evidence, not an independent ChatGPT re-render.
+
+## World scale and cast diversity
+
+[WORLD_SCALE.md](WORLD_SCALE.md) and `library/world_scale.json` define canonical metric heights, age profiles, body builds, environment/prop dimensions, overrides and grounding. New ten-character adult/child lineup is private concept art. Renderer integration and scale-board validation are pending.
