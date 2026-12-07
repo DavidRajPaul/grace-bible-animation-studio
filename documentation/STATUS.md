@@ -105,4 +105,8 @@ No production deployment or publishing is connected. Engine evidence films are d
 - Four new female designs, facial comparison and wardrobe silhouette concepts are supplied privately. Independent facial features, female skeletal rigs, true wardrobe substitutions and retargeted painted walk cycles are pending.
 - The silent female concept motion study is 10 s, 1280×720, 30 fps, 300 frames, H.264; full decode passed. It uses image deformation, not skeletal animation or audio-aligned speech. Reproduction source: `tools/female_motion_preview.py` (relocated CLI syntax-checked; not re-rendered after relocation).
 - All current private evidence and asset packs are consolidated in the handoff archive indexed by `library/private_art_index.json`. See [v0.6 handoff](V06_HANDOFF.md).
-- The v0.5 tail-angle figures above are from Claude's pre-review comparison. Merged PR #5 subsequently lowered the tail limit; real-art re-render remains pending.
+- The v0.5 tail-angle figures above are from Claude's pre-review comparison. Merged PR #5 subsequently lowered the tail limit; Claude's main re-render reports tail A 25.7° and tail B 29.6°; tail B spends about 88 frames near its stop. This is reported evidence, not an independent ChatGPT re-render.
+
+## World scale and cast diversity
+
+[WORLD_SCALE.md](WORLD_SCALE.md) and `library/world_scale.json` define canonical metric heights, age profiles, body builds, environment/prop dimensions, overrides and grounding. New ten-character adult/child lineup is private concept art. Renderer integration and scale-board validation are pending.
