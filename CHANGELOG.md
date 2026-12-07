@@ -7,7 +7,8 @@
 - Rigs: `young_villager` (veil and braid chains), `young_villager_shawl` (garment shape from the village mother drawing) and `young_villager_almond` (eyes, brows and nose from the mature woman drawing), all from concept art and pending approval. Elisha gets the drawn `point_up_r` hand; the woodcutter gets drawn `worry`, `shock` and `joy` faces.
 - Scenes: `face.expression` and drawn hand swaps in plans; `clips` per actor. `projects/v06_character_showcase` (13.5 s, 1920×1080) and `projects/v06_retarget_lineup` (8 s).
 - `tools/rig_preview.py`: calibration sheet with rest pose, rebuilt body and test poses.
-- `tests/test_v06.py`: 14 tests (116 total).
+- Review hardening: sources are verified before the separation cache is used; textures are digested into the cache key; fits, features, `extends` and paths are validated; optional clip poses must be declared; gains and limits are validated and guard the final pose; there is a Git private-media guard (`tests/test_v06_review.py`, `tests/test_repo_hygiene.py`).
+- `tests/test_v06.py`: 14 tests. Total: 128.
 - Documentation: `documentation/CHARACTER_CREATOR.md` added. STATUS, AUDIT, ASSET_LIBRARY, RASTER_RIGS, SECONDARY_MOTION (current tail limits 24°/30° and re-rendered figures) and README updated.
 
 ## 0.5.0 — 2026-12-07 (secondary motion, eye lines, coverage, depth)

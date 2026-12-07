@@ -118,3 +118,22 @@ The supplied mobile copy decoded all 420 frames (14.0 s, 30 fps, 512×910); meas
 - The pack's `head.png` mask contains the woodcutter's headband tails, and its `gesture_arm.png` for Elisha covers the top of the shawl. Moving cloth therefore has to be lifted out (`cut_from`, `subtract`), and the paint under it has to be rebuilt.
 - The 0.4 under-body inpaint used the pixels of the removed part (and white transparent background) as sources. A swinging shawl then revealed red or white smears. Fixed for rigs with moving cloth (`hide_source`, `fill_color`). Existing 0.4 rigs without cloth layers keep their previous separation.
 - Open: the tails show faint ink remnants beyond about 30°. With the current limits (24° soft, 30° hard) tail B reaches 29.6° and rests against its stop for 88 frames of the gust. Angle limits are not true collision.
+
+## ChatGPT review of v0.6 (PR #7)
+
+The merge-blocking correctness findings are fixed in PR 7:
+- The separation cache now verifies every source before it is used, and the selected textures are part of the cache key.
+- Clip hand poses that a character lacks are refused unless the clip declares them optional.
+- Gains and limits are validated, and the combined pose is guarded by the rig's limits.
+- Conflicting features, degenerate fits, loose `extends` manifests and unsafe paths are refused.
+- A CI test now fails if private media is tracked.
+
+Visual notes from the review:
+- Fixed: the reaction framing in 1.6–4 s is now a villager close shot followed by a woodcutter close-up, cut clear of Elisha's staff. The 7.7–10.7 s two-shot no longer clips Elisha. The offer gesture plays 1.35× faster. The joy face returns to neutral at 12.2 s.
+- Still open:
+  - Vegetation world scale and foreground occlusion of feet on the riverbank plate.
+  - True facing art and eye lines.
+  - Complete layered veil and braid artwork, and a fuller wardrobe swap.
+  - Native-resolution inspection of lid and cuff seams.
+  - Emotional continuity across the change from a drawn mouth to visemes.
+  - Leg-articulated rigs.

@@ -32,7 +32,7 @@ from .lipsync import energy_envelope
 from .motion import ease
 from .assets import AssetLibrary, default_library
 from .raster_rig import FaceState, RasterCharacter, affine, apply, compose, load_rig, mouth_for, sha256, VISEMES
-from .painted_clips import clip_channels, clip_face, merge_step_track, merged_clip_tracks, retarget_clips
+from .painted_clips import check_retarget, clamp_to_limits, clip_channels, clip_face, merge_step_track, merged_clip_tracks, retarget_clips
 from .secondary import chains_from_manifest, simulate
 from .wind import Wind
 from .validation import ManifestError, require, number, pair
@@ -284,21 +284,22 @@ class Scene:
                 self.lib.check_rig(a["rig"].id, a["rig"].m)
         self.acting = {aid: dict(ch) for aid, ch in p.get("acting", {}).items()}
         self.clips: dict[str, list] = {}
+        self.limits: dict[str, dict] = {}   # actors with clips: calibrated range guarding the final pose
+        self.limit_hits: dict[str, dict] = {}
         for aid, chans in self.acting.items():
             require(aid in self.actors, f"acting for unknown actor {aid}")
             if "clips" in chans:
                 self.clips[aid] = retarget_clips(chans.pop("clips"), self.actors[aid]["rig"], self.root, self.duration)
                 rig_id = self.actors[aid]["rig"].id
-                for track, keys in merged_clip_tracks(self.clips[aid]).items():
-                    if track.startswith("hand."):
-                        # a clip's hand keys apply only where this character has that pose (art, deform or missing);
-                        # a pose the character does not list at all is left to the drawing as is
-                        known = {} if self.lib is None or rig_id not in self.lib.d.get("characters", {}) else \
-                            self.lib.character(rig_id).get("hands", {}).get(track.split(".", 1)[1], {})
-                        keys = [k for k in keys if k[1] in known]
-                        if not keys:
-                            continue
-                    chans[track] = merge_step_track(chans.get(track), keys)
+
+                def known(side, rig_id=rig_id):
+                    if self.lib is None or rig_id not in self.lib.d.get("characters", {}):
+                        return {}
+                    return self.lib.character(rig_id).get("hands", {}).get(side, {})
+                for track, keys in merged_clip_tracks(self.clips[aid], known).items():
+                    if keys:
+                        chans[track] = merge_step_track(chans.get(track), keys)
+                self.limits[aid] = check_retarget(self.actors[aid]["rig"].m)[1]
             for c, keys in chans.items():
                 if c == "face.expression":
                     self._validate_expression(aid, keys)
@@ -529,6 +530,10 @@ class Scene:
         # speech accents: the head rides the syllable energy a little
         ch["head.rot"] += 1.4 * (energy - 0.35) * (1 if vis != "X" else 0)
         ch["jaw.y"] = ch.get("jaw.y", 0.0) + mouth["open"] * float(a.get("jaw_drop", 5.0))
+        if aid in self.limits:   # actors driven by clips: the combined pose stays inside the calibrated range
+            ch, hit = clamp_to_limits(ch, self.limits[aid])
+            for c in hit:
+                self.limit_hits.setdefault(aid, {}).setdefault(c, set()).add(round(t * self.fps))
         blink = 0.0
         for b in self._blinks[aid]:
             d = t - b
@@ -986,6 +991,7 @@ def qc(scene: Scene, out: Path) -> dict:
         "lip_sync": lips,
         "max_root_motion_art_px": feet,
         "secondary_motion": scene.secondary_stats,
+        "pose_limit_frames": {aid: {c: len(fr) for c, fr in hits.items()} for aid, hits in scene.limit_hits.items()},
         "wind": scene.p.get("wind"),
         "props": props,
         "note": "Automated plumbing checks only. Artistic quality, lip accuracy and audibility need human review.",

@@ -30,10 +30,56 @@ substitutions); face keys add to the face channels.
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 
 from .motion import ease
 from .validation import ManifestError, number, require
+
+CHANNEL_SUFFIXES = ("rot", "x", "y", "sx", "sy")
+GAIN_RANGE = (0.0, 4.0)   # per-use and per-rig gains: positive, finite and at most 4x
+
+
+def _finite(v) -> bool:
+    return number(v) and math.isfinite(float(v))
+
+
+def check_channel_name(ch: str, bones, where: str):
+    bone, _, suffix = ch.partition(".")
+    require(suffix in CHANNEL_SUFFIXES, f"{where}: channel {ch!r} must be <bone>.{{{','.join(CHANNEL_SUFFIXES)}}}")
+    require(bone in bones, f"{where}: channel {ch!r} names unknown bone {bone!r}")
+
+
+def _check_gain(g, where: str) -> float:
+    require(_finite(g) and GAIN_RANGE[0] < float(g) <= GAIN_RANGE[1], f"{where}: gain {g!r} must be a finite number in (0, 4]")
+    return float(g)
+
+
+def check_retarget(m: dict) -> tuple[dict, dict]:
+    """Validate a rig's ``retarget`` block: finite gains in (0, 4] and ordered, finite limits on real channels."""
+    rt = m.get("retarget", {})
+    require(isinstance(rt, dict) and set(rt) <= {"gain", "limits", "note"}, f"{m['id']}: retarget allows only gain, limits and note")
+    gains, limits = rt.get("gain", {}), rt.get("limits", {})
+    for ch, g in gains.items():
+        check_channel_name(ch, m["bones"], f"{m['id']}.retarget.gain")
+        _check_gain(g, f"{m['id']}.retarget.gain.{ch}")
+    for ch, lim in limits.items():
+        check_channel_name(ch, m["bones"], f"{m['id']}.retarget.limits")
+        require(isinstance(lim, list) and len(lim) == 2 and all(_finite(v) for v in lim) and lim[0] <= lim[1],
+                f"{m['id']}.retarget.limits.{ch}: needs finite [low, high] with low <= high")
+    return gains, {ch: (float(a), float(b)) for ch, (a, b) in limits.items()}
+
+
+def clamp_to_limits(ch: dict, limits: dict) -> tuple[dict, list]:
+    """Guard the *final* pose (explicit acting + clips + hand poses + weight) with the rig's calibrated limits.
+    Returns the clamped channels and the names that hit a limit (for QC)."""
+    hit = []
+    for c, (lo, hi) in limits.items():
+        if c in ch and not lo <= ch[c] <= hi:
+            ch[c] = min(hi, max(lo, ch[c]))
+            hit.append(c)
+    return ch, hit
+
 
 FACE_KEYS = {"face.worry": "worry", "face.raise": "raise_", "face.smile": "smile", "face.squint": "squint"}
 
@@ -94,8 +140,18 @@ def load_clip(root: Path, cid: str) -> dict:
     require(number(c.get("duration")) and 0 < c["duration"] <= 30, f"clip {cid}: invalid duration")
     require(isinstance(c.get("needs"), list), f"clip {cid}: needs must list capabilities")
     for ch, keys in c.get("channels", {}).items():
-        require("." in ch, f"clip {cid}: bad channel {ch}")
+        require(ch.partition(".")[2] in CHANNEL_SUFFIXES, f"clip {cid}: bad channel {ch}")
         _check_curve(keys, f"clip {cid}.{ch}")
+        require(all(_finite(k[0]) and _finite(k[1]) and 0 <= k[0] <= c["duration"] for k in keys),
+                f"clip {cid}.{ch}: key times must lie within the clip and values must be finite")
+    opt = c.get("optional", [])
+    require(isinstance(opt, list) and set(opt) <= {"hand.r", "hand.l"},
+            f"clip {cid}: optional may list only hand.r / hand.l (pose keys a character may lack)")
+    for side in ("hand.r", "hand.l"):
+        if side in c:
+            require(isinstance(c[side], list) and all(isinstance(k, list) and len(k) == 2 and _finite(k[0])
+                                                      and 0 <= k[0] <= c["duration"] and isinstance(k[1], str) for k in c[side]),
+                    f"clip {cid}.{side}: keys must be [time within clip, pose name]")
     for ch, keys in c.get("face", {}).items():
         require(ch in FACE_KEYS, f"clip {cid}: unknown face channel {ch}")
         _check_curve(keys, f"clip {cid}.{ch}")
@@ -110,8 +166,7 @@ def retarget_clips(uses: list, rig, root: Path, duration: float) -> list[dict]:
     sk = load_skeleton(root, sid)
     check_contract(m, sk)
     caps = capabilities(m, sk)
-    rt = m.get("retarget", {})
-    gains, limits = rt.get("gain", {}), rt.get("limits", {})
+    gains, limits = check_retarget(m)
     out = []
     require(isinstance(uses, list), f"{rig.id}: clips must be a list")
     for u in uses:
@@ -122,11 +177,13 @@ def retarget_clips(uses: list, rig, root: Path, duration: float) -> list[dict]:
         require(not lacking, f"{rig.id} cannot perform clip {c['id']}: it lacks {lacking} (rig capabilities: {sorted(caps)})")
         speed = float(u.get("speed", 1.0))
         require(0.25 <= speed <= 4, f"clip {c['id']}: speed must be 0.25..4")
-        at, gain = float(u["at"]), float(u.get("gain", 1.0))
+        require(set(u) <= {"clip", "at", "gain", "speed"}, f"{rig.id}: clip use {u.get('clip')} has unknown fields {sorted(set(u) - {'clip', 'at', 'gain', 'speed'})}")
+        require(_finite(u.get("speed", 1.0)), f"clip {c['id']}: speed must be finite")
+        at, gain = float(u["at"]), _check_gain(u.get("gain", 1.0), f"{rig.id}: clip {c['id']}")
         require(0 <= at and at + c["duration"] / speed <= duration + 1e-6, f"clip {c['id']} at {at}: runs outside the scene")
         chans = {}
         for ch, keys in c.get("channels", {}).items():
-            require(ch.split(".")[0] in m["bones"], f"{rig.id}: clip {c['id']} drives unknown bone {ch}")
+            check_channel_name(ch, m["bones"], f"{rig.id}: clip {c['id']}")
             g = gain * float(gains.get(ch, 1.0))
             chans[ch] = ([[k[0] / speed, k[1] * g] + list(k[2:]) for k in keys], limits.get(ch))
         face = {FACE_KEYS[ch]: [[k[0] / speed, k[1] * gain] + list(k[2:]) for k in keys] for ch, keys in c.get("face", {}).items()}
@@ -136,7 +193,7 @@ def retarget_clips(uses: list, rig, root: Path, duration: float) -> list[dict]:
                 tracks[f"hand.{side}"] = [[at + k[0] / speed, k[1]] for k in c[f"hand.{side}"]]
         if "face.expression" in c:
             tracks["face.expression"] = [[at + k[0] / speed, k[1]] for k in c["face.expression"]]
-        out.append(dict(id=c["id"], at=at, end=at + c["duration"] / speed, channels=chans, face=face, tracks=tracks))
+        out.append(dict(id=c["id"], optional=set(c.get("optional", [])), at=at, end=at + c["duration"] / speed, channels=chans, face=face, tracks=tracks))
     return out
 
 
@@ -164,10 +221,21 @@ def clip_face(instances: list, t: float) -> dict:
     return out
 
 
-def merged_clip_tracks(instances: list) -> dict:
+def merged_clip_tracks(instances: list, known_poses=None) -> dict:
+    """Step tracks from all clip uses. ``known_poses(side)`` gives the hand poses a character lists. A pose the
+    character does not list is refused, unless the clip declares that hand ``optional`` (an embellishment such as
+    an open palm that only some drawings have); then those keys are dropped for this character."""
     out: dict[str, list] = {}
     for c in instances:
         for name, keys in c["tracks"].items():
+            if name.startswith("hand.") and known_poses is not None:
+                known = known_poses(name.split(".", 1)[1])
+                unknown = sorted({k[1] for k in keys if k[1] not in known})
+                if unknown:
+                    require(name in c["optional"],
+                            f"clip {c['id']} needs hand pose(s) {unknown} on {name}, which this character does not list; "
+                            f"mark {name} optional in the clip or add the pose to the asset manifest")
+                    keys = [k for k in keys if k[1] in known]
             out.setdefault(name, []).extend(keys)
     return out
 

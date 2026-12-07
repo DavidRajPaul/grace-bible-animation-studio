@@ -51,6 +51,38 @@ def sha256(p: Path) -> str:
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 
+def pack_path(root: Path, rel, what: str) -> Path:
+    """A path named by a manifest must be relative and stay inside its pack folder."""
+    require(isinstance(rel, str) and rel and not rel.startswith(("/", "\\")) and "\\" not in rel
+            and ".." not in Path(rel).parts, f"{what}: unsafe asset path {rel!r} (must be relative, inside the pack)")
+    p = (Path(root) / rel).resolve()
+    require(p.is_relative_to(Path(root).resolve()), f"{what}: asset path {rel!r} leaves the pack")
+    return p
+
+
+def derived_copy(derived: Path | None, rel: str, digest: str, shape, what: str):
+    """The upscaled copy of a verified drawing, if its provenance checks out: (path, digest, scale) or None.
+    A derived copy must be an exact uniform integer scale of the original."""
+    if derived is None:
+        return None
+    up = pack_path(derived, rel, what)
+    man = Path(derived) / "upscale_manifest.json"
+    if not (up.is_file() and man.is_file()):
+        return None
+    info = json.loads(man.read_text()).get("files", {}).get(rel)
+    if not info or info.get("source_sha256") != digest:
+        return None
+    d = sha256(up)
+    if info.get("output_sha256") != d:
+        return None
+    with Image.open(up) as im:
+        w, h = im.size
+    k = w // shape[1]
+    require(k >= 1 and (h, w) == (shape[0] * k, shape[1] * k),
+            f"{what}: derived copy of {rel} is {w}x{h}, not a uniform integer scale of {shape[1]}x{shape[0]}")
+    return up, d, k
+
+
 def _smooth_alpha(a: np.ndarray, k: int) -> np.ndarray:
     """Upsample a separation mask to texture resolution with a soft, halo-free edge."""
     if k == 1:
@@ -164,26 +196,18 @@ class RasterCharacter:
         self.m = manifest
         self.id = manifest["id"]
         self.pack = Path(pack)
-        src = self.pack / manifest["source"]["path"]
+        src = pack_path(self.pack, manifest["source"]["path"], self.id)
         require(src.is_file(), f"{self.id}: approved art {manifest['source']['path']} missing from the asset pack (no placeholder substitution)")
         digest = sha256(src)
         require(digest == manifest["source"]["sha256"], f"{self.id}: {src.name} does not match the approved art hash; refusing to rig a different drawing")
         base = np.array(Image.open(src).convert("RGBA"))
+        self._derived = derived
         tex, k = base, 1
         texture_digest = digest
-        if derived is not None:
-            up = Path(derived) / manifest["source"]["path"]
-            man = Path(derived) / "upscale_manifest.json"
-            if up.is_file() and man.is_file():
-                info = json.loads(man.read_text())["files"].get(manifest["source"]["path"])
-                if info and info["source_sha256"] == digest and info["output_sha256"] == sha256(up):
-                    tex = np.array(Image.open(up).convert("RGBA"))
-                    k = tex.shape[1] // base.shape[1]
-                    require(k >= 1 and tex.shape[:2] == (base.shape[0] * k, base.shape[1] * k),
-                            f"{self.id}: derived texture dimensions must be an integer uniform scale")
-                    texture_digest = info["output_sha256"]
+        dc = derived_copy(derived, manifest["source"]["path"], digest, base.shape, self.id)
+        if dc is not None:
+            tex, texture_digest, k = np.array(Image.open(dc[0]).convert("RGBA")), dc[1], dc[2]
         self.k = k
-        self._derived = derived
         self.size = np.array([base.shape[1], base.shape[0]], np.float32)
         self.bones: dict[str, Bone] = {}
         for name, b in manifest["bones"].items():
@@ -193,7 +217,14 @@ class RasterCharacter:
         self.foot = np.asarray(manifest["foot"], np.float32)
         self.height_px = float(manifest["height_px"])
         self.sockets = {n: (s["bone"], np.asarray(s["at"], np.float32), float(s.get("angle", 0))) for n, s in manifest.get("sockets", {}).items()}
-        key = hashlib.sha256((json.dumps(manifest, sort_keys=True) + digest + texture_digest + str(k) + "v11").encode()).hexdigest()[:16]
+        self._check_parts()
+        # Every drawing the layers depend on (masks, garment overlays, substitutions) is verified *before* the cache
+        # is consulted, and the exact textures selected (original or derived copy) are part of the cache key, so a
+        # warm cache can never stand in for missing, changed or differently upscaled art.
+        self._sources: dict[str, tuple] = {}
+        deps = [self._dependency(d, w) for d, w in self._dependency_list()]
+        key = hashlib.sha256((json.dumps(manifest, sort_keys=True) + digest + texture_digest + str(k) + "v12"
+                              + "".join(deps)).encode()).hexdigest()[:16]
         cache = Path(cache_dir) / f"{self.id}-{key}.npz" if cache_dir else None
         layers = None
         if cache is not None and cache.is_file():
@@ -209,7 +240,13 @@ class RasterCharacter:
                 cache.parent.mkdir(parents=True, exist_ok=True)
                 np.savez_compressed(cache, **layers)
         self.swaps = manifest.get("swaps", {})
-        for n in manifest.get("features", []):
+        feats = manifest.get("features", [])
+        require(isinstance(feats, list) and len(set(feats)) == len(feats), f"{self.id}: features must be a list of distinct swaps")
+        fparts = [self.swaps[n]["part"] for n in feats if n in self.swaps]
+        dup = sorted({x for x in fparts if fparts.count(x) > 1})
+        require(not dup, f"{self.id}: several features target part(s) {dup}; each is fitted to the base drawing alone, "
+                         f"so they would overwrite one another. Combine them into one feature drawing instead.")
+        for n in feats:
             # identity features (another eye or nose drawing of the same family) are baked into the layer for good:
             # blinks, gaze and brows are then painted from the new drawing, and the scene cannot switch them mid-shot
             require(n in self.swaps and self.swaps[n]["slot"] == "feature", f"{self.id}: feature {n} must be a swap with slot 'feature'")
@@ -250,6 +287,40 @@ class RasterCharacter:
                     self._prepare_face({fpart.name: layers[f"{fpart.name}@{n}"]}, spec, n)
             self._face = self._faces[None]
 
+    def _check_parts(self):
+        names = [p_["name"] for p_ in self.m["parts"]]
+        dup = sorted({n for n in names if names.count(n) > 1})
+        require(not dup, f"{self.id}: duplicate part names {dup}")
+        for n, sw in self.m.get("swaps", {}).items():
+            require(isinstance(sw, dict) and sw.get("part") in names, f"{self.id}: swap {n} targets unknown part {sw.get('part') if isinstance(sw, dict) else sw!r}")
+            require(sw.get("slot") in ("face", "feature") or str(sw.get("slot", "")).startswith("hand."),
+                    f"{self.id}: swap {n} has unknown slot {sw.get('slot')!r}")
+
+    def _dependency_list(self):
+        for spec in self.m["parts"]:
+            if "mask" in spec:
+                yield spec["mask"], f"separation mask of {spec['name']}"
+            if "overlay" in spec:
+                yield spec["overlay"]["source"], f"overlay {spec['name']}"
+        for n, sw in self.m.get("swaps", {}).items():
+            yield sw["source"], f"swap {n}"
+
+    def _dependency(self, src: dict, what: str) -> str:
+        """Verify one source drawing (present, unchanged) and pick its texture; returns a digest for the cache key."""
+        require(isinstance(src, dict) and isinstance(src.get("sha256"), str), f"{self.id}: {what} needs a source path and sha256")
+        rel = src.get("path")
+        if rel in self._sources:
+            return self._sources[rel][1]
+        sp = pack_path(self.pack, rel, f"{self.id}: {what}")
+        require(sp.is_file(), f"{self.id}: {what} art {rel} missing from the asset pack (no placeholder)")
+        d = sha256(sp)
+        require(d == src["sha256"], f"{self.id}: {what} art {sp.name} changed; refusing a different drawing")
+        with Image.open(sp) as im:
+            shape = (im.size[1], im.size[0])
+        dc = derived_copy(self._derived, rel, d, shape, f"{self.id}: {what}")
+        self._sources[rel] = (sp, d, dc)
+        return d + (dc[1] + str(dc[2]) if dc else "")
+
     def slots(self) -> dict[str, list[str]]:
         """Substitution slots (e.g. ``hand.r``, ``face``) and the drawings each one offers."""
         out: dict[str, list[str]] = {}
@@ -283,9 +354,7 @@ class RasterCharacter:
             if spec["name"] == "body" or "overlay" in spec:
                 continue
             if "mask" in spec:
-                mp = self.pack / spec["mask"]["path"]
-                require(mp.is_file(), f"{self.id}: separation mask {spec['mask']['path']} missing")
-                require(sha256(mp) == spec["mask"]["sha256"], f"{self.id}: separation mask {mp.name} changed")
+                mp = self._sources[spec["mask"]["path"]][0]   # verified before the cache lookup
                 a = np.array(Image.open(mp).convert("RGBA"))[:, :, 3]
                 m = _smooth_alpha(a, k)
             else:
@@ -400,23 +469,10 @@ class RasterCharacter:
         place it in this rig's texture space with a 2- or 3-point fit (``src_points`` -> ``dst_points``, art px).
         Returns float RGB and alpha at texture resolution."""
         k = self.k
-        src_rel = sw["source"]["path"]
-        sp = self.pack / src_rel
-        require(sp.is_file(), f"{self.id}: {what} art {src_rel} missing from the asset pack (no placeholder)")
-        d = sha256(sp)
-        require(d == sw["source"]["sha256"], f"{self.id}: {what} art {sp.name} changed; refusing a different drawing")
-        src = np.array(Image.open(sp).convert("RGBA"))
-        ks = 1
-        if derived is not None:   # prefer the upscaled copy of the same drawing when its provenance checks out
-            upp = (Path(derived) / src_rel).with_suffix(".png")
-            man = Path(derived) / "upscale_manifest.json"
-            if upp.is_file() and man.is_file():
-                info = json.loads(man.read_text())["files"].get(src_rel)
-                if info and info["source_sha256"] == d and info["output_sha256"] == sha256(upp):
-                    hi = np.array(Image.open(upp).convert("RGBA"))
-                    if hi.shape[1] % src.shape[1] == 0:
-                        ks = hi.shape[1] // src.shape[1]
-                        src = hi
+        self._dependency(sw["source"], what)
+        sp, _, dc = self._sources[sw["source"]["path"]]   # verified (and its derived copy chosen) before the cache
+        src = np.array(Image.open(dc[0] if dc else sp).convert("RGBA"))
+        ks = dc[2] if dc else 1
         from .cutout import region_alpha
         alpha = region_alpha(src, [np.asarray(p_, np.float32) * ks for p_ in sw["polygons"]],
                              key=sw.get("key", True), tol=float(sw.get("tol", 26)))
@@ -441,11 +497,9 @@ class RasterCharacter:
             rgb, alpha = rgb[:, ::-1].copy(), alpha[:, ::-1].copy()
             srcp = srcp.copy()
             srcp[:, 0] = W_ - 1 - srcp[:, 0]
-        require(len(srcp) == len(dstp) and len(srcp) in (2, 3), f"{self.id}: {what} needs 2 or 3 point pairs")
-        if len(srcp) == 3:
-            M = cv2.getAffineTransform(srcp, dstp)
-        else:
-            M, _ = cv2.estimateAffinePartial2D(srcp, dstp)
+        require(srcp.ndim == 2 and srcp.shape[1:] == (2,) and dstp.shape == srcp.shape and len(srcp) in (2, 3)
+                and np.isfinite(srcp).all() and np.isfinite(dstp).all(), f"{self.id}: {what} needs 2 or 3 finite point pairs")
+        M = fit_points(srcp, dstp, f"{self.id}: {what}")
         wa = cv2.warpAffine(alpha, M, (W, H), flags=cv2.INTER_LINEAR)
         wc = cv2.warpAffine(rgb, M, (W, H), flags=cv2.INTER_CUBIC)
         if "dst_polygons" in sw:   # keep only this region of the placed drawing (art px), with a feathered edge
@@ -842,6 +896,28 @@ class RasterCharacter:
             draw_mesh(frame, tex, src, part.mesh.tris, pts, tint=tint)
 
 
+def fit_points(srcp: np.ndarray, dstp: np.ndarray, what: str) -> np.ndarray:
+    """2-point similarity or 3-point affine fit; degenerate point sets and collapsing or exploding fits are refused."""
+    for pts in (srcp, dstp):
+        if len(pts) == 2:
+            require(np.linalg.norm(pts[1] - pts[0]) > 4, f"{what}: fit points coincide")
+        else:
+            u, v = pts[1] - pts[0], pts[2] - pts[0]
+            a = abs(float(u[0] * v[1] - u[1] * v[0])) / 2
+            require(a > 8, f"{what}: fit points are collinear (triangle area {a:.1f} px^2)")
+    if len(srcp) == 3:
+        M = cv2.getAffineTransform(srcp, dstp)
+    else:
+        M, _ = cv2.estimateAffinePartial2D(srcp, dstp)
+    require(M is not None and np.isfinite(M).all(), f"{what}: point fit failed")
+    det = float(np.linalg.det(M[:, :2]))
+    require(0.05 < abs(det) < 400, f"{what}: point fit scales area by {det:.3g}; check the fit points")
+    return M
+
+
+EXTENDS_KEYS = {"id", "extends", "note", "variant", "features", "bones", "sockets", "swaps", "face", "replace", "parts", "chains", "retarget"}
+
+
 def resolve_extends(manifest: dict, path: Path, depth: int = 0) -> dict:
     """A costume or feature variant names its base rig with ``extends`` and lists only what it adds:
     the same drawing, bones and calibration, plus extra ``parts`` (garment overlays), ``bones``,
@@ -849,6 +925,10 @@ def resolve_extends(manifest: dict, path: Path, depth: int = 0) -> dict:
     if "extends" not in manifest:
         return manifest
     require(depth < 3, f"{path}: extends chain too deep")
+    unknown = sorted(set(manifest) - EXTENDS_KEYS)
+    require(not unknown, f"{path}: unknown fields {unknown} in a variant rig (allowed: {sorted(EXTENDS_KEYS)})")
+    require(isinstance(manifest["extends"], str) and "/" not in manifest["extends"] and "\\" not in manifest["extends"],
+            f"{path}: extends must name a rig file in the same folder")
     bp = (Path(path).parent / manifest["extends"]).resolve()
     require(bp.parent == Path(path).parent.resolve(), f"{path}: extends must name a rig in the same folder")
     try:
@@ -869,7 +949,15 @@ def resolve_extends(manifest: dict, path: Path, depth: int = 0) -> dict:
     out.setdefault("swaps", {}).update(manifest.get("swaps", {}))
     if "face" in manifest:
         out["face"] = {**out.get("face", {}), **manifest["face"]}
-    repl = {p["name"]: p for p in manifest.get("replace", [])}
+    base_names = [p["name"] for p in out["parts"]]
+    repl = {}
+    for p in manifest.get("replace", []):
+        require(isinstance(p, dict) and p.get("name") in base_names, f"{path}: replace names unknown part {p.get('name') if isinstance(p, dict) else p!r}")
+        require(p["name"] not in repl, f"{path}: part {p['name']} is replaced twice")
+        repl[p["name"]] = p
+    added = [p["name"] for p in manifest.get("parts", [])]
+    clash = sorted({n for n in added if n in base_names or added.count(n) > 1})
+    require(not clash, f"{path}: added parts {clash} already exist; use replace to change a base part")
     out["parts"] = [repl.get(p["name"], p) for p in out["parts"]] + list(manifest.get("parts", []))
     out["chains"] = list(out.get("chains", [])) + list(manifest.get("chains", []))
     if "retarget" in manifest:

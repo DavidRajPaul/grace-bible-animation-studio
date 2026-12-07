@@ -805,19 +805,35 @@
   },
   {
    "start": 1.6,
-   "end": 4.0,
-   "type": "villager medium, woodcutter's shocked reaction in frame, look room screen right",
+   "end": 2.9,
+   "type": "villager close: she reports the iron, look room screen right",
    "from": [
-    246,
-    284,
-    108
+    208,
+    272,
+    66
    ],
    "to": [
-    247,
-    283,
-    104
+    209,
+    271,
+    63
    ],
-   "dof": 2.4
+   "dof": 2.6
+  },
+  {
+   "start": 2.9,
+   "end": 4.0,
+   "type": "woodcutter close reaction: drawn shock face, framed clear of Elisha's staff",
+   "from": [
+    294,
+    248,
+    41
+   ],
+   "to": [
+    294,
+    248,
+    39.5
+   ],
+   "dof": 2.6
   },
   {
    "start": 4.0,
@@ -838,16 +854,16 @@
   {
    "start": 7.7,
    "end": 10.7,
-   "type": "two-shot woodcutter and villager",
+   "type": "two-shot woodcutter and villager, framed between the villager's shoulder and Elisha's staff",
    "from": [
-    268,
-    284,
-    140
+    250,
+    262,
+    90
    ],
    "to": [
-    270,
-    283,
-    134
+    251,
+    261,
+    87
    ],
    "dof": 1.4
   },
@@ -873,7 +889,8 @@
    "clips": [
     {
      "clip": "offer_open_palm_r",
-     "at": 1.2
+     "at": 1.2,
+     "speed": 1.35
     },
     {
      "clip": "talk_beat_r",
@@ -1311,6 +1328,10 @@
     [
      10.75,
      "joy"
+    ],
+    [
+     12.2,
+     null
     ]
    ],
    "look": [

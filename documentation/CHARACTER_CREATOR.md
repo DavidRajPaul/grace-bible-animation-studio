@@ -118,6 +118,17 @@ where the character lists that pose, and a pose marked `missing` still raises. S
 **No current rig has legs**, so `walk_cycle` is refused on every one of them. This is deliberate: feet
 stay planted and nothing fakes a walk.
 
+## What is checked (review hardening)
+
+- **Before any cached layers are used**, every drawing a rig depends on is checked: the base drawing, separation masks, garment overlays and substitutions must all be present and match their hashes. For each one, the texture actually chosen (the original or a provenance-checked derived copy) goes into the cache key. A warm cache cannot hide missing or changed art, and a different upscale makes new layers. A derived copy must be an exact, uniform integer scale of its original.
+- **Asset paths** must be relative and must stay inside the pack.
+- **Point fits** are refused when the points coincide or are collinear, or when the fit collapses or explodes the drawing.
+- **Several `features` on one part** are refused. Each is fitted to the base drawing alone, so they would overwrite one another.
+- **`extends`** refuses unknown fields, a `replace` of a part that does not exist or is replaced twice, and added parts whose names already exist.
+- **Clip hand poses** that a character does not list are refused, unless the clip declares that hand `optional`. `offer_open_palm_r` declares its open palm optional, because only Elisha has that drawing.
+- **Gains and limits**: gains must be finite numbers in (0, 4]. Limits must be finite, ordered and on real `<bone>.{rot,x,y,sx,sy}` channels. For actors that use clips, the **final** pose (explicit acting, clips, hand poses and weight shift together) is clamped to the rig's calibrated limits. QC reports the frames where that happens (`pose_limit_frames`).
+- `tests/test_repo_hygiene.py` fails CI if any image, audio, video, model weight or private-pack path is tracked in Git.
+
 ## Calibrating a new rig
 
 1. Cut the drawing (`extract_concept_character.py`), then upscale it together with everything else in
@@ -146,4 +157,6 @@ stay planted and nothing fakes a walk.
   worry, shock and joy, with joy and relief nearly identical in the source. Elisha has no drawn
   expressions wired yet. The concept poster's other expression and hand drawings are illustrative
   and too small to use.
+- **World scale of the riverbank plate.** The painted reeds and leaves are drawn large, and the actors are placed small against them, so in wide shots the plants read as giant and foreground leaves hide the villager's feet. Fixing this means separating near and far vegetation and anchoring plant sizes to an adult's height. Scaling the whole plate is not the fix. It is open.
+- **Facing.** Every character faces screen right or the camera, even in exchanges. True facing drawings are still needed for eye lines.
 - **Approval.** David has not listened to or watched any of this. Passing tests is not artistic acceptance.

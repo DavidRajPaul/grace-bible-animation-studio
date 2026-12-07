@@ -13,6 +13,7 @@ Showcase QC: decode passed; −16.2 LUFS, −1.9 dBTP; lip cues 70/70 (villager)
 | Facial variation (almond eyes, brows, nose baked from another drawing) | **Implemented, rendered (lineup)** | Modest change. Slight hair smudge above one brow |
 | Drawing substitutions: Elisha pointing hand; woodcutter worry, shock and joy faces | **Implemented, rendered** | Drawn mouths only while silent. Grip and stick contact unchanged |
 | Skeleton contract `painted_biped_v1` and retargeted additive clips | **Implemented, rendered** | Six clips. `walk_cycle` refused on every rig (no legs) |
+| World-scale-correct vegetation and foreground occlusion on the riverbank plate | Open | Plants read oversized in wide shots (PR 7 review) |
 | Script-to-recipe integration | Not started | P2 |
 
 **Not passed yet:** human audio and visual approval. See [CHARACTER_CREATOR.md](CHARACTER_CREATOR.md).

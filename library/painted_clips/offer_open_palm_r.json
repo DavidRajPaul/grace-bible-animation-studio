@@ -1,6 +1,9 @@
 {
  "id": "offer_open_palm_r",
  "skeleton": "painted_biped_v1",
+ "optional": [
+  "hand.r"
+ ],
  "needs": [
   "torso",
   "head",
