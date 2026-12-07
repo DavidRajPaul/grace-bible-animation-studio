@@ -61,7 +61,7 @@ def validate_events(name: str, events: list[dict], actors: set[str]):
     for e in events:
         kind = e.get("type")
         require(kind in EVENTS, f"Prop {name}: unknown event {kind!r}")
-        require(number(e.get("t")) and e["t"] >= last, f"Prop {name}: events must be time-ordered")
+        require(number(e.get("t")) and 0 <= e["t"] and e["t"] >= last, f"Prop {name}: events must be time-ordered")
         last = e["t"]
         if kind == "place":
             require(pair(e.get("at")), f"Prop {name}: place needs 'at'")
@@ -69,6 +69,11 @@ def validate_events(name: str, events: list[dict], actors: set[str]):
             require(e.get("actor") in actors and e.get("hand", "near") in ("near", "far"), f"Prop {name}: attach needs a known actor and hand")
         if kind in ("throw", "drift"):
             require(pair(e.get("to")), f"Prop {name}: {kind} needs 'to'")
+            duration = e.get("duration", 0.8 if kind == "throw" else 3.0)
+            require(number(duration) and duration > 0, f"Prop {name}: {kind} needs a positive finite duration")
+        for field in ("rot", "arc", "spin", "bob"):
+            if field in e:
+                require(number(e[field]), f"Prop {name}: invalid {field}")
 
 
 class PropTrack:
