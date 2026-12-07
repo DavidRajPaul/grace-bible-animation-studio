@@ -314,10 +314,11 @@ class Compiler:
             held["end"] = t + 0.6
             t += 0.7
         char = self.project.characters[aid]
-        feet = {c.name: st.x + st.facing * (1 if c.name.endswith("near") else -1) * char.rig.stance / 2 for c in char.rig.leg_chains()}
+        scale = self.scene["actors"][aid].get("scale", 1.0)
+        feet = {c.name: st.x + st.facing * (1 if c.name.endswith("near") else -1) * char.rig.stance * scale / 2 for c in char.rig.leg_chains()}
         facing = 1 if x > st.x else -1
-        w = plan_walk(t, st.x, x, facing, feet, char.rig.stance, leg_length(char.rig), 1.0)
-        self._act(type="walk", actor=aid, start=t, to=x)
+        w = plan_walk(t, st.x, x, facing, feet, char.rig.stance, leg_length(char.rig), scale)
+        self._act(type="walk", actor=aid, start=t, end=w.end, to=x)
         st.x, st.facing = x, facing
         return w.end
 
@@ -641,38 +642,67 @@ class Compiler:
         pos = {a: v["mark"][0] for a, v in self.scene["actors"].items()}
         for a in sorted(self.scene["actions"], key=lambda q: q["start"]):
             if a["type"] == "walk" and a["start"] < t - 1e-6:
-                pos[a["actor"]] = a["to"]
+                aid = a["actor"]
+                end = a.get("end", a["start"])
+                u = min(1.0, max(0.0, (t - a["start"]) / (end - a["start"]))) if end > a["start"] else 1.0
+                pos[aid] += (a["to"] - pos[aid]) * u
         return pos
 
     def _frame(self, kind: str, actors: list[str], points, t0: float, t1: float, speaker=None):
-        H = self.height
         W_world, H_world = self.loc.width, self.loc.height
         pos0, pos1 = self._positions_at(t0), self._positions_at(t1)
-        xs = []
-        for a in actors:
-            for p in (pos0, pos1):
-                if 0 <= p[a] <= W_world:
-                    xs.append(p[a])
-        xs += [p[0] for p in points if 0 <= p[0] <= W_world]
-        if not xs:
-            xs = [W_world / 2]
-        ground = self.loc.ground(sum(xs) / len(xs))
-        if kind == "wide":
-            h = min(H_world, max(H * 2.4, (max(xs) - min(xs) + H * 0.9) / self.aspect))
-            return [(max(xs) + min(xs)) / 2, ground - h * 0.3, h]
-        if kind == "close" and speaker:
-            x = pos1[speaker] + self.state[speaker].facing * H * 0.05
-            return [x, ground - H * 0.74, H * 0.8]
-        if kind == "medium" and speaker:
+        def height(aid):
+            actor = self.scene["actors"][aid]
+            return self.project.characters[actor["character"]].rig.height * actor.get("scale", 1.0)
+
+        # Plan from actor-specific dimensions, not a global 300-unit height.
+        # These are conservative rig-height envelopes, not exact baked pixel bounds.
+        if kind in ("close", "medium") and speaker in pos1:
+            h_actor = height(speaker)
             x = pos1[speaker]
-            return [x, ground - H * 0.56, H * 1.05]
-        span = max(xs) - min(xs)
-        h = max(H * 1.35, (span + H * 0.7) / self.aspect)
-        ys = [p[1] for p in points if 0 <= p[0] <= W_world]
-        cy = ground - h * 0.3
-        if ys:
-            cy = min(cy, min(ys) - h * 0.1 + h / 2) if min(ys) < ground - H else cy
-        return [(max(xs) + min(xs)) / 2, cy, min(h, H_world)]
+            ground = self.loc.ground(x)
+            if kind == "close":
+                h = max(h_actor * 0.48, h_actor * 0.27 / self.aspect)
+                return [x + self.state[speaker].facing * h_actor * 0.045,
+                        ground - h_actor * 0.81, h]
+            h = max(h_actor * 1.12, h_actor * 0.76 / self.aspect)
+            return [x + self.state[speaker].facing * h_actor * 0.035,
+                    ground - h_actor * 0.58, h]
+
+        boxes = []
+        visible_heights = []
+        # Sample walks at endpoints and action boundaries so a mid-shot reversal is covered.
+        times = {t0, t1}
+        for action in self.scene["actions"]:
+            if action["type"] == "walk":
+                for when in (action["start"], action.get("end", action["start"])):
+                    if t0 < when < t1:
+                        times.add(when)
+        for t in sorted(times):
+            positions = self._positions_at(t)
+            for aid in actors:
+                x = positions[aid]
+                if 0 <= x <= W_world:
+                    h = height(aid)
+                    y = self.loc.ground(x)
+                    visible_heights.append(h)
+                    boxes.append((x - h * 0.27, y - h, x + h * 0.27, y + h * 0.035))
+        unit = max(visible_heights, default=self.height)
+        for x, y in points:
+            if 0 <= x <= W_world and 0 <= y <= H_world:
+                boxes.append((x - unit * 0.10, y - unit * 0.10,
+                              x + unit * 0.10, y + unit * 0.10))
+        if not boxes:
+            x = W_world / 2
+            y = self.loc.ground(x)
+            boxes = [(x - unit * 0.4, y - unit, x + unit * 0.4, y)]
+        left, top = min(q[0] for q in boxes), min(q[1] for q in boxes)
+        right, bottom = max(q[2] for q in boxes), max(q[3] for q in boxes)
+        margin = unit * (0.13 if kind == "wide" else 0.06)
+        h = max((right - left + 2 * margin) / self.aspect,
+                bottom - top + 2 * margin, unit * (1.65 if kind == "wide" else 1.24))
+        # Center vertically on the subject envelope instead of wasting the top half on sky.
+        return [(left + right) / 2, (top + bottom) / 2, min(h, H_world, W_world / self.aspect)]
 
     def _plan_camera(self, duration: float) -> list[dict]:
         beats = sorted(self.beats, key=lambda b: b.start)
@@ -702,8 +732,6 @@ class Compiler:
             actors = b.actors or on_stage
             cam = self._frame(kind if kind in ("wide", "close", "medium", "two") else "two", actors, b.points, b.start, b.end, speaker)
             shot = {"start": b.start, "end": b.end, "camera": [round(v, 2) for v in cam], "type": kind, "beat": b.kind}
-            if kind == "close":
-                shot["to"] = [cam[0], cam[1] + cam[2] * 0.03, cam[2] * 0.9]   # slow emotional push-in
             if b.kind == "action" and b.points:
                 end_cam = self._frame("two", actors, b.points, b.end, b.end)
                 if abs(end_cam[0] - cam[0]) > cam[2] * self.aspect * 0.25:

@@ -51,3 +51,11 @@ Evidence for 0.3.0: `previews/riverside_demo_1080x1920.mp4` (48.04 s, 1153 frame
 | Publication | Not connected | No upload or publishing code |
 
 No production deployment or publishing is connected. Engine evidence films are diagnostics, not approved episodes.
+
+## Independent follow-up (production standards branch)
+
+- Shared animation quality standard: [ANIMATION_STANDARD.md](ANIMATION_STANDARD.md), required reading for all maintainers.
+- The generic compiler now plans from actor-specific height envelopes, includes action points and intermediate walk boundaries, and removes the automatic close-up push-in. Exact transformed silhouette/hand bounds and collision avoidance remain pending. Unresolved compiler warnings block voiced exports via PR #3's render-level guard. Portrait close-up framing corrected after Claude's review.
+- `tools/visual_proof.py`: locally rendered 8-second 540×960, 30fps painted-art diagnostic; 240 frames, H.264/AAC matching durations and full decode passed. Uses private approved art with masked water motion, axe fall and reaction/ two-shot. No dialogue, no generic-engine integration, no claim of final-quality animation. Actual art quality, articulated legs/hands, real Kokoro and full scene remain pending.
+
+- Modular asset library and secondary motion design: [ASSET_LIBRARY.md](ASSET_LIBRARY.md). Implementation pending; prioritize two costume pieces and a single wind test.

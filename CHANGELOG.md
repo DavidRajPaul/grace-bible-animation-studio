@@ -12,8 +12,14 @@
 ### Independent painted-art review follow-up
 - Key raster layer caches to actual derived-art hashes and reject non-uniform derived scales.
 - Validate shot coverage, finite camera geometry and even output dimensions; guard full-film renders from missing speech and unsupported partial modes. Decode candidate before replacing the final local MP4.
-- Add shot coverage regression test. No new approved-art render after these changes; art, voice listening, and full-body movement remain unapproved.
+- Add shot coverage regression test. The approved-art acceptance scene was re-rendered after these changes (private evidence); art, voice listening and full-body movement remain unapproved.
 - Seed per-actor blinks and idle sway with a stable CRC32 instead of Python's per-process salted `hash()`, so the same plan renders identical frames in every run (regression test added).
+
+### Production direction and framing (PR #2, merged before 0.4)
+- Added shared animation production standard, contributor handoff rules and a proposed modular asset/secondary-motion design.
+- Improved camera planning using actor-specific heights, action point bounds, and intermediate walk boundaries; eliminated unconditional close-up push-in.
+- Use the render-level warning gate from PR #3; correct portrait close-ups after peer review.
+- Added reproducible painted-art visual diagnostic (8 s, 540×960, 30 fps, ambience only), using private approved assets; not generic-engine or production acceptance evidence.
 
 ### 0.3.0 — independent review follow-up
 - Reject negative or duplicate dialogue starts/IDs, out-of-scene prop events and invalid throw/drift durations; validate numeric prop parameters and wear slots.
