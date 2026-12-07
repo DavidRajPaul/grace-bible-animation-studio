@@ -26,6 +26,7 @@ from .lipsync import Line, Speech, energy_envelope
 from .performance import ActorPose, Performer, bake, foot_slide
 from .plan import camera_at, validate_plan
 from .project import Project
+from .validation import ManifestError
 from .props import PropTrack
 from .shapes import draw_shape
 
@@ -46,9 +47,9 @@ class SceneJob:
     fade_out: bool
 
 
-def prepare_scene(project: Project, plan: dict, fade_in=True, fade_out=True) -> SceneJob:
+def prepare_scene(project: Project, plan: dict, fade_in=True, fade_out=True, voiced: bool = True) -> SceneJob:
     loc = project.location(plan["location"], **({"density": project.density} if getattr(project, "density", None) else {}))
-    validate_plan(plan, project.characters, project.clips, loc, project.props)
+    validate_plan(plan, project.characters, project.clips, loc, project.props, voiced=voiced)
     fps = plan["fps"]
     lines = []
     for d in plan.get("dialogue", []):
@@ -65,16 +66,34 @@ def prepare_scene(project: Project, plan: dict, fade_in=True, fade_out=True) -> 
     chars = {a["character"]: project.characters[a["character"]] for a in plan["actors"].values()}
     frames, performers = bake(plan, chars, project.clips, loc.ground, speech)
     tracks = [PropTrack(name, project.props[p["prop"]], p["events"], p.get("scale", 1.0)) for name, p in plan.get("props", {}).items()]
-    prop_frames = []
+    prop_frames, contacts = [], []
+    prev: dict[str, dict] = {}
     for i, poses in enumerate(frames):
         t = i / fps
 
         def bone_world(actor, bone, poses=poses):
             return poses[actor].bone_world(bone)
-        prop_frames.append([(tr, st) for tr in tracks if (st := tr.step(t, bone_world)) is not None])
+        cur = []
+        for tr in tracks:
+            st = tr.step(t, bone_world)
+            if st is not None:
+                cur.append((tr, st))
+                # contact check at the frame a hand takes the prop (pick-up or hand-over)
+                before = prev.get(tr.name)
+                if "held" in st and not st.get("worn") and (before is None or before.get("held") != st["held"]) and before is not None:
+                    # the visible pop: where the prop is drawn now vs. where it was drawn one frame earlier
+                    hand = st["matrix"].origin
+                    src = before["matrix"].origin
+                    contacts.append({"prop": tr.name, "t": round(t, 3), "to": st["held"][0],
+                                     "kind": "hand-over" if "held" in before else "pick-up",
+                                     "jump_world_units": round(math.hypot(hand[0] - src[0], hand[1] - src[1]), 2)})
+                prev[tr.name] = st
+        prop_frames.append(cur)
     splashes = [s for tr in tracks for s in tr.splashes]
     steps = [s.t1 for p in performers.values() for w in p.walks for s in w.steps if s.t1 <= plan["duration"]]
-    return SceneJob(plan, loc, frames, prop_frames, splashes, steps, performers, fade_in, fade_out)
+    job = SceneJob(plan, loc, frames, prop_frames, splashes, steps, performers, fade_in, fade_out)
+    job.contacts = contacts
+    return job
 
 
 # ---------------------------------------------------------------------- frames
@@ -236,11 +255,15 @@ def _work(k: int) -> bytes:
 # ---------------------------------------------------------------------- export
 def render_film(project: Project, plans: list[dict], out: Path, *, workers: int | None = None, captions: bool = False,
                 animatic: bool = False, crf: int = 18, preset: str = "medium", frames_only: list[float] | None = None,
-                report: Path | None = None) -> dict:
+                report: Path | None = None, allow_warnings: bool = False) -> dict:
     global _JOBS, _INDEX, _OPTS
     t_start = time.time()
     size = project.resolution
-    jobs = [prepare_scene(project, p, fade_in=(i == 0) or p.get("transition") == "fade", fade_out=(i == len(plans) - 1) or (i + 1 < len(plans) and plans[i + 1].get("transition") == "fade"))
+    unresolved = [f"{p['id']}: {w}" for p in plans for w in p.get("warnings", [])]
+    if unresolved and not animatic and not allow_warnings:
+        raise ManifestError("Unstaged script lines block a voiced render (fix them, or pass allow_warnings / --allow-warnings):\n  " + "\n  ".join(unresolved))
+    jobs = [prepare_scene(project, p, fade_in=(i == 0) or p.get("transition") == "fade",
+                          fade_out=(i == len(plans) - 1) or (i + 1 < len(plans) and plans[i + 1].get("transition") == "fade"), voiced=not animatic)
             for i, p in enumerate(plans)]
     _JOBS = jobs
     _INDEX = [(s, i) for s, j in enumerate(jobs) for i in range(len(j.frames))]
@@ -343,20 +366,24 @@ def quality_report(path: Path, jobs: list[SceneJob], project: Project, plans: li
                                       capture_output=True, text=True, check=True).stdout)
     loud = audio.measure_loudness(path)
     slide, contact = 0.0, 0.0
-    lips = {"character_dialogue_frames": 0, "frames_with_nonrest_viseme_during_dialogue": 0, "nonrest_viseme_frames_outside_dialogue": 0}
+    lips = {"speaking_actor_frames": 0, "non_rest_viseme_frames_while_speaking": 0, "non_rest_viseme_frames_while_silent": 0,
+            "frames_matching_aligned_cue": 0, "note": "Plumbing checks only: rendered visemes vs Rhubarb cues. Phoneme accuracy and audibility need a human review."}
+    from .lipsync import Speech as _Speech, Line as _Line
     for j in jobs:
         slide = max(slide, foot_slide(j.frames, {a: p.char for a, p in j.performers.items()}))
         contact = max(contact, contact_error(j))
         fps = j.plan["fps"]
+        ref = _Speech([_Line(d["actor"], d["start"], d["duration"], d.get("cues") or [], None, fps) for d in j.plan.get("dialogue", []) if d.get("actor")])
         for i, poses in enumerate(j.frames):
             t = i / fps
             for aid, p in poses.items():
-                speaking = any(d.get("actor") == aid and d["start"] <= t + 0.04 < d["start"] + d["duration"] for d in j.plan.get("dialogue", []))
+                speaking = any(d.get("actor") == aid and d["start"] <= t + ref.lead < d["start"] + d["duration"] for d in j.plan.get("dialogue", []))
                 if speaking:
-                    lips["character_dialogue_frames"] += 1
-                    lips["frames_with_nonrest_viseme_during_dialogue"] += p.mouth != "X"
+                    lips["speaking_actor_frames"] += 1
+                    lips["non_rest_viseme_frames_while_speaking"] += p.mouth != "X"
+                    lips["frames_matching_aligned_cue"] += p.mouth == ref(aid, t)[0]
                 elif p.mouth != "X":
-                    lips["nonrest_viseme_frames_outside_dialogue"] += 1
+                    lips["non_rest_viseme_frames_while_silent"] += 1
     v = next(s for s in probe["streams"] if s["codec_type"] == "video")
     a = next(s for s in probe["streams"] if s["codec_type"] == "audio")
     return {
@@ -369,6 +396,8 @@ def quality_report(path: Path, jobs: list[SceneJob], project: Project, plans: li
         "decode_ok": True,
         "scenes": [{"id": p["id"], "duration": p["duration"], "shots": len(p["shots"]), "lines": len(p.get("dialogue", []))} for p in plans],
         "max_planted_foot_slide_world_units": round(slide, 4),
-        "max_foot_ground_contact_error_world_units": round(contact, 4),
+        "max_planted_ankle_ik_target_error_world_units": round(contact, 4),
+        "ik_note": "Ankle-to-IK-target distance only; not silhouette/sole contact, collision or visual quality.",
+        "prop_contacts": [c for j in jobs for c in getattr(j, "contacts", [])],
         "lip_sync": lips,
     }

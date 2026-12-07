@@ -5,6 +5,7 @@
 - Bind cached speech to the aligner binary, transcript, voice profile, WAV checksum and measured duration; revalidate cached mouth cues before reuse.
 - Rename lip-sync counters to non-rest viseme frames (not proof of open lips or alignment quality).
 - Add regression tests for validation and cache corruption. Art, collision avoidance and production acceptance remain open.
+- Merged with the parallel review-round-1 implementation below. Kept one validator per rule, `load_cached_take` (now also checks sample rate and silence), and an aligner id made of the Rhubarb version plus its binary digest. Fixed a merge regression where a throw's duration overwrote the scene length during validation.
 
 ## 0.3.0 — 2026-12-07
 - New generic engine package `studio/`: hierarchical skeletal rigs with two-bone IK and mirrored facing; additive acting clips with per-key spacing (overshoot, settle, hold); procedural footstep walks with locked feet, weight shift and crouch; follow-through springs, blinks and gaze; a parametric face with 9 visemes and named expressions.
@@ -16,6 +17,14 @@
 - Adapter mapping the approved pilot cutouts onto the generic rig, and the pilot river masks as a data manifest (both untested against the real asset pack).
 - Fixes: legacy `validate_scene` raised `KeyError` on malformed JSON; `record_voices.py` wrote WAVs before alignment succeeded (now transactional; executed once with real Kokoro and Rhubarb). CI now installs dependencies and FFmpeg; before this it ran the tests without them.
 - 34 new tests (47 total), including an end-to-end encode smoke test.
+- Review round 1 (independent P0 findings on PR 1):
+  - Plan validation now rejects negative or overlapping dialogue, duplicate line IDs, reaches or prop events outside the scene, non-positive throw or drift durations, worn props without a wear slot, and attachments to missing bones.
+  - Voiced renders require a readable WAV of the stated length and strict cues for every character line.
+  - The voice cache re-checks metadata, WAV length and cues on every read, and includes the Rhubarb version and recognizer in its key.
+  - Unstaged script lines now block a voiced render unless `--allow-warnings` is passed.
+  - QC metrics were renamed to say what they measure: non-rest visemes, rendered-vs-cue agreement, and ankle-to-IK-target error.
+  - A new prop-contact metric caught pick-ups snapping 90–106 units into the hand and hand-overs snapping 50. Fixed with whole-body reach (the pelvis lowers and the torso leans when the arm is short), closer approaches, standing up before walking, and a shared hand-over point. Jumps are now 8, 16 and 1 units.
+  - 6 more tests (53 total).
 
 ## 0.2.1 — 2026-12-07
 - Code audit: generalized timeline retiming; scene, camera, keyframe and cue validation; speaker isolation regression coverage; explicit scene CLI, external voice profiles and guarded exports.

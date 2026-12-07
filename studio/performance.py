@@ -22,7 +22,7 @@ from dataclasses import dataclass, field
 from .character import Character, EXPRESSIONS
 from .geometry import Affine, smoothstep, lerp
 from .motion import ClipInstance, ClipLibrary, blend
-from .rig import leg_length
+from .rig import leg_length, hip_height
 from .validation import require
 
 FOLLOW = {"head.rot": 9.0, "hand_near.rot": 7.0, "hand_far.rot": 7.0, "forearm_near.rot": 11.0, "forearm_far.rot": 11.0}
@@ -134,6 +134,7 @@ class Performer:
         self.reaches: list[dict] = []
         self.blinks = self._blink_schedule()
         self.leg = leg_length(self.rig)
+        self.max_drop = hip_height(self.rig) * 0.62   # deepest crouch the legs allow
 
     # ------------------------------------------------------------ scheduling
     def _blink_schedule(self, horizon: float = 3600) -> list[float]:
@@ -370,10 +371,35 @@ def bake(plan: dict, characters: dict[str, Character], clips: ClipLibrary, groun
             def to_char(pt):
                 return ((pt[0] - rx) * facing / s, (pt[1] - ry) / s)
             targets = {k: (to_char(v), 1.0) for k, v in feet.items()}
+            for r in p.reaches:
+                wgt = min(smoothstep((t - r["start"]) / 0.35), smoothstep((r["end"] - t) / 0.35)) if r["start"] <= t < r["end"] else 0.0
+                if wgt > 0:
+                    tg = r["target"]
+                    pt = roots[tg] if isinstance(tg, str) and tg in roots else tg
+                    targets["arm_" + r["hand"]] = (to_char(pt), wgt)
+            # whole-body reach: when a hand target is beyond the arm, bend at the hips and
+            # lower the pelvis (knees bend via leg IK) instead of snapping the prop to the hand
+            for k, (tgt, wgt) in list(targets.items()):
+                if not k.startswith("arm_") or k not in p.rig.ik:
+                    continue
+                c = p.rig.ik[k]
+                for _ in range(6):
+                    w0 = p.rig.solve(ch, None)
+                    sx, sy = w0[c.upper].origin
+                    short = math.hypot(tgt[0] - sx, tgt[1] - sy) - (c.l1 + c.l2) * 0.97
+                    if short <= 0.5 or tgt[1] <= sy:
+                        break
+                    if tgt[0] > sx - 5 and ch.get("chest.rot", 0.0) < 75:
+                        ch["chest.rot"] = ch.get("chest.rot", 0.0) + min(12.0, short * 0.35) * wgt
+                    room = p.max_drop - ch.get("pelvis.y", 0.0)
+                    if room > 0:
+                        ch["pelvis.y"] = ch.get("pelvis.y", 0.0) + min(room, short * 0.8) * wgt
             world = p.rig.solve(ch, None)
             # keep feet reachable: lower the pelvis instead of stretching or floating
             drop = 0.0
             for k, (tgt, _) in targets.items():
+                if not k.startswith("leg_"):
+                    continue
                 c = p.rig.ik[k]
                 sx, sy = world[c.upper].origin
                 reach = (c.l1 + c.l2) * 0.985
@@ -383,12 +409,6 @@ def bake(plan: dict, characters: dict[str, Character], clips: ClipLibrary, groun
                     drop = max(drop, need)
             if drop > 0:
                 ch["pelvis.y"] = ch.get("pelvis.y", 0.0) + drop
-            for r in p.reaches:
-                wgt = min(smoothstep((t - r["start"]) / 0.35), smoothstep((r["end"] - t) / 0.35)) if r["start"] <= t < r["end"] else 0.0
-                if wgt > 0:
-                    tg = r["target"]
-                    pt = roots[tg] if isinstance(tg, str) and tg in roots else tg
-                    targets["arm_" + r["hand"]] = (to_char(pt), wgt)
             world = p.rig.solve(ch, targets)
             poses[aid] = ActorPose((rx, ry), facing, s, ch, world, vis, feet, planted)
         frames.append(poses)

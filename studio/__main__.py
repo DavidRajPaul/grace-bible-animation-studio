@@ -47,6 +47,7 @@ def main(argv=None):
             p.add_argument("--scenes", help="comma-separated scene ids to render")
             p.add_argument("--resolution", help="override output resolution, e.g. 1920x1080")
             p.add_argument("--preset", default="medium")
+            p.add_argument("--allow-warnings", action="store_true", help="render a voiced film even though some script lines were not staged")
     args = ap.parse_args(argv)
     try:
         project = Project.load(args.project)
@@ -71,7 +72,8 @@ def main(argv=None):
             plans = [p for p in plans if p["id"] in keep]
         frames = [float(x) for x in args.frames.split(",")] if args.frames else None
         qc = render_film(project, plans, contained_path(REPO, args.out), workers=args.workers, captions=args.captions,
-                         animatic=args.animatic, frames_only=frames, preset=args.preset)
+                         animatic=args.animatic, frames_only=frames, preset=args.preset,
+                         allow_warnings=args.allow_warnings)
         print(json.dumps(qc, indent=1))
         return 0
     except ManifestError as e:

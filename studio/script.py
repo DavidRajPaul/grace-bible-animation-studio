@@ -309,6 +309,10 @@ class Compiler:
         st = self.state[aid]
         if abs(x - st.x) < 2:
             return t
+        held = self.holds.pop(aid, None)
+        if held is not None:          # stand up before walking; never shuffle along crouched
+            held["end"] = t + 0.6
+            t += 0.7
         char = self.project.characters[aid]
         feet = {c.name: st.x + st.facing * (1 if c.name.endswith("near") else -1) * char.rig.stance / 2 for c in char.rig.leg_chains()}
         facing = 1 if x > st.x else -1
@@ -472,10 +476,10 @@ class Compiler:
             self.warnings.append(f"{aid} cannot pick up {prop}: it is not lying anywhere")
             return None
         px, py = ps["pos"]
-        reach = H * 0.36
+        reach = H * 0.24
         pts = [(px, py)]
         if abs(px - st.x) > reach:
-            stop = px - (1 if px > st.x else -1) * H * 0.3
+            stop = px - (1 if px > st.x else -1) * H * 0.2
             if self._in_water((stop, self.loc.ground(stop))):
                 stop = self.loc.marks.get("bank", stop)
             t = self._walk(aid, stop, t)
@@ -484,7 +488,8 @@ class Compiler:
         if low and aid not in self.holds:
             self._act(type="clip", actor=aid, start=t, clip="crouch", end=t + 2.6)
         self._act(type="look", actor=aid, start=t, target=[px, py])
-        self._act(type="reach", actor=aid, start=t + 0.35, end=t + 1.6, target=[px, py - 6], hand="near")
+        # the wrist sits ~10 units above the grip point of the prop
+        self._act(type="reach", actor=aid, start=t + 0.35, end=t + 1.6, target=[px, py - 10], hand="near")
         self._attach(prop, aid, t + 1.05)
         return t + (2.9 if low else 1.8), [aid], pts
 
@@ -503,8 +508,8 @@ class Compiler:
         mid = ((g.x + r.x) / 2, self.loc.ground(g.x) - H * 0.47)
         self._act(type="look", actor=giver, start=t, target=taker)
         self._act(type="look", actor=taker, start=t, target=list(mid))
-        self._act(type="reach", actor=giver, start=t, end=t + 1.9, target=[mid[0] - (r.x - g.x) * 0.08, mid[1]], hand="near")
-        self._act(type="reach", actor=taker, start=t + 0.45, end=t + 1.7, target=[mid[0] + (r.x - g.x) * 0.08, mid[1]], hand="near")
+        self._act(type="reach", actor=giver, start=t, end=t + 1.9, target=list(mid), hand="near")
+        self._act(type="reach", actor=taker, start=t + 0.45, end=t + 1.7, target=list(mid), hand="near")
         self._attach(prop, taker, t + 1.15)
         return t + 2.1, [giver, taker], [mid]
 

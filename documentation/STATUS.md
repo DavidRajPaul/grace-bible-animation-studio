@@ -1,6 +1,6 @@
 # Capability matrix — 0.3.0
 
-Evidence for 0.3.0: `previews/riverside_demo_1080x1920.mp4` (44.25 s, 1062 frames), rendered from `projects/riverside_demo/script.fountain` with real Kokoro 1.0 voices and Rhubarb 1.14 cues. QC: full decode passed, −16.0 LUFS integrated, −1.9 dBTP, planted-foot slide 0.0, ground-contact error 0.0. The same plans were also rendered at 1920×1080. The film uses original MIT-licensed **engine test characters**, not the approved pilot characters, because the private asset pack is not in the repository.
+Evidence for 0.3.0: `previews/riverside_demo_1080x1920.mp4` (48.04 s, 1153 frames), rendered from `projects/riverside_demo/script.fountain` with real Kokoro 1.0 voices and Rhubarb 1.14 cues. QC: full decode passed, −15.9 LUFS integrated, −1.9 dBTP, planted-foot slide 0.0, and ankle-to-IK-target error 0.0. These are numeric checks, not visual contact or collision checks. On the frame a hand takes a prop, it moves at most 16 world units (character height is about 300). Rendered visemes match the Rhubarb cues on all speaking frames, which checks the pipeline, not phoneme accuracy. An independent review (PR 1) rated visual and acting acceptance as **not passed**. See AUDIT.md. The same plans were also rendered at 1920×1080. The film uses original MIT-licensed **engine test characters**, not the approved pilot characters, because the private asset pack is not in the repository.
 
 | Capability | State | Evidence / limits |
 |---|---|---|
@@ -14,7 +14,7 @@ Evidence for 0.3.0: `previews/riverside_demo_1080x1920.mp4` (44.25 s, 1062 frame
 | Script-to-scene compiler (Fountain subset + verb lexicon) | **Implemented, tested** | Handles cast, props, walk, turn, look, gestures, kneel, pick up, give, throw, prop drift/fly, narration, parentheticals. Unknown sentences become warnings. Not free-form natural language. |
 | Automatic camera planning (wide, two-shot, singles, close-up push-in, follow-pan) | Implemented | Aspect-independent plans; no handheld or rack focus |
 | Layered animated environments (parallax, water, wind, drift, foreground occlusion) | **Implemented, tested** | Data-driven effects; pilot masks re-expressed as data |
-| Props and object interactions | Implemented, tested | Attach, worn, throw, float, drift, hand-over; splash and ripple effects |
+| Props and object interactions | Implemented, tested | Attach, worn, throw, float, drift, hand-over; whole-body reach; QC prop-contact jump; no stick-tip contact or finger grasp |
 | Multi-scene films with continuity | Implemented | Single encode, fades on `FADE TO:` |
 | Native HD export (any even resolution) with soft subtitles | **Implemented** | H.264 yuv420p BT.709, AAC 48 kHz, mov_text, SRT sidecar |
 | Loudness mastering and QC report | Implemented | Measure, gain, true-peak limit, verify; `*.qc.json` |

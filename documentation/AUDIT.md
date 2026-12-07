@@ -22,6 +22,19 @@ Scope: the whole 0.2.1 repository against the goal of a reusable script-to-carto
   - FFmpeg `loudnorm` in linear mode silently missed the loudness target (−18.1 instead of −16 LUFS) when the peak ceiling bound.
   - An empty subtitle file broke the mux.
 
+## Review round 1 (independent review on PR 1)
+Fixed:
+- **P0 plan, prop and voice-cache validation** (see CHANGELOG).
+- **Misleading metric names.** QC now separates "non-rest viseme" counts from rendered-vs-cue agreement, and labels the IK error as ankle-to-target only.
+- **Prop snapping.** The reviewer suspected hand-overs snap instead of making contact. The new contact metric confirmed it and the snapping is fixed (see CHANGELOG).
+- **Unstaged script lines** now block voiced renders.
+
+Accepted as open (larger work, tracked for the next milestone):
+- Shot design and acting. Examples: too much sky in 9:16 wides, a slow entrance, a weak final beat, the pointing arm cropped in the close-up, actors facing the same way in one two-shot, the hat retrieval hidden by reeds, and a missing insert shot of the hat or water.
+- Camera framing uses a nominal character height (300) and endpoint positions, not actual posed bounds. Prop and action bounds, safe areas and look room still need work.
+- No path avoidance, and the stick tip doesn't touch the hat. The approved-art adapter has no limb articulation, eyes or brows.
+- Next acceptance milestone set by the reviewer: approved Elisha, woodcutter and painted riverbank art (supplied privately); real voices and cues; a 10–15 s native 1080×1920 film at 30 fps; plus a separate walking and prop-interaction regression fixture.
+
 ## Outstanding (0.3)
 - The approved pilot characters have not yet been rendered on the new rig: the asset pack is not in Git. Their painted bodies need limb separation before they can walk or kneel.
 - No human listening test of the Kokoro voices, and no frame-by-frame human check of the lip sync.
