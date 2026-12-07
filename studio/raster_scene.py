@@ -28,7 +28,7 @@ from . import audio
 from .lipsync import energy_envelope
 from .motion import ease
 from .raster_rig import FaceState, RasterCharacter, affine, apply, compose, load_rig, mouth_for, sha256, VISEMES
-from .validation import ManifestError, require
+from .validation import ManifestError, require, number, pair
 
 LEAD = 0.04          # mouth shapes lead the sound slightly
 EASE_IN = 0.06       # seconds to blend into each new mouth shape
@@ -50,8 +50,28 @@ def curve_at(keys: list, t: float, default: float = 0.0) -> float:
 def validate_curve(keys, where):
     require(isinstance(keys, list) and keys, f"{where}: empty curve")
     for k in keys:
-        require(isinstance(k, list) and 2 <= len(k) <= 3 and all(isinstance(v, (int, float)) for v in k[:2]), f"{where}: bad key {k!r}")
+        require(isinstance(k, list) and 2 <= len(k) <= 3 and all(number(v) for v in k[:2]), f"{where}: bad key {k!r}")
     require(all(a[0] < b[0] for a, b in zip(keys, keys[1:])), f"{where}: key times must increase")
+
+
+def validate_shots(shots, duration, fps, size):
+    require(type(fps) is int and 6 <= fps <= 60, "fps must be an integer from 6 to 60")
+    require(number(duration) and 0 < duration <= 1800, "invalid scene duration")
+    require(len(size) == 2 and all(type(v) is int and 2 <= v <= 4096 and v % 2 == 0 for v in size),
+            "resolution must contain two positive even dimensions <= 4096")
+    require(isinstance(shots, list) and shots, "scene needs camera shots")
+    end = 0.0
+    for i, shot in enumerate(shots):
+        require(isinstance(shot, dict), f"shot {i}: expected object")
+        a, b = shot.get("start"), shot.get("end")
+        require(number(a) and number(b) and abs(a - end) <= 1e-6 and a < b <= duration + 1e-6,
+                f"shot {i}: shots must be contiguous, ordered and inside the scene")
+        for name in ("from", "to"):
+            if name == "from" or name in shot:
+                camera = shot.get(name)
+                require(pair(camera, 3) and camera[2] > 0, f"shot {i}: invalid camera {name}")
+        end = b
+    require(abs(end - duration) <= 1e-6, "shots must cover the scene")
 
 
 @dataclass
@@ -141,10 +161,10 @@ class Scene:
         self.root = root or self.path.parents[2]
         p = json.loads(self.path.read_text())
         self.p = p
-        self.fps = int(p.get("fps", 30))
+        self.fps = p.get("fps", 30)
         self.size = tuple(p["resolution"])
-        self.duration = float(p["duration"])
-        require(self.fps > 0 and self.duration > 0, "scene needs fps and duration")
+        self.duration = p["duration"]
+        validate_shots(p.get("shots"), self.duration, self.fps, self.size)
         self.pack, self.derived = Path(pack), Path(derived) if derived else None
         self.loc = PaintedLocation(p["location"], self.pack, self.derived)
         self.actors = {}
@@ -155,8 +175,6 @@ class Scene:
             require(aid in self.actors, f"acting for unknown actor {aid}")
             for c, keys in chans.items():
                 validate_curve(keys, f"acting.{aid}.{c}")
-        for i, s in enumerate(p["shots"]):
-            require(0 <= s["start"] < s["end"] <= self.duration + 1e-6, f"shot {i} outside scene")
         self.takes: list[Take] = []
         if voice_engine is not None:
             self.record(voice_engine)
@@ -455,6 +473,7 @@ def camera(scene: Scene, t: float) -> tuple[np.ndarray, dict]:
     cx, cy, h = a + (b - a) * u
     Wo, Ho = scene.size
     world = scene.loc.world
+    h = min(float(h), float(world[1]), float(world[0]) * Ho / Wo)
     w = h * Wo / Ho
     # keep the frame inside the painted plate
     cx = float(np.clip(cx, w / 2, world[0] - w / 2))
