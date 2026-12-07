@@ -65,6 +65,15 @@ class VoiceEngine:
         self.cache.mkdir(parents=True, exist_ok=True)
         self._kokoro = None
         self._model_id = None
+        self._aligner_id = None
+
+    @property
+    def aligner_id(self) -> str:
+        """Rhubarb version string, part of the cache key so a new aligner never reuses old cues."""
+        if self._aligner_id is None:
+            r = subprocess.run([self.rhubarb, "--version"], capture_output=True, text=True)
+            self._aligner_id = (r.stdout or r.stderr).strip().splitlines()[-1] if (r.stdout or r.stderr).strip() else "rhubarb-unknown"
+        return self._aligner_id
 
     @property
     def model_id(self) -> str:
@@ -84,12 +93,14 @@ class VoiceEngine:
         require(isinstance(v, str) and number(speed) and 0.5 <= speed <= 2.0 and lang in KOKORO_LANGS, f"{line_id}: invalid voice profile {voice!r}")
         spoken = spoken_text(text)
         require(spoken, f"{line_id}: nothing to say")
-        key = hashlib.sha256(json.dumps([spoken, v, speed, lang, self.model_id, lipsync, "v1"]).encode()).hexdigest()[:20]
+        recognizer = "pocketSphinx" if lang.startswith("en") else "phonetic"
+        aligner = f"{self.aligner_id}/{recognizer}" if lipsync else None
+        expected = {"engine": "kokoro", "model_id": self.model_id, "voice": v, "speed": speed, "lang": lang, "transcript": spoken, "aligner": aligner}
+        key = hashlib.sha256(json.dumps([spoken, v, speed, lang, self.model_id, aligner, "v2"]).encode()).hexdigest()[:20]
         wav, meta_path = self.cache / f"{line_id}-{key}.wav", self.cache / f"{line_id}-{key}.json"
-        if wav.is_file() and meta_path.is_file():
-            meta = json.loads(meta_path.read_text())
-            if meta.get("audio_sha256") == file_digest(wav):
-                return Take(wav, meta.get("mouthCues"), meta["duration"], meta)
+        cached = load_cached_take(wav, meta_path, expected, lipsync)
+        if cached is not None:
+            return cached
         samples, sr = self._engine().create(spoken, voice=v, speed=float(speed), lang=lang)
         x = np.asarray(samples, dtype=np.float64)
         require(x.size and np.isfinite(x).all() and np.max(np.abs(x)) > 1e-3, f"{line_id}: Kokoro returned silence")
@@ -104,18 +115,44 @@ class VoiceEngine:
             wavfile.write(tw, sr, (x * 32767).astype(np.int16))
             meta = {"engine": "kokoro", "model_id": self.model_id, "voice": v, "speed": speed, "lang": lang, "transcript": spoken,
                     "duration": duration, "sample_rate": sr, "audio_sha256": file_digest(tw)}
+            meta["aligner"] = aligner
             if lipsync:
                 (tmp / "line.txt").write_text(spoken)
-                rec = "pocketSphinx" if lang.startswith("en") else "phonetic"
-                subprocess.run([self.rhubarb, "-q", "-f", "json", "-r", rec, "-d", str(tmp / "line.txt"), "-o", str(tmp / "cues.json"), str(tw)],
+                subprocess.run([self.rhubarb, "-q", "-f", "json", "-r", recognizer, "-d", str(tmp / "line.txt"), "-o", str(tmp / "cues.json"), str(tw)],
                                check=True, capture_output=True)
                 cues = json.loads((tmp / "cues.json").read_text())["mouthCues"]
                 meta["mouthCues"] = validate_cues(cues, duration, strict=True)
-                meta["aligner"] = "rhubarb"
             (tmp / "meta.json").write_text(json.dumps(meta, indent=1))
             os.replace(tw, wav)
             os.replace(tmp / "meta.json", meta_path)
         return Take(wav, meta.get("mouthCues"), duration, meta)
+
+
+def load_cached_take(wav: Path, meta_path: Path, expected: dict, lipsync: bool) -> Take | None:
+    """Return a cached take only if every check passes; otherwise None (the line is re-recorded).
+
+    Checks: metadata matches the request (text, voice, speed, language, model, aligner),
+    the WAV hash matches, the WAV's real length matches the stored duration, and the
+    stored cues pass strict validation for that length.
+    """
+    if not (wav.is_file() and meta_path.is_file()):
+        return None
+    try:
+        meta = json.loads(meta_path.read_text())
+        if any(meta.get(k) != v for k, v in expected.items()):
+            return None
+        if meta.get("audio_sha256") != file_digest(wav):
+            return None
+        sr, x = wavfile.read(wav)
+        duration = len(x) / sr
+        if not (sr > 0 and len(x) > 0 and abs(duration - float(meta.get("duration", -1))) <= 1e-3):
+            return None
+        cues = None
+        if lipsync:
+            cues = validate_cues(meta.get("mouthCues"), duration, strict=True)
+        return Take(wav, cues, duration, meta)
+    except (ValueError, OSError, TypeError, KeyError):
+        return None
 
 
 def _trim(x: np.ndarray, sr: int, threshold_db: float = -45.0) -> np.ndarray:

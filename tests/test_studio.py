@@ -322,6 +322,7 @@ class RenderSmokeTests(unittest.TestCase):
             self.assertAlmostEqual(qc["video"]["duration"], plans[0]["duration"], delta=0.1)
             self.assertLess(qc["max_planted_foot_slide_world_units"], 1e-6)
             self.assertLess(abs(qc["loudness"]["integrated_lufs"] + 16), 1.0)
+            self.assertEqual(qc["lip_sync"]["non_rest_viseme_frames_while_silent"], 0)
 
 
 if __name__ == "__main__":
@@ -356,3 +357,92 @@ class PilotLocationTests(unittest.TestCase):
         loc = Location.load(ROOT / "library/locations/pilot_river_detail.json", ROOT, load_pixels=False)
         self.assertEqual((loc.width, loc.height), (778, 390))
         self.assertEqual(loc.marks["woodcutter"], 194)
+
+
+class ReviewP0Tests(unittest.TestCase):
+    """Regressions for the P0 findings in the independent review of PR 1."""
+
+    @classmethod
+    def setUpClass(cls):
+        from studio.script import Compiler
+        cls.project = Project.load(PROJECT)
+        cls.loc = cls.project.location("riverbank", load_pixels=False)
+        cls.base = Compiler(cls.project, animatic=True).compile((ROOT / "projects/riverside_demo/script.fountain").read_text())[1]
+
+    def check(self, plan, voiced=False):
+        validate_plan(plan, self.project.characters, self.project.clips, self.loc, self.project.props, voiced=voiced)
+
+    def mutate(self, fn, scene=0):
+        p = json.loads(json.dumps(self.base[scene]))
+        fn(p)
+        return p
+
+    def test_dialogue_bounds_and_ids(self):
+        def neg(p):
+            p["dialogue"][0]["start"] = -0.5
+        def dup(p):
+            p["dialogue"][1]["id"] = p["dialogue"][0]["id"]
+        for fn in (neg, dup):
+            with self.subTest(fn=fn.__name__), self.assertRaises(ManifestError):
+                self.check(self.mutate(fn))
+
+    def test_reach_and_prop_bounds(self):
+        def reach(p):
+            r = next(a for a in p["actions"] if a["type"] == "reach")
+            r["end"] = p["duration"] + 5
+        def zero_throw(p):
+            next(e for e in p["props"]["hat"]["events"] if e["type"] == "throw")["duration"] = 0
+        def late(p):
+            p["props"]["hat"]["events"][-1]["t"] = p["duration"] + 1
+        def worn_stick(p):
+            p["props"]["stick"]["events"] = [{"t": 0, "type": "attach", "actor": "bram", "worn": True}]
+        for fn, scene in ((reach, 1), (zero_throw, 0), (late, 0), (worn_stick, 0)):
+            with self.subTest(fn=fn.__name__), self.assertRaises(ManifestError):
+                self.check(self.mutate(fn, scene))
+
+    def test_voiced_render_requires_real_takes(self):
+        with self.assertRaises(ManifestError):
+            self.check(self.base[0], voiced=True)
+
+    def test_voice_cache_revalidates(self):
+        import numpy as np
+        from scipy.io import wavfile
+        from studio.voice import load_cached_take, file_digest
+        with tempfile.TemporaryDirectory() as d:
+            wav, meta_path = Path(d) / "a.wav", Path(d) / "a.json"
+            wavfile.write(wav, 24000, (np.sin(np.arange(24000) / 9) * 9000).astype(np.int16))
+            cues = [{"start": 0, "end": 0.5, "value": "X"}, {"start": 0.5, "end": 1.0, "value": "C"}]
+            expected = {"engine": "kokoro", "model_id": "m", "voice": "af_heart", "speed": 1.0, "lang": "en-us", "transcript": "hi", "aligner": "r/p"}
+            meta = dict(expected, duration=1.0, audio_sha256=file_digest(wav), mouthCues=cues)
+            meta_path.write_text(json.dumps(meta))
+            self.assertIsNotNone(load_cached_take(wav, meta_path, expected, True))
+            self.assertIsNone(load_cached_take(wav, meta_path, dict(expected, transcript="changed"), True), "stale transcript")
+            self.assertIsNone(load_cached_take(wav, meta_path, dict(expected, aligner="r2/p"), True), "new aligner")
+            meta_path.write_text(json.dumps(dict(meta, mouthCues=cues[:1])))
+            self.assertIsNone(load_cached_take(wav, meta_path, expected, True), "cues no longer cover the audio")
+            meta_path.write_text(json.dumps(meta))
+            wav.write_bytes(wav.read_bytes()[:-200])
+            self.assertIsNone(load_cached_take(wav, meta_path, expected, True), "corrupt/truncated WAV")
+            meta_path.write_text("{not json")
+            self.assertIsNone(load_cached_take(wav, meta_path, expected, True), "corrupt metadata")
+
+    def test_unstaged_lines_block_voiced_render(self):
+        from studio.render import render_film
+        plan = self.mutate(lambda p: p.__setitem__("warnings", ["Could not stage: 'MIRA juggles'"]))
+        with tempfile.TemporaryDirectory(dir=ROOT) as d:
+            with self.assertRaises(ManifestError):
+                render_film(self.project, [plan], Path(d) / "x.mp4", workers=1)
+
+
+class ContactTests(unittest.TestCase):
+    def test_pickups_and_handover_do_not_snap(self):
+        """A prop may move at most 20 world units (~7% of a character's height) on the frame a hand takes it."""
+        from studio.script import Compiler
+        from studio.render import prepare_scene
+        project = Project.load(PROJECT)
+        project.density = 0.2
+        _, plans = Compiler(project, animatic=True).compile((ROOT / "projects/riverside_demo/script.fountain").read_text())
+        contacts = [c for p in plans for c in prepare_scene(project, p, voiced=False).contacts]
+        self.assertEqual(sorted(c["kind"] for c in contacts), ["hand-over", "pick-up", "pick-up"])
+        for c in contacts:
+            self.assertLess(c["jump_world_units"], 20, c)

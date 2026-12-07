@@ -54,19 +54,30 @@ class PropDef:
         return Affine.translate(0, 8) @ Affine.rotate(self.grip_rot) @ Affine.translate(-self.grip[0], -self.grip[1])
 
 
-def validate_events(name: str, events: list[dict], actors: set[str]):
+def validate_events(name: str, events: list[dict], actors: set[str], duration: float | None = None, rigs: dict | None = None,
+                    wear: dict | None = None):
     require(isinstance(events, list) and events, f"Prop {name}: no events")
     require(events[0].get("type") in ("place", "attach"), f"Prop {name}: first event must place or attach it")
     last = -1e9
     for e in events:
         kind = e.get("type")
         require(kind in EVENTS, f"Prop {name}: unknown event {kind!r}")
-        require(number(e.get("t")) and e["t"] >= last, f"Prop {name}: events must be time-ordered")
+        require(number(e.get("t")) and e["t"] >= max(last, 0.0), f"Prop {name}: events must be time-ordered and start at or after 0")
+        require(duration is None or e["t"] <= duration + 1e-6, f"Prop {name}: event at {e['t']}s is after the scene ends")
         last = e["t"]
+        for k in ("duration", "bob", "arc", "spin"):
+            if k in e:
+                require(number(e[k]), f"Prop {name}: {kind} {k} must be a finite number")
+        if kind in ("throw", "drift"):
+            require(number(e.get("duration", 1.0)) and e.get("duration", 1.0) > 0, f"Prop {name}: {kind} duration must be positive")
         if kind == "place":
             require(pair(e.get("at")), f"Prop {name}: place needs 'at'")
         if kind == "attach":
             require(e.get("actor") in actors and e.get("hand", "near") in ("near", "far"), f"Prop {name}: attach needs a known actor and hand")
+            bone = (wear or {}).get("bone") if e.get("worn") else "hand_" + e.get("hand", "near")
+            require(not e.get("worn") or wear, f"Prop {name}: worn attach but the prop has no wear slot")
+            if rigs is not None:
+                require(bone in rigs[e["actor"]].bones, f"Prop {name}: actor {e['actor']} has no bone {bone!r}")
         if kind in ("throw", "drift"):
             require(pair(e.get("to")), f"Prop {name}: {kind} needs 'to'")
 
@@ -124,7 +135,7 @@ class PropTrack:
         if kind == "place":
             self.pos, self.rot = tuple(e["at"]), float(e.get("rot", 0.0))
         elif kind == "throw":
-            dur = float(e.get("duration", 0.8))
+            dur = max(float(e.get("duration", 0.8)), 1e-3)
             u = min(1.0, dt / dur)
             tx, ty = e["to"]
             self.pos = (lerp(sx, tx, u), lerp(sy, ty, u) - float(e.get("arc", 120)) * 4 * u * (1 - u))
@@ -133,7 +144,7 @@ class PropTrack:
                 self._splash(e["t"] + dur, tuple(e["to"]))
         elif kind in ("float", "drift"):
             to = e.get("to", (sx, sy))
-            u = smoothstep(dt / float(e.get("duration", 3.0))) if kind == "drift" else 0.0
+            u = smoothstep(dt / max(float(e.get("duration", 3.0)), 1e-3)) if kind == "drift" else 0.0
             bob = float(e.get("bob", 4.0))
             settle = smoothstep(dt / 0.6)   # ease from the incoming angle to floating level
             self.pos = (lerp(sx, to[0], u), lerp(sy, to[1], u) + bob * math.sin(dt * 2.6) * settle)
