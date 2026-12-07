@@ -1,0 +1,7 @@
+{"id": "stick", "license": "MIT", "description": "Long fallen branch.",
+ "palette": {"outline": "#3a2718", "wood": "#9a6b42", "leaf": "#5a9a4c"},
+ "grip": [0, 0], "grip_rot": 80,
+ "shapes": [
+  {"type": "capsule", "a": [-14, 0], "b": [150, 0], "ra": 4.5, "rb": 2.6, "fill": "wood"},
+  {"type": "capsule", "a": [90, 0], "b": [112, -16], "ra": 2.4, "rb": 1.6, "fill": "wood"},
+  {"type": "ellipse", "center": [116, -20], "radii": [7, 4], "rotate": -30, "fill": "leaf"}]}

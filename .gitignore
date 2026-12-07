@@ -12,3 +12,4 @@ previews/
 validation/
 assets/*
 !assets/README.md
+build/

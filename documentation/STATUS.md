@@ -1,16 +1,28 @@
-# Capability matrix — 0.2.1
+# Capability matrix — 0.3.0
 
-| Capability | State |
-|---|---|
-| Scene JSON camera, actor staging and acting tracks | Implemented for pilot; validated |
-| Dialogue-only timeline retiming | Generalized to arbitrary line count; unit tested |
-| Mouth cue validation and speaker isolation | Unit tested; no real Rhubarb audio verification |
-| River and vegetation animation | Pilot-specific displacement masks |
-| Transparent character layers | Partial cutout rigs; not full skeleton |
-| Natural speech | Kokoro/Rhubarb integration written; real model run blocked |
-| Asset/rig manifest and reusable clips | Pending |
-| Script-to-scene compilation, narration, multi-scene assembly | Pending |
-| Native 1080×1920 rendering | Pending |
-| Full pilot episode and publication approval | Pending |
+Evidence for 0.3.0: `previews/riverside_demo_1080x1920.mp4` (44.25 s, 1062 frames), rendered from `projects/riverside_demo/script.fountain` with real Kokoro 1.0 voices and Rhubarb 1.14 cues. QC: full decode passed, −16.0 LUFS integrated, −1.9 dBTP, planted-foot slide 0.0, ground-contact error 0.0. The same plans were also rendered at 1920×1080. The film uses original MIT-licensed **engine test characters**, not the approved pilot characters, because the private asset pack is not in the repository.
 
-No production deployment or publishing is connected. Technical diagnostics are not approved films.
+| Capability | State | Evidence / limits |
+|---|---|---|
+| Hierarchical skeletal rig (FK, two-bone IK, mirrored facing) | **Implemented, tested** | `studio/rig.py`; unit tests for IK reach, validation and foot targets |
+| Reusable additive acting clips with per-key spacing | **Implemented, tested** | 17 clips in `library/clips/` (point, gasp, crouch, throw, wave, talk beats…) |
+| Procedural walk with footstep planning; locked feet; weight shift; crouch | **Implemented, tested** | Foot slide and contact error measured in QC; no run cycle or stairs |
+| Follow-through springs, blinks, breathing, gaze at speaker | Implemented | Seeded and deterministic |
+| Parametric faces: 9 visemes, expressions, eyelids, brows | Implemented | Vector characters; painted mouth overlays supported |
+| Natural speech (Kokoro) and aligned lip sync (Rhubarb) | **Implemented, run with real models** | Strict cue validation, SHA-256 provenance, cache. **Not yet judged by a person.** |
+| Only the speaker gets visemes; staging independent of speech | Tested | `test_only_speaker_gets_visemes`, `test_staging_independent_of_speaker` |
+| Script-to-scene compiler (Fountain subset + verb lexicon) | **Implemented, tested** | Handles cast, props, walk, turn, look, gestures, kneel, pick up, give, throw, prop drift/fly, narration, parentheticals. Unknown sentences become warnings. Not free-form natural language. |
+| Automatic camera planning (wide, two-shot, singles, close-up push-in, follow-pan) | Implemented | Aspect-independent plans; no handheld or rack focus |
+| Layered animated environments (parallax, water, wind, drift, foreground occlusion) | **Implemented, tested** | Data-driven effects; pilot masks re-expressed as data |
+| Props and object interactions | Implemented, tested | Attach, worn, throw, float, drift, hand-over; splash and ripple effects |
+| Multi-scene films with continuity | Implemented | Single encode, fades on `FADE TO:` |
+| Native HD export (any even resolution) with soft subtitles | **Implemented** | H.264 yuv420p BT.709, AAC 48 kHz, mov_text, SRT sidecar |
+| Loudness mastering and QC report | Implemented | Measure, gain, true-peak limit, verify; `*.qc.json` |
+| Approved pilot characters on the new rig | Adapter written, **not rendered** | `studio/adapters.py`; the asset pack is needed. Painted bodies have no separate legs, so they support standing dialogue only. |
+| Pilot environment as data | Manifest written, **not rendered** | `library/locations/pilot_river_detail.json` |
+| Legacy v0.2 pilot renderer | Retained | `record_voices.py` now run once with real Kokoro and Rhubarb (transactional); `retime_v2.py` still needs baseline WAVs |
+| Path avoidance, turnaround drawings, hand poses, cloth | Pending | Actors can overlap when crossing |
+| Human listening and visual approval | Pending | Required before any release |
+| Publication | Not connected | No upload or publishing code |
+
+No production deployment or publishing is connected. Engine evidence films are diagnostics, not approved episodes.

@@ -1,4 +1,38 @@
-# Independent-maintainer review baseline — 0.2.1
+# Independent review: 0.3.0 (Claude, co-maintainer)
+
+Scope: the whole 0.2.1 repository against the goal of a reusable script-to-cartoon system. I reviewed the code, then implemented the fixes in `studio/`. ChatGPT should review this change independently.
+
+## Architectural weaknesses found in 0.2.1
+1. **No reusable rig.** A character was three PNG layers (body, head, gesture arm) rotated about hard-coded pivots. It had no bone hierarchy, no limbs, no legs and no IK, so walking, kneeling, reaching and real weight transfer were impossible. *Resolved:* `studio/rig.py` (bone tree, FK, two-bone IK, mirrored facing).
+2. **Acting was two scalar tracks per actor** (head angle, arm angle) with one easing curve. *Resolved:* additive clip library with per-key spacing, procedural walks, springs, blinks, gaze, expressions and speech accents.
+3. **Ground contact was a fixed sprite anchor.** Nothing kept feet planted under body motion. *Resolved:* IK feet on a ground profile, with the pelvis lowered when out of reach. QC measures slide and contact error.
+4. **The renderer was the episode.** `render_v2.py` refused any background but `river_detail.png` and any actors but the pilot two. Water, reed and canopy masks were pixel polygons in code, the woodcutter's "concerned" face was pasted from fixed reference-sheet coordinates, blink phase keyed on the name `elisha`, and birdsong times were fixed. *Resolved:* every one of these is now data (location manifests, character manifests, seeded schedules). The pilot masks were transcribed into `pilot_river_detail.json`.
+5. **No script compiler.** Scenes were hand-authored JSON with absolute times, and retiming needed baseline WAVs. *Resolved:* a Fountain-subset compiler that derives timing from the real takes, so no retime step is needed.
+6. **Camera and output were fixed** to a 9:16 camera check and 540×960 output, and captions were placed at a fixed pixel row. *Resolved:* cameras are stored as centre and height and the output size comes from the project; 1080×1920 and 1920×1080 were rendered.
+7. **Audio** was peak-normalised, with no measured loudness. *Resolved:* the mix is measured, gained and true-peak limited, then verified (−16.0 LUFS in the evidence film). Dialogue ducks the ambience.
+8. **Global mutable state** (`initialize()` filled about 15 module globals), minified one-line code, and no separation between validation, simulation and drawing. *Resolved in the new package:* plan → bake → render stages with pure validation.
+9. **CI** ran tests without installing dependencies. *Resolved:* the workflow installs requirements and FFmpeg.
+
+## Concrete defects fixed
+- `rendering/scene.py`: malformed scene JSON raised `KeyError` or `TypeError` instead of the documented `ValueError` (regression test added).
+- `rendering/record_voices.py`: wrote the WAV before alignment and validation, so a failed Rhubarb run left a new WAV next to stale cues. It now writes transactionally. It also contained a dead `PROFILE` table. This script was executed once with real Kokoro and Rhubarb in this review.
+- Found while building 0.3:
+  - Pillow replaces rather than blends translucent RGBA fills (the blush rendered as a grey hole).
+  - A throw interrupted by `float` never registered its splash and landed short of its target.
+  - FFmpeg `loudnorm` in linear mode silently missed the loudness target (−18.1 instead of −16 LUFS) when the peak ceiling bound.
+  - An empty subtitle file broke the mux.
+
+## Outstanding (0.3)
+- The approved pilot characters have not yet been rendered on the new rig: the asset pack is not in Git. Their painted bodies need limb separation before they can walk or kneel.
+- No human listening test of the Kokoro voices, and no frame-by-frame human check of the lip sync.
+- No path avoidance (actors can pass through each other), no turnaround or 3/4↔profile drawings, no hand shapes.
+- Rendering takes about 1.15 CPU-seconds per 1080×1920 frame. A 10-minute film is about 4–5 h on 4 cores.
+- The compiler understands a controlled vocabulary, not free prose.
+- Kokoro voice quality varies by voice (see the upstream voice grades). Voice choice is per character in data.
+
+---
+
+# Independent-maintainer review baseline — 0.2.1 (historical)
 
 ## Fixed during self-review
 - Moved scene parsing/asset initialization out of import-time argv inspection; added explicit `--scene` and `--lines` options and project-relative path guards.

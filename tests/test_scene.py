@@ -48,6 +48,9 @@ class SceneTests(unittest.TestCase):
         self.scene['dialogue']=[];self.assertEqual(retime(self.scene,{},{}),self.scene)
     def test_overlap_rejected(self):
         with self.assertRaises(ValueError):retime(self.scene,{'alas':5,'where':1},{'alas':4,'where':1})
+    def test_missing_key_is_value_error(self):
+        del self.scene['acting']['elisha']
+        with self.assertRaises(ValueError):validate_scene(self.scene,self.lines)
     def test_path_escape(self):
         with self.assertRaises(ValueError):local_path(ROOT,'../elsewhere')
 if __name__=='__main__':unittest.main()
