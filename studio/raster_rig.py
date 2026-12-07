@@ -207,6 +207,12 @@ class RasterCharacter:
         dc = derived_copy(derived, manifest["source"]["path"], digest, base.shape, self.id)
         if dc is not None:
             tex, texture_digest, k = np.array(Image.open(dc[0]).convert("RGBA")), dc[1], dc[2]
+        if manifest.get("defringe", True):
+            # white matte and enclosed paper slivers left from cutting the drawing off paper read as white
+            # outlines around ears, hair and face on darker plates; peel them before any layer is cut
+            from .cutout import defringe
+            base, _ = defringe(base, 1)
+            tex, self.defringe_stats = defringe(tex, k)
         self.k = k
         self.size = np.array([base.shape[1], base.shape[0]], np.float32)
         self.bones: dict[str, Bone] = {}
@@ -223,7 +229,7 @@ class RasterCharacter:
         # warm cache can never stand in for missing, changed or differently upscaled art.
         self._sources: dict[str, tuple] = {}
         deps = [self._dependency(d, w) for d, w in self._dependency_list()]
-        key = hashlib.sha256((json.dumps(manifest, sort_keys=True) + digest + texture_digest + str(k) + "v12"
+        key = hashlib.sha256((json.dumps(manifest, sort_keys=True) + digest + texture_digest + str(k) + "v15"
                               + "".join(deps)).encode()).hexdigest()[:16]
         cache = Path(cache_dir) / f"{self.id}-{key}.npz" if cache_dir else None
         layers = None
@@ -393,6 +399,9 @@ class RasterCharacter:
         core = cv2.erode(cut.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(9 * k) | 1, int(9 * k) | 1))) > 0
         inside = cv2.erode((full_a > 0.5).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
         fill = np.maximum(fill, (cut & near_body & inside & ~core).astype(np.float32))
+        # wherever a lifted part only partly covers the drawing (its soft cut edge), the body must continue
+        # underneath; otherwise the backdrop shows through as a thin light or dark line along the cut
+        fill = np.maximum(fill, (cut & inside & (removed < 0.98)).astype(np.float32))
         hole = cut & (fill > 0.5)
         body_a = np.maximum(body_a, fill * cut)
         rgb = tex[:, :, :3].copy()
@@ -497,9 +506,12 @@ class RasterCharacter:
             rgb, alpha = rgb[:, ::-1].copy(), alpha[:, ::-1].copy()
             srcp = srcp.copy()
             srcp[:, 0] = W_ - 1 - srcp[:, 0]
-        require(srcp.ndim == 2 and srcp.shape[1:] == (2,) and dstp.shape == srcp.shape and len(srcp) in (2, 3)
-                and np.isfinite(srcp).all() and np.isfinite(dstp).all(), f"{self.id}: {what} needs 2 or 3 finite point pairs")
-        M = fit_points(srcp, dstp, f"{self.id}: {what}")
+        sim = sw.get("fit", "points") == "similarity"
+        require(sw.get("fit", "points") in ("points", "similarity"), f"{self.id}: {what} fit must be 'points' or 'similarity'")
+        require(srcp.ndim == 2 and srcp.shape[1:] == (2,) and dstp.shape == srcp.shape and (2 <= len(srcp) <= 8 if sim else len(srcp) in (2, 3))
+                and np.isfinite(srcp).all() and np.isfinite(dstp).all(),
+                f"{self.id}: {what} needs " + ("2 to 8" if sim else "2 or 3") + " finite point pairs")
+        M = fit_points(srcp, dstp, f"{self.id}: {what}", similarity=sim)
         wa = cv2.warpAffine(alpha, M, (W, H), flags=cv2.INTER_LINEAR)
         wc = cv2.warpAffine(rgb, M, (W, H), flags=cv2.INTER_CUBIC)
         if "dst_polygons" in sw:   # keep only this region of the placed drawing (art px), with a feathered edge
@@ -524,6 +536,11 @@ class RasterCharacter:
             H, W = base.shape[:2]
             wc, wa = self._warp_drawing(sw, derived, H, W, f"swap {name}")
             keep = base[:, :, 3].astype(np.float32) / 255
+            if sw.get("slot") == "face":
+                # a drawn face stays inside the head's own silhouette, one art px in: the head keeps its outline,
+                # and paper or anti-aliased sheet background round the substituted drawing never shows
+                inner = cv2.erode((base[:, :, 3] > 250).astype(np.uint8), np.ones((2 * k + 1, 2 * k + 1), np.uint8))
+                wa = wa * cv2.GaussianBlur(inner.astype(np.float32), (0, 0), 0.5 * k)
             if "erase" in sw:
                 er = cv2.GaussianBlur(_poly_mask((H, W), sw["erase"], k), (0, 0), 0.6 * k)
                 keep = keep * (1 - er)
@@ -608,6 +625,7 @@ class RasterCharacter:
         mx = rgb.max(2).astype(np.float32)
         mn = rgb.min(2).astype(np.float32)
         erase = np.zeros((h, w), np.uint8)
+        lids_hole = np.zeros((h, w), np.uint8)
         eyes = []
         for e in f["eyes"]:
             c, rx, ry = L(e["center"]), e["r"][0] * k, e["r"][1] * k
@@ -621,29 +639,77 @@ class RasterCharacter:
             if cnts:
                 cv2.drawContours(hull, [cv2.convexHull(max(cnts, key=cv2.contourArea))], -1, 255, -1)
             inner = cv2.erode(hull, np.ones((int(1.2 * k) | 1, int(1.2 * k) | 1), np.uint8))
-            pupil = ((mx < 110) & (inner > 0)) | ((mn > 200) & (inner > 0) & self._inside(L(e["pupil"]), e["pupil_r"], k, (h, w)))
+            # the pupil is the dark paint (and its highlight) inside the drawn pupil ellipse only: the lash line and
+            # the eye outline are dark too, and moving them with the pupil left grey ghost arcs in the sclera
+            pin = self._inside(L(e["pupil"]), np.asarray(e["pupil_r"], np.float32) * 1.15, k, (h, w)) & (inner > 0)
+            dark_p = ((mx < 110) & pin).astype(np.uint8)
+            n_, lab_, st_, _ = cv2.connectedComponentsWithStats(dark_p)
+            pupil = np.zeros((h, w), bool)
+            if n_ > 1:
+                core = (lab_ == 1 + np.argmax(st_[1:, 4])).astype(np.uint8)
+                cn, _ = cv2.findContours(core, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+                ph = np.zeros((h, w), np.uint8)
+                cv2.drawContours(ph, [cv2.convexHull(max(cn, key=cv2.contourArea))], -1, 1, -1)
+                # the pupil and the catch-light painted inside it; white paint at its rim is sclera, not highlight
+                pupil = (core > 0) | ((mn > 200) & (cv2.erode(ph, np.ones((k | 1, k | 1), np.uint8)) > 0))
+            core_m = pupil & (mx < 110)
+            outline = (mx < 140) & (hull > 0) & ~(cv2.dilate(core_m.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0)
+            # the eyeball: sclera and pupil together (where a moved pupil may show), up to the outline
+            ball_m = (((mn > 190) & (hull > 0)) | pupil).astype(np.uint8)
+            cn2, _ = cv2.findContours(ball_m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+            ballh = np.zeros((h, w), np.uint8)
+            if cn2:
+                cv2.drawContours(ballh, [cv2.convexHull(np.vstack(cn2))], -1, 1, -1)
+            opening = (ballh > 0) & (hull > 0)
             pupil_soft = cv2.GaussianBlur(pupil.astype(np.float32), (0, 0), 0.5 * k / 2 + 0.3)
+            white_px = (mn > 200) & opening & ~pin
+            sclera = np.median(rgb[white_px], axis=0).astype(np.float32) if white_px.sum() > 20 else np.asarray(f.get("sclera", [246, 244, 238]), np.float32)
+            # an empty eye: the pupil and its anti-aliased rim (one art px around it) repainted as sclera
+            gone = (cv2.dilate(pupil.astype(np.uint8), np.ones((4 * k + 1, 4 * k + 1), np.uint8)) > 0) & opening
+            gone_soft = cv2.GaussianBlur(gone.astype(np.float32), (0, 0), 0.3 * k)[:, :, None]
             ys, xs = np.nonzero(hull)
-            zone = np.zeros((h, w), np.uint8)
-            cv2.ellipse(zone, (int(c[0]), int(c[1])), (int(rx * 1.12), int(ry * 1.12)), 0, 0, 360, 255, -1)
-            zone = np.maximum(zone, cv2.dilate(hull, np.ones((int(1.6 * k) | 1, int(1.6 * k) | 1), np.uint8)))
-            # eyelid colour: the skin just around this eye (faces are shaded, one flat skin tone reads as a patch)
-            ring = (cv2.dilate(zone, np.ones((int(5 * k) | 1, int(5 * k) | 1), np.uint8)) > 0) & (zone == 0) & (lum > 120) & (mx - mn > 40)
-            lid = np.median(rgb[ring], axis=0).astype(np.float32) if ring.sum() > 20 else np.asarray(f["skin"], np.float32)
-            eyes.append(dict(hull=hull, inner=inner, lidzone=zone, pupil=pupil_soft, top=ys.min(), bot=ys.max(), left=xs.min(), right=xs.max(), lid=lid,
-                             r=(rx, ry), sclera=np.asarray(f.get("sclera", [246, 244, 238]), np.uint8)))
+            # lids cover the eye and its outline only (no disc wider than the eye)
+            zone = cv2.dilate(hull, np.ones((4 * k + 1, 4 * k + 1), np.uint8))
+            lids_hole |= cv2.dilate(hull, np.ones((5 * k + 1, 5 * k + 1), np.uint8))
+            eyes.append(dict(hull=hull, inner=inner, outline=cv2.GaussianBlur(outline.astype(np.float32), (0, 0), 0.3 * k)[:, :, None],
+                             gaze=float(e.get("gaze", 1.0)), opening=cv2.GaussianBlur(opening.astype(np.float32), (0, 0), 0.3 * k),
+                             lidzone=zone, zsoft=np.clip(cv2.GaussianBlur(zone.astype(np.float32) / 255, (0, 0), 0.8 * k) * 2 - 0.0, 0, 1),
+                             pupil=pupil_soft, gone=gone_soft, top=ys.min(), bot=ys.max(), left=xs.min(), right=xs.max(),
+                             r=(rx, ry), sclera=sclera))
+        # eyelid skin: the face with both eyes inpainted away from the skin around them, so a closing lid carries
+        # the face's own shading (a flat median tone read as a disc)
+        s3 = max(1, k)
+        # only skin feeds the lid: hair, brows, outlines and the backdrop near an eye are inpainted over too
+        rgbf = rgb.astype(np.int16)
+        not_skin = ~((rgbf[:, :, 0] > 150) & (rgbf[:, :, 0] - rgbf[:, :, 2] > 50)) | (head[:, :, 3] < 250)
+        lids_hole = np.maximum(lids_hole, not_skin.astype(np.uint8) * 255)
+        hole = cv2.dilate(cv2.resize(lids_hole, (w // s3, h // s3), interpolation=cv2.INTER_NEAREST), np.ones((3, 3), np.uint8))
+        lidskin = cv2.resize(cv2.inpaint(cv2.resize(rgb, (w // s3, h // s3), interpolation=cv2.INTER_AREA), hole, 6, cv2.INPAINT_TELEA),
+                             (w, h), interpolation=cv2.INTER_CUBIC)
+        lidskin = cv2.GaussianBlur(lidskin, (0, 0), 0.6 * k).astype(np.float32)
         skin = np.asarray(f["skin"], np.float32)
         brows = []
         for b in f["brows"]:
             x_a, y_a, x_b, y_b = (np.asarray(b["box"], np.float32) * k - np.r_[o, o]).astype(int)
             box = np.zeros((h, w), np.uint8)
             box[max(0, y_a):y_b, max(0, x_a):x_b] = 1
+            if "clip" in b:   # a brow drawn into the hairline: only this outline (art px) is the brow
+                clip = np.zeros((h, w), np.uint8)
+                cv2.fillPoly(clip, [np.round(L(b["clip"])).astype(np.int32)], 1)
+                box &= clip
             m = ((mx < b.get("max_lum", 95)) & (box > 0)).astype(np.uint8)
             n, lab, st, _ = cv2.connectedComponentsWithStats(m)
             if n > 1:
                 m = (lab == 1 + np.argmax(st[1:, 4])).astype(np.uint8)
             soft = cv2.GaussianBlur(cv2.dilate(m, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 0.4 * k)
-            erase |= cv2.dilate(m, np.ones((int(2.5 * k) | 1, int(2.5 * k) | 1), np.uint8)) * 255
+            er = cv2.dilate(m, np.ones((int(2.5 * k) | 1, int(2.5 * k) | 1), np.uint8))
+            if "clip" in b:
+                # taper the moving brow into the hairline instead of a square cut; the drawn brow end under that
+                # taper is not erased, so at rest the brow is exactly the drawing
+                taper = cv2.GaussianBlur(cv2.erode(clip, np.ones((2 * k + 1, 2 * k + 1), np.uint8)).astype(np.float32), (0, 0), 1.2 * k)
+                soft *= taper
+                er = er & ((taper > 0.6) | (cv2.erode(clip, np.ones((6 * k + 1, 6 * k + 1), np.uint8)) > 0)).astype(np.uint8)
+            erase |= er * 255
             brows.append(dict(mask=soft, rgb=rgb.copy(), pivot=L(b["pivot"]), inner=L(b["inner"]), side=b.get("side", 1)))
         mo = f["mouth"]
         mouth_erase = np.zeros((h, w), np.uint8)
@@ -660,7 +726,21 @@ class RasterCharacter:
         fill2 = cv2.resize(cv2.inpaint(cv2.resize(no_mouth, (w // s, h // s), interpolation=cv2.INTER_AREA), mm, 5, cv2.INPAINT_TELEA),
                            (w, h), interpolation=cv2.INTER_CUBIC)
         feather = cv2.GaussianBlur(mouth_erase.astype(np.float32) / 255, (0, 0), 1.2 * k)[:, :, None]
-        if "fill" in mo:   # bearded faces: fill the old mouth with beard colour rather than smeared skin
+        if mo.get("fill") == "beard":
+            # bearded faces: rebuild the old mouth (lips and the light chin patch below them) from the beard
+            # around it. Inpainting at a coarse scale carries the beard's shading across the hole without
+            # smearing the old lips; the hole is grown by one art px so no light rim of the old lips survives.
+            grow = cv2.dilate(mouth_erase, np.ones((2 * k + 1, 2 * k + 1), np.uint8))
+            s2 = max(1, 2 * k)
+            small = cv2.resize(rgb, (w // s2, h // s2), interpolation=cv2.INTER_AREA)
+            hole = cv2.dilate(cv2.resize(grow, (w // s2, h // s2), interpolation=cv2.INTER_NEAREST), np.ones((3, 3), np.uint8))
+            clear = cv2.resize((head[:, :, 3] < 250).astype(np.uint8), (w // s2, h // s2), interpolation=cv2.INTER_NEAREST)
+            hole = np.maximum(hole, cv2.dilate(clear, np.ones((3, 3), np.uint8)) * 255)   # never pull in the backdrop
+            fill2 = cv2.resize(cv2.inpaint(small, hole, 4, cv2.INPAINT_NS), (w, h), interpolation=cv2.INTER_CUBIC)
+            fill2 = cv2.GaussianBlur(fill2, (0, 0), 0.8 * k)
+            mouth_erase = grow
+            feather = cv2.GaussianBlur(grow.astype(np.float32) / 255, (0, 0), 0.6 * k)[:, :, None]
+        elif "fill" in mo:   # flat beard colour (legacy)
             fill2 = np.broadcast_to(np.asarray(mo["fill"], np.uint8), fill2.shape).copy()
         tex = mo.get("texture")
         if tex:   # re-grain the inpainted beard so it is not a smooth smudge
@@ -669,7 +749,7 @@ class RasterCharacter:
             streak = cv2.GaussianBlur(rng.normal(0, 1, (h, w)).astype(np.float32), (0, 0), sigmaX=0.4 * k, sigmaY=2.5 * k)
             fill2 = np.clip(fill2.astype(np.float32) + (n * tex * 0.5 + streak * tex)[:, :, None], 0, 255).astype(np.uint8)
         no_mouth = np.round(no_mouth * (1 - feather) + fill2 * feather).astype(np.uint8)
-        self._faces[variant] = dict(rgb=rgb, base=base, no_mouth=no_mouth, eyes=eyes, brows=brows, skin=skin,
+        self._faces[variant] = dict(rgb=rgb, base=base, lidskin=lidskin, no_mouth=no_mouth, eyes=eyes, brows=brows, skin=skin,
                                     ink=np.asarray(f.get("ink", [52, 30, 22]), np.float32), mouth=mo, alpha=head[:, :, 3], part=part.name)
         self._face = self._faces[variant]
 
@@ -699,16 +779,17 @@ class RasterCharacter:
             hull = e["hull"] > 0
             inner = e["inner"] > 0
             # pupil gaze
-            dx, dy = st.gaze[0] * e["r"][0] * 0.32, st.gaze[1] * e["r"][1] * 0.22
+            dx, dy = st.gaze[0] * e["r"][0] * 0.32 * e["gaze"], st.gaze[1] * e["r"][1] * 0.22 * e["gaze"]
             if abs(dx) > 0.2 or abs(dy) > 0.2:
-                p = e["pupil"][:, :, None]
-                src = F["rgb"].astype(np.float32)
-                img = img * (1 - p * inner[:, :, None]) + e["sclera"].astype(np.float32) * p * inner[:, :, None]
+                g = e["gone"]
+                img = img * (1 - g) + e["sclera"] * g
                 M = np.float32([[1, 0, dx], [0, 1, dy]])
                 hh, ww = img.shape[:2]
-                ps = cv2.warpAffine(e["pupil"], M, (ww, hh))[:, :, None] * inner[:, :, None]
-                pc = cv2.warpAffine(src, M, (ww, hh))
+                ps = (cv2.warpAffine(e["pupil"], M, (ww, hh)) * e["opening"])[:, :, None]
+                pc = cv2.warpAffine(F["rgb"].astype(np.float32), M, (ww, hh))
                 img = img * (1 - ps) + pc * ps
+                o_ = e["outline"]                      # the eye's own outline stays on top of the moved pupil
+                img = img * (1 - o_) + F["rgb"].astype(np.float32) * o_
             # lower lid (squint): skin rises from below with a soft lid line, pupils stay visible
             if st.squint > 0.05 and st.blink < 0.9:
                 top, bot = e["top"], e["bot"]
@@ -718,9 +799,9 @@ class RasterCharacter:
                 yy = np.arange(img.shape[0])[:, None]
                 xs = np.arange(img.shape[1])[None, :]
                 curve = rise + (((xs - cx) / half) ** 2).clip(0, 1) * (bot - top) * 0.10
-                lid = (yy >= curve) & (e["lidzone"] > 0)
-                lid = cv2.GaussianBlur(lid.astype(np.float32), (0, 0), 0.5 * k / 2 + 0.3)[:, :, None]
-                img = img * (1 - lid) + e["lid"] * lid
+                lid = ((yy >= curve) & (e["lidzone"] > 0)).astype(np.float32)
+                lid = np.minimum(cv2.GaussianBlur(lid, (0, 0), 0.5 * k / 2 + 0.3), e["zsoft"])[:, :, None]
+                img = img * (1 - lid) + F["lidskin"] * lid
                 pts = [(x, rise + (((x - cx) / half) ** 2) * (bot - top) * 0.10)
                        for x in range(int(e["left"] + 0.15 * half), int(e["right"] - 0.15 * half) + 1, max(1, k))]
                 if len(pts) > 1:
@@ -735,10 +816,9 @@ class RasterCharacter:
                 cx = (e["left"] + e["right"]) / 2
                 half = max(1.0, (e["right"] - e["left"]) / 2)
                 curve = edge - (1 - ((xs - cx) / half) ** 2).clip(0, 1) * (bot - top) * 0.12 * (1 - st.blink)
-                lid = (yy <= curve) & (e["lidzone"] > 0)
-                lid = cv2.GaussianBlur(lid.astype(np.float32), (0, 0), 0.5 * k / 2 + 0.3)[:, :, None]
-                shade = e["lid"] * 0.96
-                img = img * (1 - lid) + shade * lid
+                lid = ((yy <= curve) & (e["lidzone"] > 0)).astype(np.float32)
+                lid = np.minimum(cv2.GaussianBlur(lid, (0, 0), 0.5 * k / 2 + 0.3), e["zsoft"])[:, :, None]
+                img = img * (1 - lid) + F["lidskin"] * lid
                 pts = []
                 for x in range(int(e["left"] - 0.6 * k), int(e["right"] + 0.6 * k) + 1, max(1, k)):
                     u = (x - cx) / half
@@ -814,7 +894,24 @@ class RasterCharacter:
         lay = _aa_line((h, w), hole, thick, closed=True)[:, :, None]
         return img * (1 - lay) + F["ink"] * lay
 
+    FACE_PARAMS = ("blink", "worry", "raise_", "smile", "squint")
+
+    def speaking_face(self, st: FaceState) -> FaceState:
+        """One mouth at a time. A drawn expression with its own mouth (a laugh, a gasp) is shown while the
+        character is silent; when it speaks, the base face is painted instead, with the expression carried by
+        the procedural face controls in the swap's ``speech`` entry (joy: smile and squint). The drawn mouth is
+        never erased and painted over, so a second mouth or a smudge of the old one cannot appear."""
+        sw = self.swaps.get(st.expression or "")
+        if not sw or not sw.get("own_mouth") or st.art_mouth:
+            return st
+        out = FaceState(st.blink, st.gaze, st.worry, st.raise_, st.smile, dict(st.mouth), False, st.squint, None)
+        for c, v in sw.get("speech", {}).items():
+            require(c in self.FACE_PARAMS, f"{self.id}: swap {st.expression} speech control {c!r} is not one of {self.FACE_PARAMS}")
+            setattr(out, c, float(np.clip(getattr(out, c) + float(v), -1.0, 1.0)))
+        return out
+
     def face_levels(self, st: FaceState) -> list[np.ndarray]:
+        st = self.speaking_face(st)
         key = st.key()
         hit = self._face_cache.get(key)
         if hit is not None:
@@ -896,8 +993,10 @@ class RasterCharacter:
             draw_mesh(frame, tex, src, part.mesh.tris, pts, tint=tint)
 
 
-def fit_points(srcp: np.ndarray, dstp: np.ndarray, what: str) -> np.ndarray:
-    """2-point similarity or 3-point affine fit; degenerate point sets and collapsing or exploding fits are refused."""
+def fit_points(srcp: np.ndarray, dstp: np.ndarray, what: str, similarity: bool = False) -> np.ndarray:
+    """2-point similarity or 3-point affine fit, or (``similarity``) a least-squares similarity over 2 or more
+    points: rotation, uniform scale and shift only, so a drawn face is never sheared or stretched (a sheared
+    laugh reads as an elongated mouth). Degenerate point sets and collapsing or exploding fits are refused."""
     for pts in (srcp, dstp):
         if len(pts) == 2:
             require(np.linalg.norm(pts[1] - pts[0]) > 4, f"{what}: fit points coincide")
@@ -905,7 +1004,16 @@ def fit_points(srcp: np.ndarray, dstp: np.ndarray, what: str) -> np.ndarray:
             u, v = pts[1] - pts[0], pts[2] - pts[0]
             a = abs(float(u[0] * v[1] - u[1] * v[0])) / 2
             require(a > 8, f"{what}: fit points are collinear (triangle area {a:.1f} px^2)")
-    if len(srcp) == 3:
+    if similarity:
+        # Umeyama: closed-form least-squares rotation + uniform scale + translation
+        ms, md = srcp.mean(0), dstp.mean(0)
+        a, b = srcp - ms, dstp - md
+        U, S, Vt = np.linalg.svd(b.T @ a / len(srcp))
+        D = np.diag([1.0, np.sign(np.linalg.det(U @ Vt))])
+        R = U @ D @ Vt
+        c = float(np.trace(np.diag(S) @ D) / max(1e-9, (a ** 2).sum() / len(srcp)))
+        M = np.hstack([c * R, (md - c * R @ ms)[:, None]]).astype(np.float64)
+    elif len(srcp) == 3:
         M = cv2.getAffineTransform(srcp, dstp)
     else:
         M, _ = cv2.estimateAffinePartial2D(srcp, dstp)

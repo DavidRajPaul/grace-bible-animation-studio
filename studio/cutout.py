@@ -35,3 +35,52 @@ def region_alpha(img: np.ndarray, polygons, key: bool = True, tol: float = 26.0)
         bg = np.isin(lbl, np.unique(lbl[edge])[np.unique(lbl[edge]) > 0])
         a = a * ~bg
     return cv2.GaussianBlur(a, (0, 0), 0.7)
+
+
+def defringe(rgba: np.ndarray, k: int = 1, halo: float = 2.5, sliver: float = 10.0) -> tuple[np.ndarray, dict]:
+    """Remove paper and white-matte remnants at a drawing's silhouette, without eroding its ink outline.
+
+    * **Halo:** near-white, unsaturated pixels within ``halo`` art px of the transparent background and
+      connected to it (white matte left from cutting a drawing off white paper). A drawing's own light
+      paint is kept: only near-white pixels that touch the outside are peeled.
+    * **Slivers:** small enclosed islands of paper colour within ``sliver`` art px of the outside, e.g. the
+      paper between two hair strands that a flood fill from outside cannot reach. Large light areas (a cream
+      veil, eye whites, teeth) are kept: an island must be small and close to the silhouette.
+
+    ``k`` is the texture scale (texture px per art px). Returns the cleaned RGBA and pixel counts."""
+    out = rgba.copy()
+    a = out[:, :, 3]
+    rgb = out[:, :, :3].astype(np.int16)
+    mn, mx = rgb.min(2), rgb.max(2)
+    outside = a < 16
+    dist = cv2.distanceTransform((~outside).astype(np.uint8), cv2.DIST_L2, 3)
+    # halo: near-white pixels touching the outside, peeled through connected near-white pixels in the band
+    white = (mn > 232) & (mx - mn < 30) & ~outside & (dist <= halo * k)
+    n, lab = cv2.connectedComponents(white.astype(np.uint8), connectivity=8)
+    touch = cv2.dilate(outside.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+    ids = np.unique(lab[white & touch])
+    halo_px = np.isin(lab, ids[ids > 0])
+    # slivers: small paper-coloured islands close to the silhouette
+    paper = (mn > 205) & (mx - mn < 50) & ~outside & ~halo_px
+    n2, lab2, st, _ = cv2.connectedComponentsWithStats(paper.astype(np.uint8), connectivity=8)
+    near = dist <= sliver * k
+    skin = (rgb[:, :, 0] > 180) & (rgb[:, :, 0] - rgb[:, :, 2] > 60) & (mn < 205)
+    slv = np.zeros_like(paper)
+    max_area = 700 * k * k
+    for i in range(1, n2):
+        if st[i, cv2.CC_STAT_AREA] <= max_area:
+            m = lab2 == i
+            if near[m].mean() <= 0.5:
+                continue
+            # a highlight painted on skin (a bald scalp's sheen) is art, not paper: skip islands whose
+            # surrounding ring is mostly warm skin paint
+            ring = (cv2.dilate(m.astype(np.uint8), np.ones((2 * k + 1, 2 * k + 1), np.uint8)) > 0) & ~m & ~outside
+            if ring.any() and skin[ring].mean() > 0.25:
+                continue
+            slv |= m
+    kill = halo_px | slv
+    if kill.any():
+        kill = cv2.dilate(kill.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+        kill &= (mn > 170) & ~outside      # grow only into light anti-aliased edge pixels, never into ink
+        out[:, :, 3] = np.where(kill, 0, a)
+    return out, {"halo_px": int(halo_px.sum()), "sliver_px": int(slv.sum())}
