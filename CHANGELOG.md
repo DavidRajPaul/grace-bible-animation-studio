@@ -1,5 +1,9 @@
 # Changelog
 
+### Unreleased — painted asset assembly
+- Added a compatible family/slot catalog, structured cast request resolver, deterministic artwork composition and provenance records, resource validation and same-geometry rig-candidate generation.
+- Added nine regression tests and a private pilot artwork catalog; no claim of complete new character rigging or production readiness.
+
 ## 0.5.0 — 2026-12-07 (secondary motion, eye lines, coverage, depth)
 - `studio/wind.py`: one shared, time-dependent scene wind. It has a steady breeze, gust envelopes whose front travels across the location, and seeded turbulence. Its value is a pure function of `(t, x)`.
 - `studio/secondary.py`: anchored deformation chains (two or three bones per piece). Each bone is a damped angular spring driven by the wind, attachment inertia, gravity follow and parent follow-through, with per-chain angle limits as collision. The simulation runs once per scene at a fixed 240 Hz with a fixed warm-up, so frames do not depend on order or worker count.
