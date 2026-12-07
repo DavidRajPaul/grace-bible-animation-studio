@@ -1,9 +1,9 @@
 # Changelog
 
 ### Unreleased — production direction and framing
-- Added shared animation production standard and contributor handoff rules.
+- Added shared animation production standard, contributor handoff rules and a proposed modular asset/secondary-motion design.
 - Improved camera planning using actor-specific heights, action point bounds, and intermediate walk boundaries; eliminated unconditional close-up push-in.
-- Block voiced CLI renders if compiler warnings remain unresolved.
+- Use the render-level warning gate from PR #3; correct portrait close-ups after peer review.
 - Added reproducible painted-art visual diagnostic (8 s, 540×960, 30 fps, ambience only), using private approved assets; not generic-engine or production acceptance evidence.
 
 ### 0.3.0 — independent review follow-up
