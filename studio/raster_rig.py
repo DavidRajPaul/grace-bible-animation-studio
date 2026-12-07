@@ -229,7 +229,7 @@ class RasterCharacter:
         # warm cache can never stand in for missing, changed or differently upscaled art.
         self._sources: dict[str, tuple] = {}
         deps = [self._dependency(d, w) for d, w in self._dependency_list()]
-        key = hashlib.sha256((json.dumps(manifest, sort_keys=True) + digest + texture_digest + str(k) + "v15"
+        key = hashlib.sha256((json.dumps(manifest, sort_keys=True) + digest + texture_digest + str(k) + "v16"
                               + "".join(deps)).encode()).hexdigest()[:16]
         cache = Path(cache_dir) / f"{self.id}-{key}.npz" if cache_dir else None
         layers = None
@@ -399,9 +399,14 @@ class RasterCharacter:
         core = cv2.erode(cut.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(9 * k) | 1, int(9 * k) | 1))) > 0
         inside = cv2.erode((full_a > 0.5).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
         fill = np.maximum(fill, (cut & near_body & inside & ~core).astype(np.float32))
-        # wherever a lifted part only partly covers the drawing (its soft cut edge), the body must continue
-        # underneath; otherwise the backdrop shows through as a thin light or dark line along the cut
-        fill = np.maximum(fill, (cut & inside & (removed < 0.98)).astype(np.float32))
+        # Opt-in per part (body "under_soft_edge"): where that part's polygon edge crosses the drawing (a head cut
+        # across the neck), the body continues under the soft edge; otherwise the backdrop shows through as a
+        # thin line along the cut. Not applied to limbs: a rebuilt strip there would be exposed when they move.
+        for pn in body_spec.get("under_soft_edge", []):
+            require(pn in masks, f"{self.id}: body under_soft_edge names unknown part {pn!r}")
+            soft = (masks[pn] > 0.02) & (masks[pn] < 0.98)
+            soft = cv2.dilate(soft.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+            fill = np.maximum(fill, (soft & cut & inside & (removed < 0.98)).astype(np.float32))
         hole = cut & (fill > 0.5)
         body_a = np.maximum(body_a, fill * cut)
         rgb = tex[:, :, :3].copy()
