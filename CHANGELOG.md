@@ -1,6 +1,8 @@
 # Changelog
 
 ### Unreleased — painted asset assembly and character concept handoff
+- Define shared metric scale and age/body diversity profiles in WORLD_SCALE.md and world_scale.json; add private adult/child concept lineup reference. Runtime integration remains pending.
+- Record Claude's independent palette-candidate render, mask defects and derived texture requirement; clarify sheet-specific preview CLI.
 - Added versioned source for a silent female concept motion study, private asset/evidence checksum index, and the v0.6 collaboration and acceptance handoff. New female drawings remain uncalibrated; no new production rig or full cartoon is claimed.
 - Added a compatible family/slot catalog, structured cast request resolver, deterministic artwork composition and provenance records, resource validation and same-geometry rig-candidate generation.
 - Added nine regression tests and a private pilot artwork catalog; no claim of complete new character rigging or production readiness.
