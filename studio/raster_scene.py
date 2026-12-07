@@ -15,6 +15,8 @@ from __future__ import annotations
 import json
 import math
 import multiprocessing as mp
+import os
+import tempfile
 import subprocess
 import time
 from dataclasses import dataclass
@@ -540,6 +542,8 @@ def _work(i):
 
 
 def render(scene: Scene, out: Path, workers: int = 4, frames: list[int] | None = None, audio_only: bool = False) -> dict:
+    require(frames is None and not audio_only, "partial raster output is not supported by this full-film renderer")
+    require(scene.takes or not scene.p.get("dialogue"), "voiced raster output requires recorded dialogue")
     global _SCENE
     _SCENE = scene
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -583,9 +587,15 @@ def render(scene: Scene, out: Path, workers: int = 4, frames: list[int] | None =
     loud = audio.loudnorm(raw, mastered)
     srt = out.with_suffix(".srt")
     srt.write_text(make_srt(scene))
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(tmp), "-i", str(mastered), "-i", str(srt), "-map", "0:v", "-map", "1:a", "-map", "2",
-                    "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-c:s", "mov_text", "-metadata:s:s:0", "language=eng",
-                    "-movflags", "+faststart", str(out)], check=True)
+    with tempfile.TemporaryDirectory(dir=out.parent) as export_dir:
+        final = Path(export_dir) / "candidate.mp4"
+        subs = ["-i", str(srt)] if scene.takes else []
+        maps = ["-map", "2", "-c:s", "mov_text", "-metadata:s:s:0", "language=eng"] if scene.takes else []
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(tmp), "-i", str(mastered)] + subs +
+                       ["-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k"] + maps +
+                       ["-movflags", "+faststart", str(final)], check=True)
+        subprocess.run(["ffmpeg", "-v", "error", "-xerror", "-i", str(final), "-f", "null", "-"], check=True)
+        os.replace(final, out)
     for f in (tmp, raw):
         f.unlink(missing_ok=True)
     return {"render_seconds": round(render_s, 1), "frames": len(idx), "loudness_pass1": loud}
