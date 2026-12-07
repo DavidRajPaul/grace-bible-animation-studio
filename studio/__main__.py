@@ -65,8 +65,6 @@ def main(argv=None):
         print(f"compiled {len(plans)} scene(s), {sum(p['duration'] for p in plans):.2f}s -> {plans_path}")
         if args.cmd == "compile":
             return 0
-        if not args.animatic and any(p.get("warnings") for p in plans):
-            raise ManifestError("Unresolved screenplay warnings: fix the scene plan/script before voiced rendering. Use --animatic only for diagnostics.")
         from .render import render_film
         if args.scenes:
             keep = set(args.scenes.split(","))
