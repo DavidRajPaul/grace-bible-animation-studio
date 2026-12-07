@@ -46,3 +46,8 @@
 
 ## 0.1.0
 - Initial limited cutout rig, artwork separation, speech phoneme diagnostic and acceptance preview.
+
+### Independent painted-art review follow-up
+- Key raster layer caches to actual derived-art hashes and reject non-uniform derived scales.
+- Validate shot coverage, finite camera geometry and even output dimensions; guard full-film renders from missing speech and unsupported partial modes. Decode candidate before replacing the final local MP4.
+- Add shot coverage regression test. No new approved-art render after these changes; art, voice listening, and full-body movement remain unapproved.
