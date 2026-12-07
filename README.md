@@ -76,6 +76,8 @@ python -m studio.raster_scene projects/v06_character_showcase/scene.json --pack 
   --kokoro kokoro-v1.0.onnx --voices voices-v1.0.bin --rhubarb rhubarb --out previews/v06_showcase_1920x1080.mp4
 ```
 
+Facial quality: `python -m tools.face_board RIG --pack PACK --derived X4 --scale 2 --out board.png --crops crops.png` renders every facial state and enlarged crops at native resolution (see documentation/CHARACTER_CREATOR.md, "Facial quality").
+
 ## Legacy pilot renderer (v0.2)
 
 Requires Python 3.11+ (local audit used 3.13), FFmpeg/FFprobe and DejaVu Sans fonts. Linux is the verified environment. The visual renderer also needs the separately supplied pilot asset pack extracted at `assets/`. No API keys or publishing credentials are needed.

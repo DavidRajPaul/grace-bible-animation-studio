@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.2 — 2026-12-07 (facial-defect pass)
+- `studio/cutout.py`: `defringe()` removes white matte and enclosed paper slivers at a cut-out's silhouette; applied to every rig texture (opt out with `"defringe": false`).
+- `studio/raster_rig.py`: mouth `"fill": "beard"` (rebuild the erased mouth from the surrounding beard); eye gaze repaints the old pupil and rim with the eye's own sclera, clips the moved pupil to the eyeball and re-composites the outline; per-eye `gaze` factor; lids from inpainted skin limited to the eye; swap `"fit": "similarity"` (least squares, 2 to 8 points, no shear); face swaps clipped to the head silhouette; swap `speech` controls and `speaking_face()` (one mouth at a time); brow `clip` outline; body `under_soft_edge`. Separation cache v16.
+- Rigs: woodcutter (mouth erase and beard fill, refitted worry, shock and joy, far-eye gaze 0.4), Elisha (beard fill), young villager (brow clips, head soft edge).
+- `tools/face_board.py`: facial quality board and enlarged crop sheet at native resolution.
+- `tests/test_face_quality.py`: 16 tests (alpha and transparent edges, similarity alignment, silhouette overlap, gaze remnant, lid colour, mouth erase, duplicate mouths, speech validation, cache consistency, soft-edge opt-in). Total 153.
+
 ## 0.6.1 — 2026-12-07 (universal physical scale, first runtime slice)
 - `studio/world_scale.py`: metric profiles from `library/world_scale.json`, child height interpolation, character checks (story overrides need `height_reason`) and a ground-plane calibration for painted plates with a metres report and range warnings.
 - `studio/raster_scene.py`: `location.scale`; metric actors (`height_m`) sized by depth; pixel heights refused on calibrated plates; QC `world_scale`.

@@ -134,6 +134,18 @@ Visual notes from the review:
   - Vegetation world scale and foreground occlusion of feet on the riverbank plate.
   - True facing art and eye lines.
   - Complete layered veil and braid artwork, and a fuller wardrobe swap.
-  - Native-resolution inspection of lid and cuff seams.
-  - Emotional continuity across the change from a drawn mouth to visemes.
+  - Native-resolution inspection of cuff seams (lids are covered by the facial-defect pass below).
+  - Emotional continuity across the change from a drawn mouth to visemes (now a cut to the base face with matching smile/brow controls; still a substitution).
   - Leg-articulated rigs.
+
+## Facial defects found by David (v0.6 consolidated handoff)
+
+Four P0 defects, reproduced at native resolution on our own frames (the screenshots were not attached) and fixed in PR 7 (details in CHARACTER_CREATOR.md, "Facial quality"):
+- **A. White outlines** round ears, hair and face: white matte and paper slivers left by the cut-out. Fixed by `defringe()` on every rig texture.
+- **B. Brown smudge over the woodcutter's mouth**: flat beard fill plus a light chin patch outside the erase polygon. Fixed by the beard fill and a corrected polygon.
+- **C. White lines round eyes and lids**: pupil mask missed the anti-aliased rim and moved lash pixels; lids were flat discs wider than the eye. Fixed.
+- **D. Elongated laugh, duplicate mouths**: sheared affine fit, clipped face region, visemes painted over an erased drawn mouth. Fixed by a similarity fit, a silhouette clip and the speech mode.
+
+Found and fixed during the same pass: the villager's brows dragged hair, and her head cut left a line across the neck. A first, generic fix for the neck line rebuilt thin strips under limb edges (dark threads by Elisha's sleeve in the re-render); it is now opt-in per part.
+
+Still open: the far (three-quarter) eye of the woodcutter is a small drawing and its gaze is limited to 0.4; drawn expression faces have a slightly lighter skin tone than the base drawing; tiny stair-steps can remain on the outline where matte was peeled (sub-pixel at screen scale).

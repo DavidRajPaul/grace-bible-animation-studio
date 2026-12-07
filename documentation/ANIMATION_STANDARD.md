@@ -54,3 +54,8 @@ After the initial commit: create a scoped branch; cite prior review and baseline
 ## 10. Physical scale and cast diversity (mandatory)
 
 Follow [WORLD_SCALE.md](WORLD_SCALE.md) and `library/world_scale.json`. Lock physical height and build per character; calibrate the same-depth environment/prop projection, use age-specific child rigs, permit explicit story overrides and preserve appropriate costume/face/hair families. No arbitrary actor scaling or oversized vegetation to disguise plate errors. The scale contract is normative. The raster renderer implements calibrated plates, metric actor heights with explicit story overrides, and plate-element warnings (see WORLD_SCALE.md, 'Runtime'); occlusion, reach and prop-size preflight are still pending.
+
+## Facial quality gate
+
+Before a character's face is used in a candidate, inspect its facial quality board and crop sheet (`tools/face_board.py`) at native texture resolution on both a light and a dark background. Required: no white or paper fringe on the silhouette, ears or hairline; no remnant of an erased drawn mouth (smudge, patch or second mouth); no ghost of the pupil or lash line after a gaze change; lids the colour of the surrounding skin and no wider than the eye; drawn expressions placed without shear and inside the head's silhouette; only one mouth representation at any moment, with speech always using the cue-driven mouth.
+
