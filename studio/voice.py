@@ -65,6 +65,7 @@ class VoiceEngine:
         self.cache.mkdir(parents=True, exist_ok=True)
         self._kokoro = None
         self._model_id = None
+        self._aligner_id = file_digest(Path(exe))
 
     @property
     def model_id(self) -> str:
@@ -84,12 +85,31 @@ class VoiceEngine:
         require(isinstance(v, str) and number(speed) and 0.5 <= speed <= 2.0 and lang in KOKORO_LANGS, f"{line_id}: invalid voice profile {voice!r}")
         spoken = spoken_text(text)
         require(spoken, f"{line_id}: nothing to say")
-        key = hashlib.sha256(json.dumps([spoken, v, speed, lang, self.model_id, lipsync, "v1"]).encode()).hexdigest()[:20]
+        key = hashlib.sha256(json.dumps([spoken, v, speed, lang, self.model_id, lipsync, self._aligner_id, "v2"]).encode()).hexdigest()[:20]
         wav, meta_path = self.cache / f"{line_id}-{key}.wav", self.cache / f"{line_id}-{key}.json"
         if wav.is_file() and meta_path.is_file():
-            meta = json.loads(meta_path.read_text())
-            if meta.get("audio_sha256") == file_digest(wav):
-                return Take(wav, meta.get("mouthCues"), meta["duration"], meta)
+            try:
+                meta = json.loads(meta_path.read_text())
+                expected = {"engine": "kokoro", "model_id": self.model_id, "voice": v, "speed": speed,
+                            "lang": lang, "transcript": spoken, "aligner_id": self._aligner_id}
+                require(isinstance(meta, dict) and all(meta.get(k) == val for k, val in expected.items()),
+                        "Cached voice metadata mismatch")
+                require(meta.get("audio_sha256") == file_digest(wav), "Cached audio checksum mismatch")
+                sr, data = wavfile.read(wav)
+                duration = len(data) / sr
+                require(number(meta.get("duration")) and abs(meta["duration"] - duration) <= 1 / sr
+                        and meta.get("sample_rate") == sr, "Cached audio duration or rate mismatch")
+                require(data.size and np.isfinite(data).all() and np.max(np.abs(data.astype(np.float64))) > 0,
+                        "Cached audio is silent or invalid")
+                if lipsync:
+                    require(meta.get("aligner") == "rhubarb", "Cached alignment engine mismatch")
+                    cues = validate_cues(meta.get("mouthCues"), duration, strict=True)
+                else:
+                    cues = None
+                return Take(wav, cues, duration, meta)
+            except (ValueError, OSError, TypeError, KeyError, IndexError, AttributeError, ZeroDivisionError):
+                # A damaged or stale cache is not a final speech take. Regenerate it.
+                pass
         samples, sr = self._engine().create(spoken, voice=v, speed=float(speed), lang=lang)
         x = np.asarray(samples, dtype=np.float64)
         require(x.size and np.isfinite(x).all() and np.max(np.abs(x)) > 1e-3, f"{line_id}: Kokoro returned silence")
@@ -103,7 +123,7 @@ class VoiceEngine:
             tw = tmp / "take.wav"
             wavfile.write(tw, sr, (x * 32767).astype(np.int16))
             meta = {"engine": "kokoro", "model_id": self.model_id, "voice": v, "speed": speed, "lang": lang, "transcript": spoken,
-                    "duration": duration, "sample_rate": sr, "audio_sha256": file_digest(tw)}
+                    "duration": duration, "sample_rate": sr, "audio_sha256": file_digest(tw), "aligner_id": self._aligner_id}
             if lipsync:
                 (tmp / "line.txt").write_text(spoken)
                 rec = "pocketSphinx" if lang.startswith("en") else "phonetic"
