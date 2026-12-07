@@ -343,7 +343,7 @@ def quality_report(path: Path, jobs: list[SceneJob], project: Project, plans: li
                                       capture_output=True, text=True, check=True).stdout)
     loud = audio.measure_loudness(path)
     slide, contact = 0.0, 0.0
-    lips = {"character_dialogue_frames": 0, "frames_with_open_mouth_during_dialogue": 0, "open_mouth_frames_outside_dialogue": 0}
+    lips = {"character_dialogue_frames": 0, "frames_with_nonrest_viseme_during_dialogue": 0, "nonrest_viseme_frames_outside_dialogue": 0}
     for j in jobs:
         slide = max(slide, foot_slide(j.frames, {a: p.char for a, p in j.performers.items()}))
         contact = max(contact, contact_error(j))
@@ -354,9 +354,9 @@ def quality_report(path: Path, jobs: list[SceneJob], project: Project, plans: li
                 speaking = any(d.get("actor") == aid and d["start"] <= t + 0.04 < d["start"] + d["duration"] for d in j.plan.get("dialogue", []))
                 if speaking:
                     lips["character_dialogue_frames"] += 1
-                    lips["frames_with_open_mouth_during_dialogue"] += p.mouth != "X"
+                    lips["frames_with_nonrest_viseme_during_dialogue"] += p.mouth != "X"
                 elif p.mouth != "X":
-                    lips["open_mouth_frames_outside_dialogue"] += 1
+                    lips["nonrest_viseme_frames_outside_dialogue"] += 1
     v = next(s for s in probe["streams"] if s["codec_type"] == "video")
     a = next(s for s in probe["streams"] if s["codec_type"] == "audio")
     return {
