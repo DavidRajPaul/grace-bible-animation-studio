@@ -258,3 +258,18 @@ class RasterSceneTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ShotValidationReviewTests(unittest.TestCase):
+    def test_rejects_gap_overlap_and_nonfinite_camera(self):
+        from studio.raster_scene import validate_shots
+        from studio.validation import ManifestError
+        good = [{"start": 0, "end": 1, "from": [150, 120, 160]},
+                {"start": 1, "end": 2, "from": [150, 120, 100]}]
+        validate_shots(good, 2, 30, (1080, 1920))
+        for second in (dict(good[1], start=1.1), dict(good[1], start=0.9),
+                       dict(good[1], **{"from": [150, 120, float("nan")]})):
+            with self.subTest(second=second), self.assertRaises(ManifestError):
+                validate_shots([good[0], second], 2, 30, (1080, 1920))
+        with self.assertRaises(ManifestError):
+            validate_shots(good[:1], 2, 30, (1080, 1920))
