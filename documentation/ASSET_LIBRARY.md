@@ -65,4 +65,4 @@ The private handoff includes four female concepts with distinct garment silhouet
 
 ## Physical size and character families
 
-Use [WORLD_SCALE.md](WORLD_SCALE.md) and `library/world_scale.json` for metric dimensions, ground/depth anchors, adult and age-specific child defaults, all-gender body-build variation and environment/prop scale. New private lineup is concept art; no newly calibrated rigs are claimed. Add metric manifests and validation incrementally.
+Use [WORLD_SCALE.md](WORLD_SCALE.md) and `library/world_scale.json` for metric dimensions, ground/depth anchors, adult and age-specific child defaults, all-gender body-build variation and environment/prop scale. New private lineup is concept art; no newly calibrated rigs are claimed. Add metric manifests and validation incrementally. Characters in `asset_manifest.json` now carry `sex`, `age_family`, `body_type` and `height_m`; rigs carry `stature_px` (sole to crown in drawing px).

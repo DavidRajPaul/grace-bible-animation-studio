@@ -127,4 +127,13 @@ No production deployment or publishing is connected. Engine evidence films are d
 
 ## World scale and cast diversity
 
-[WORLD_SCALE.md](WORLD_SCALE.md) and `library/world_scale.json` define canonical metric heights, age profiles, body builds, environment/prop dimensions, overrides and grounding. New ten-character adult/child lineup is private concept art. Renderer integration and scale-board validation are pending.
+[WORLD_SCALE.md](WORLD_SCALE.md) and `library/world_scale.json` define canonical metric heights, age profiles, body builds, environment/prop dimensions, overrides and grounding. New ten-character adult/child lineup is private concept art.
+
+| Capability (world scale) | State | Evidence / limits |
+|---|---|---|
+| Ground-plane calibration of painted plates (`location.scale`), QC report in metres with range warnings | **Implemented, rendered** | 2D projection model (level camera); references placed by eye |
+| Metric actors (`height_m`, `stature_px`), identity height locked, story overrides need `height_reason` | **Implemented, rendered** | Raster renderer only; legacy pixel scenes still render unchanged |
+| Riverbank scene at true scale (`projects/v06_world_scale_riverbank`) | **Rendered** | Actors were about 0.6× their physical size before; cattails now read about 0.75 m |
+| Character scale board and environment comparison (`tools/scale_board.py`) | **Implemented** | 15 figures incl. four children from the concept lineup; the doorway is an outline (no art yet) |
+| Occlusion of critical action, reach and prop-size preflight | Not implemented | |
+| Child rigs, articulated legs and walking, facing art | Not implemented | Need new drawings; the lineup is concept art |

@@ -1,0 +1,1528 @@
+{
+ "id": "v06_character_showcase",
+ "title": "Grace Animation Studio v0.6: new character showcase (riverbank)",
+ "note": "Acceptance scene for v0.6, not an episode and not Scripture text. A new female character (young villager, concept art rigged in v0.6, wearing the over-shawl costume variant) talks with the approved Elisha and woodcutter after the recovery of the iron. Shows retargeted acting clips, drawn hand and face substitutions, garment overlay chains and shared wind. Needs the private pack (--pack) with the v0.6 cut-outs and its 4x copy (--derived).",
+ "fps": 30,
+ "resolution": [
+  1920,
+  1080
+ ],
+ "duration": 13.5,
+ "location": {
+  "image": "environments/river_detail.png",
+  "sha256": "dfc89e5ced733fe71115f1b2a5a4a4ad2517961d43a0d8c22c6fa6eaebc9337e",
+  "water": [
+   [
+    [
+     214,
+     222
+    ],
+    [
+     260,
+     214
+    ],
+    [
+     405,
+     217
+    ],
+    [
+     478,
+     238
+    ],
+    [
+     545,
+     245
+    ],
+    [
+     660,
+     255
+    ],
+    [
+     778,
+     266
+    ],
+    [
+     778,
+     390
+    ],
+    [
+     600,
+     390
+    ],
+    [
+     566,
+     366
+    ],
+    [
+     492,
+     353
+    ],
+    [
+     455,
+     327
+    ],
+    [
+     420,
+     313
+    ],
+    [
+     366,
+     310
+    ],
+    [
+     338,
+     296
+    ],
+    [
+     292,
+     288
+    ],
+    [
+     266,
+     270
+    ],
+    [
+     240,
+     262
+    ],
+    [
+     218,
+     244
+    ]
+   ]
+  ],
+  "reeds": [
+   [
+    [
+     168,
+     252
+    ],
+    [
+     190,
+     232
+    ],
+    [
+     222,
+     236
+    ],
+    [
+     244,
+     246
+    ],
+    [
+     268,
+     240
+    ],
+    [
+     295,
+     250
+    ],
+    [
+     320,
+     268
+    ],
+    [
+     334,
+     300
+    ],
+    [
+     315,
+     332
+    ],
+    [
+     280,
+     336
+    ],
+    [
+     236,
+     330
+    ],
+    [
+     192,
+     318
+    ]
+   ]
+  ],
+  "reeds_base_y": 336,
+  "canopy": [
+   [
+    [
+     0,
+     0
+    ],
+    [
+     578,
+     0
+    ],
+    [
+     562,
+     30
+    ],
+    [
+     480,
+     42
+    ],
+    [
+     405,
+     50
+    ],
+    [
+     348,
+     54
+    ],
+    [
+     304,
+     68
+    ],
+    [
+     255,
+     70
+    ],
+    [
+     226,
+     48
+    ],
+    [
+     185,
+     42
+    ],
+    [
+     118,
+     56
+    ],
+    [
+     70,
+     45
+    ],
+    [
+     0,
+     52
+    ]
+   ],
+   [
+    [
+     668,
+     30
+    ],
+    [
+     778,
+     22
+    ],
+    [
+     778,
+     200
+    ],
+    [
+     700,
+     190
+    ],
+    [
+     676,
+     120
+    ]
+   ]
+  ],
+  "grass": [
+   [
+    [
+     0,
+     220
+    ],
+    [
+     70,
+     220
+    ],
+    [
+     130,
+     300
+    ],
+    [
+     150,
+     390
+    ],
+    [
+     0,
+     390
+    ]
+   ],
+   [
+    [
+     560,
+     330
+    ],
+    [
+     640,
+     350
+    ],
+    [
+     690,
+     390
+    ],
+    [
+     560,
+     390
+    ]
+   ]
+  ],
+  "ambience": {
+   "wind": 0.35,
+   "water": 0.85,
+   "birds": 0.55
+  },
+  "layers": [
+   {
+    "name": "sky_hills_town",
+    "depth": 0.6,
+    "polygons": [
+     [
+      [
+       0,
+       0
+      ],
+      [
+       778,
+       0
+      ],
+      [
+       778,
+       150
+      ],
+      [
+       0,
+       150
+      ]
+     ]
+    ],
+    "exclude": [
+     [
+      [
+       0,
+       0
+      ],
+      [
+       578,
+       0
+      ],
+      [
+       565,
+       30
+      ],
+      [
+       480,
+       45
+      ],
+      [
+       405,
+       55
+      ],
+      [
+       350,
+       62
+      ],
+      [
+       300,
+       76
+      ],
+      [
+       255,
+       76
+      ],
+      [
+       225,
+       56
+      ],
+      [
+       185,
+       50
+      ],
+      [
+       152,
+       90
+      ],
+      [
+       132,
+       140
+      ],
+      [
+       118,
+       200
+      ],
+      [
+       106,
+       262
+      ],
+      [
+       82,
+       312
+      ],
+      [
+       0,
+       322
+      ]
+     ],
+     [
+      [
+       598,
+       228
+      ],
+      [
+       612,
+       186
+      ],
+      [
+       660,
+       126
+      ],
+      [
+       705,
+       106
+      ],
+      [
+       760,
+       94
+      ],
+      [
+       778,
+       94
+      ],
+      [
+       778,
+       228
+      ]
+     ]
+    ]
+   },
+   {
+    "name": "far_bank",
+    "depth": 0.82,
+    "polygons": [
+     [
+      [
+       0,
+       150
+      ],
+      [
+       778,
+       150
+      ],
+      [
+       778,
+       266
+      ],
+      [
+       660,
+       255
+      ],
+      [
+       545,
+       245
+      ],
+      [
+       478,
+       238
+      ],
+      [
+       405,
+       217
+      ],
+      [
+       260,
+       214
+      ],
+      [
+       214,
+       222
+      ],
+      [
+       150,
+       222
+      ],
+      [
+       120,
+       215
+      ],
+      [
+       0,
+       215
+      ]
+     ],
+     [
+      [
+       598,
+       228
+      ],
+      [
+       612,
+       186
+      ],
+      [
+       660,
+       126
+      ],
+      [
+       705,
+       106
+      ],
+      [
+       760,
+       94
+      ],
+      [
+       778,
+       94
+      ],
+      [
+       778,
+       228
+      ]
+     ]
+    ],
+    "exclude": [
+     [
+      [
+       0,
+       0
+      ],
+      [
+       578,
+       0
+      ],
+      [
+       565,
+       30
+      ],
+      [
+       480,
+       45
+      ],
+      [
+       405,
+       55
+      ],
+      [
+       350,
+       62
+      ],
+      [
+       300,
+       76
+      ],
+      [
+       255,
+       76
+      ],
+      [
+       225,
+       56
+      ],
+      [
+       185,
+       50
+      ],
+      [
+       152,
+       90
+      ],
+      [
+       132,
+       140
+      ],
+      [
+       118,
+       200
+      ],
+      [
+       106,
+       262
+      ],
+      [
+       82,
+       312
+      ],
+      [
+       0,
+       322
+      ]
+     ]
+    ]
+   },
+   {
+    "name": "water",
+    "depth": 0.93,
+    "polygons": [
+     [
+      [
+       214,
+       222
+      ],
+      [
+       260,
+       214
+      ],
+      [
+       405,
+       217
+      ],
+      [
+       478,
+       238
+      ],
+      [
+       545,
+       245
+      ],
+      [
+       660,
+       255
+      ],
+      [
+       778,
+       266
+      ],
+      [
+       778,
+       390
+      ],
+      [
+       600,
+       390
+      ],
+      [
+       566,
+       366
+      ],
+      [
+       492,
+       353
+      ],
+      [
+       455,
+       327
+      ],
+      [
+       420,
+       313
+      ],
+      [
+       366,
+       310
+      ],
+      [
+       338,
+       296
+      ],
+      [
+       292,
+       288
+      ],
+      [
+       266,
+       270
+      ],
+      [
+       240,
+       262
+      ],
+      [
+       218,
+       244
+      ]
+     ]
+    ]
+   },
+   {
+    "name": "foreground_rocks",
+    "depth": 1.1,
+    "polygons": [
+     [
+      [
+       0,
+       322
+      ],
+      [
+       60,
+       312
+      ],
+      [
+       140,
+       330
+      ],
+      [
+       196,
+       352
+      ],
+      [
+       236,
+       378
+      ],
+      [
+       246,
+       390
+      ],
+      [
+       0,
+       390
+      ]
+     ],
+     [
+      [
+       522,
+       368
+      ],
+      [
+       556,
+       350
+      ],
+      [
+       604,
+       352
+      ],
+      [
+       628,
+       374
+      ],
+      [
+       630,
+       390
+      ],
+      [
+       522,
+       390
+      ]
+     ]
+    ]
+   }
+  ],
+  "scale": {
+   "note": "Ground-plane calibration of river_detail.png (plate px). Eye-level camera: the horizon sits at standing eye height. Fitted from the tent and the storage jar; the other items are checks.",
+   "horizon_y": 140,
+   "references": [
+    {
+     "name": "canvas tent",
+     "kind": "tent",
+     "base": [
+      725,
+      222
+     ],
+     "height_px": 118
+    },
+    {
+     "name": "storage jar",
+     "height_m": 0.6,
+     "base": [
+      680,
+      220
+     ],
+     "height_px": 30
+    }
+   ],
+   "checks": [
+    {
+     "name": "cattail clump",
+     "kind": "reeds",
+     "base": [
+      290,
+      318
+     ],
+     "height_px": 82
+    },
+    {
+     "name": "near boulder",
+     "kind": "rock",
+     "base": [
+      430,
+      358
+     ],
+     "height_px": 52
+    },
+    {
+     "name": "leafy plant, left",
+     "kind": "shrub",
+     "base": [
+      45,
+      335
+     ],
+     "height_px": 105
+    },
+    {
+     "name": "far tree",
+     "kind": "small_tree",
+     "base": [
+      380,
+      190
+     ],
+     "height_px": 88
+    },
+    {
+     "name": "river rock by tent",
+     "kind": "rock",
+     "base": [
+      680,
+      262
+     ],
+     "height_px": 22
+    },
+    {
+     "name": "foreground grass",
+     "kind": "tall_grass",
+     "base": [
+      220,
+      390
+     ],
+     "height_px": 40
+    }
+   ]
+  }
+ },
+ "wind": {
+  "direction": -1,
+  "base": 0.14,
+  "front_speed": 180,
+  "origin_x": 778,
+  "turbulence": 0.3,
+  "seed": "v06-riverbank",
+  "gusts": [
+   {
+    "t": 0.4,
+    "peak": 0.9,
+    "attack": 0.9,
+    "hold": 0.9,
+    "release": 1.8
+   },
+   {
+    "t": 9.6,
+    "peak": 0.85,
+    "attack": 0.8,
+    "hold": 1.0,
+    "release": 2.0
+   }
+  ]
+ },
+ "actors": {
+  "villager": {
+   "rig": "library/raster_rigs/young_villager_shawl.json",
+   "x": 258,
+   "y": 374,
+   "voice": {
+    "voice": "af_heart",
+    "speed": 1.0
+   },
+   "jaw_drop": 3.0,
+   "blinks": [
+    3.1,
+    9.4
+   ],
+   "look_reach": 24
+  },
+  "woodcutter": {
+   "rig": "library/raster_rigs/woodcutter.json",
+   "x": 380,
+   "y": 366,
+   "voice": {
+    "voice": "am_michael",
+    "speed": 1.0
+   },
+   "jaw_drop": 4.0,
+   "blinks": [
+    1.4,
+    6.62
+   ]
+  },
+  "elisha": {
+   "rig": "library/raster_rigs/elisha.json",
+   "x": 505,
+   "y": 362,
+   "voice": {
+    "voice": "bm_george",
+    "speed": 0.88
+   },
+   "jaw_drop": 5.0,
+   "blinks": [
+    3.9,
+    10.2
+   ]
+  }
+ },
+ "dialogue": [
+  {
+   "id": "v06_villager",
+   "actor": "villager",
+   "start": 0.9,
+   "text": "Master, the iron came up out of the water!"
+  },
+  {
+   "id": "v06_elisha",
+   "actor": "elisha",
+   "start": 4.2,
+   "text": "The Lord has done this. Give him thanks."
+  },
+  {
+   "id": "v06_woodcutter",
+   "actor": "woodcutter",
+   "start": 8.1,
+   "text": "It was borrowed, and now it is restored!"
+  }
+ ],
+ "shots": [
+  {
+   "start": 0.0,
+   "end": 1.6,
+   "type": "establishing three-shot at true scale, slow truck right",
+   "from": [
+    380,
+    240,
+    300
+   ],
+   "to": [
+    386,
+    240,
+    292
+   ],
+   "dof": 0.0
+  },
+  {
+   "start": 1.6,
+   "end": 2.9,
+   "type": "villager close: she reports the iron",
+   "from": [
+    262,
+    176,
+    72
+   ],
+   "to": [
+    263,
+    176,
+    68
+   ],
+   "dof": 2.6
+  },
+  {
+   "start": 2.9,
+   "end": 4.0,
+   "type": "woodcutter close reaction (drawn shock face)",
+   "from": [
+    376,
+    170,
+    72
+   ],
+   "to": [
+    376,
+    170,
+    69
+   ],
+   "dof": 2.6
+  },
+  {
+   "start": 4.0,
+   "end": 7.7,
+   "type": "Elisha medium, woodcutter at frame left: points up on 'The Lord'",
+   "from": [
+    470,
+    216,
+    190
+   ],
+   "to": [
+    470,
+    214,
+    180
+   ],
+   "dof": 2.2
+  },
+  {
+   "start": 7.7,
+   "end": 10.7,
+   "type": "medium two-shot woodcutter and villager (Elisha framed out)",
+   "from": [
+    312,
+    172,
+    132
+   ],
+   "to": [
+    313,
+    172,
+    128
+   ],
+   "dof": 1.4
+  },
+  {
+   "start": 10.7,
+   "end": 13.5,
+   "type": "three-shot reaction, slow push-in",
+   "from": [
+    382,
+    240,
+    300
+   ],
+   "to": [
+    382,
+    232,
+    276
+   ],
+   "dof": 0.0
+  }
+ ],
+ "acting": {
+  "villager": {
+   "clips": [
+    {
+     "clip": "offer_open_palm_r",
+     "at": 1.2,
+     "speed": 1.35
+    },
+    {
+     "clip": "talk_beat_r",
+     "at": 2.75
+    },
+    {
+     "clip": "listen_tilt",
+     "at": 4.4
+    },
+    {
+     "clip": "nod_small",
+     "at": 6.9
+    },
+    {
+     "clip": "hand_in_r",
+     "at": 10.9,
+     "gain": 0.9
+    }
+   ],
+   "look": [
+    [
+     0,
+     "elisha"
+    ],
+    [
+     7.9,
+     "woodcutter"
+    ],
+    [
+     10.8,
+     "elisha"
+    ]
+   ],
+   "face.smile": [
+    [
+     0,
+     0.3
+    ],
+    [
+     1.0,
+     0.55
+    ],
+    [
+     3.6,
+     0.6
+    ],
+    [
+     4.4,
+     0.3
+    ],
+    [
+     7.0,
+     0.45
+    ],
+    [
+     10.9,
+     0.7
+    ],
+    [
+     13.5,
+     0.75
+    ]
+   ],
+   "face.raise": [
+    [
+     0,
+     0.2
+    ],
+    [
+     1.0,
+     0.45
+    ],
+    [
+     2.6,
+     0.3
+    ],
+    [
+     13.5,
+     0.1
+    ]
+   ],
+   "face.squint": [
+    [
+     0,
+     0.0
+    ],
+    [
+     10.9,
+     0.0
+    ],
+    [
+     11.6,
+     0.35
+    ],
+    [
+     13.5,
+     0.35
+    ]
+   ],
+   "weight": [
+    [
+     0,
+     0
+    ],
+    [
+     1.0,
+     0.35
+    ],
+    [
+     3.6,
+     0.25
+    ],
+    [
+     4.4,
+     0.0
+    ],
+    [
+     13.5,
+     -0.1
+    ]
+   ]
+  },
+  "elisha": {
+   "look": [
+    [
+     0,
+     "villager"
+    ],
+    [
+     4.9,
+     [
+      372,
+      170
+     ]
+    ],
+    [
+     6.6,
+     "villager"
+    ],
+    [
+     8.0,
+     "woodcutter"
+    ],
+    [
+     10.8,
+     "camera"
+    ],
+    [
+     11.3,
+     "woodcutter"
+    ]
+   ],
+   "shoulder_r.rot": [
+    [
+     0,
+     8
+    ],
+    [
+     4.5,
+     8
+    ],
+    [
+     4.75,
+     12,
+     "in"
+    ],
+    [
+     5.1,
+     -10,
+     "overshoot"
+    ],
+    [
+     6.5,
+     -10
+    ],
+    [
+     7.0,
+     4
+    ],
+    [
+     8.0,
+     8
+    ],
+    [
+     13.5,
+     8
+    ]
+   ],
+   "elbow_r.rot": [
+    [
+     0,
+     20
+    ],
+    [
+     4.5,
+     20
+    ],
+    [
+     4.75,
+     26,
+     "in"
+    ],
+    [
+     5.1,
+     -46,
+     "overshoot"
+    ],
+    [
+     6.5,
+     -44
+    ],
+    [
+     7.0,
+     8
+    ],
+    [
+     8.0,
+     20
+    ],
+    [
+     13.5,
+     20
+    ]
+   ],
+   "wrist_r.rot": [
+    [
+     0,
+     8
+    ],
+    [
+     4.75,
+     10
+    ],
+    [
+     5.1,
+     -12
+    ],
+    [
+     6.5,
+     -10
+    ],
+    [
+     7.0,
+     4
+    ],
+    [
+     13.5,
+     6
+    ]
+   ],
+   "hand.r": [
+    [
+     0,
+     "relaxed"
+    ],
+    [
+     4.95,
+     "point"
+    ],
+    [
+     6.75,
+     "relaxed"
+    ]
+   ],
+   "head.rot": [
+    [
+     0,
+     -3
+    ],
+    [
+     4.2,
+     -3
+    ],
+    [
+     4.9,
+     -1
+    ],
+    [
+     5.2,
+     1.5
+    ],
+    [
+     6.6,
+     -2
+    ],
+    [
+     8.0,
+     2
+    ],
+    [
+     10.8,
+     0
+    ],
+    [
+     13.5,
+     1
+    ]
+   ],
+   "chest.rot": [
+    [
+     0,
+     -1
+    ],
+    [
+     4.75,
+     -1.8
+    ],
+    [
+     5.1,
+     1.2
+    ],
+    [
+     6.6,
+     0
+    ],
+    [
+     13.5,
+     0.5
+    ]
+   ],
+   "face.raise": [
+    [
+     0,
+     0.1
+    ],
+    [
+     4.6,
+     0.1
+    ],
+    [
+     5.0,
+     0.55
+    ],
+    [
+     6.6,
+     0.2
+    ],
+    [
+     13.5,
+     0.1
+    ]
+   ],
+   "face.smile": [
+    [
+     0,
+     0.4
+    ],
+    [
+     4.2,
+     0.3
+    ],
+    [
+     7.2,
+     0.5
+    ],
+    [
+     11.0,
+     0.8
+    ],
+    [
+     13.5,
+     0.85
+    ]
+   ],
+   "face.squint": [
+    [
+     0,
+     0.1
+    ],
+    [
+     11.0,
+     0.2
+    ],
+    [
+     12.0,
+     0.45
+    ],
+    [
+     13.5,
+     0.45
+    ]
+   ],
+   "weight": [
+    [
+     0,
+     0
+    ],
+    [
+     4.75,
+     -0.3
+    ],
+    [
+     5.1,
+     0.35
+    ],
+    [
+     6.6,
+     0.1
+    ],
+    [
+     13.5,
+     0
+    ]
+   ]
+  },
+  "woodcutter": {
+   "clips": [
+    {
+     "clip": "listen_tilt",
+     "at": 4.6
+    },
+    {
+     "clip": "hand_in_r",
+     "at": 8.6,
+     "gain": 1.0
+    },
+    {
+     "clip": "nod_small",
+     "at": 11.0
+    }
+   ],
+   "face.expression": [
+    [
+     0,
+     "worry"
+    ],
+    [
+     1.55,
+     "shock"
+    ],
+    [
+     3.7,
+     null
+    ],
+    [
+     10.75,
+     "joy"
+    ],
+    [
+     12.2,
+     null
+    ]
+   ],
+   "look": [
+    [
+     0,
+     "villager"
+    ],
+    [
+     4.1,
+     "elisha"
+    ],
+    [
+     10.7,
+     "elisha"
+    ]
+   ],
+   "shoulder_r.rot": [
+    [
+     0,
+     -12
+    ],
+    [
+     13.5,
+     -12
+    ]
+   ],
+   "elbow_r.rot": [
+    [
+     0,
+     -10
+    ],
+    [
+     13.5,
+     -10
+    ]
+   ],
+   "face.smile": [
+    [
+     0,
+     -0.3
+    ],
+    [
+     4.0,
+     0.0
+    ],
+    [
+     8.0,
+     0.4
+    ],
+    [
+     10.6,
+     0.6
+    ],
+    [
+     13.5,
+     0.6
+    ]
+   ],
+   "face.raise": [
+    [
+     0,
+     0.3
+    ],
+    [
+     4.2,
+     0.4
+    ],
+    [
+     8.0,
+     0.3
+    ],
+    [
+     13.5,
+     0.2
+    ]
+   ],
+   "weight": [
+    [
+     0,
+     -0.2
+    ],
+    [
+     1.6,
+     -0.5
+    ],
+    [
+     2.2,
+     0.1
+    ],
+    [
+     8.2,
+     0.35
+    ],
+    [
+     13.5,
+     0.2
+    ]
+   ]
+  }
+ },
+ "props": {},
+ "effects": [
+  {
+   "type": "rings",
+   "t": 0.0,
+   "at": [
+    434,
+    250
+   ],
+   "age": 2.0,
+   "count": 3,
+   "strength": 0.5,
+   "life": 4.0
+  }
+ ],
+ "sounds": []
+}

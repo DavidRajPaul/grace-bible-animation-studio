@@ -1,0 +1,187 @@
+"""Render a character scale board and an environment comparison at true physical scale.
+
+    python -m tools.scale_board library/scale_boards/v06_cast.json --pack PACK --out scale_board.png
+
+Every figure is cut from a hashed private drawing and scaled *uniformly* so that sole-to-crown equals
+its height in metres (never stretched). Figures share one ground line and a metric ruler. The
+environment panel puts an adult, a child, grass, a bush, flowers, a doorway, a tent and a tree on one
+ground line at the world-scale defaults (library/world_scale.json). Diagnostic only: placing art at
+the right size says nothing about whether the art is approved.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+import cv2
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from studio.cutout import region_alpha  # noqa: E402
+from studio.raster_rig import pack_path  # noqa: E402
+from studio.validation import require  # noqa: E402
+from studio.world_scale import load_profile  # noqa: E402
+
+PAPER = (247, 240, 226)
+INK = (60, 40, 30)
+
+
+def font(size):
+    for f in ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "DejaVuSans.ttf"):
+        try:
+            return ImageFont.truetype(f, size)
+        except OSError:
+            pass
+    return ImageFont.load_default()
+
+
+def load(pack: Path, src: dict) -> np.ndarray:
+    p = pack_path(pack, src["path"], "scale board")
+    require(p.is_file(), f"{src['path']} missing from the pack")
+    require(hashlib.sha256(p.read_bytes()).hexdigest() == src["sha256"], f"{src['path']} changed; refusing a different drawing")
+    return np.array(Image.open(p).convert("RGBA"))
+
+
+def cut(img: np.ndarray, box, key=True) -> np.ndarray:
+    x0, y0, x1, y1 = box
+    poly = [np.float32([[x0, y0], [x1, y0], [x1, y1], [x0, y1]])]
+    a = region_alpha(img, poly, key=key) if key else np.zeros(img.shape[:2], np.float32)
+    if not key:
+        a[y0:y1, x0:x1] = 1
+    out = img[y0:y1, x0:x1].copy()
+    a = a[y0:y1, x0:x1]
+    if key:   # keep the figure: the largest component and anything inside its bounds (labels and bubbles go)
+        n, lab, st, _ = cv2.connectedComponentsWithStats((a > 0.5).astype(np.uint8))
+        if n > 1:
+            big = 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA]))
+            bx, by, bw, bh = st[big, :4]
+            keep = np.zeros(n, bool)
+            for i in range(1, n):
+                x, y, w, h = st[i, :4]
+                keep[i] = i == big or (x >= bx and y >= by and x + w <= bx + bw and y + h <= by + bh)
+            a = a * keep[lab]
+    out[:, :, 3] = (np.clip(a, 0, 1) * (out[:, :, 3] / 255.0) * 255).astype(np.uint8)
+    return out
+
+
+def scaled(rgba: np.ndarray, s: float) -> Image.Image:
+    im = Image.fromarray(rgba)
+    return im.resize((max(1, round(im.width * s)), max(1, round(im.height * s))), Image.LANCZOS)
+
+
+def figure_art(cfg, f, pack, sheets):
+    if "source" in f:
+        img = load(pack, f["source"])
+        art, off_y = img, 0
+    else:
+        x0, y0, x1, y1 = f["box"]
+        art, off_y = cut(sheets[f["sheet"]], f["box"]), y0
+    stature = f["sole_y"] - f["crown_y"]
+    require(stature > 0, f"{f['label']}: sole must be below crown")
+    return art, (f["sole_y"] - off_y), stature
+
+
+def ruler(d, x, ground, ppm, top_m, fnt):
+    d.line([(x, ground), (x, ground - top_m * ppm)], fill=INK, width=2)
+    for cm in range(0, int(top_m * 100) + 1, 10):
+        y = ground - cm / 100 * ppm
+        major = cm % 50 == 0
+        d.line([(x, y), (x + (18 if major else 9), y)], fill=INK, width=2 if major else 1)
+        if major:
+            d.text((x - 8, y), f"{cm / 100:.1f} m", fill=INK, font=fnt, anchor="rm")
+
+
+def board(cfg: dict, pack: Path, root: Path) -> Image.Image:
+    prof = load_profile(root)
+    sheets = {k: load(pack, v) for k, v in cfg["sheets"].items()}
+    ppm = float(cfg["px_per_m"])
+    fl, fs = font(30), font(20)
+    figs = []
+    for f in cfg["figures"]:
+        art, sole_in_art, stature = figure_art(cfg, f, pack, sheets)
+        s = f["height_m"] * ppm / stature            # one uniform scale per figure
+        figs.append((f, scaled(art, s), sole_in_art * s))
+    gap, left = 26, 170
+    W = left + sum(im.width for _, im, _ in figs) + gap * (len(figs) + 1)
+    top_m = 2.1
+    ground = int(110 + top_m * ppm)
+    H1 = ground + 120
+    env = cfg["environment"]
+    eppm = float(env["px_per_m"])
+    tree_m = max(prof["environment"][it["kind"]]["default"] for it in env["items"] if "kind" in it)
+    eground = H1 + 90 + int((tree_m + 0.6) * eppm)
+    H = eground + 110
+    out = Image.new("RGB", (W, H), PAPER)
+    d = ImageDraw.Draw(out)
+    d.text((24, 22), "Character scale board: sole to crown at true scale (metres), shared ground line", fill=INK, font=fl)
+    for m in np.arange(0.5, top_m + 0.01, 0.5):
+        y = ground - m * ppm
+        d.line([(left - 10, y), (W - 20, y)], fill=(222, 210, 190), width=1)
+    ruler(d, left - 40, ground, ppm, top_m, fs)
+    x = left + gap
+    for f, im, sole in figs:
+        y = ground - sole
+        out.paste(im, (int(x), int(round(y))), im)
+        crown = ground - f["height_m"] * ppm
+        d.line([(x, crown), (x + im.width, crown)], fill=(170, 60, 50), width=1)
+        d.text((x + im.width / 2, ground + 14), f["label"], fill=INK, font=fs, anchor="mt")
+        d.text((x + im.width / 2, ground + 40), f"{f['height_m']:.2f} m", fill=(150, 50, 40), font=font(18), anchor="mt")
+        d.text((x + im.width / 2, ground + 64), f["detail"], fill=(110, 90, 70), font=font(14), anchor="mt")
+        x += im.width + gap
+    d.line([(left - 20, ground), (W - 20, ground)], fill=INK, width=3)
+    # ---------- environment comparison
+    d.text((24, H1 + 20), f"Environment comparison at world-scale defaults ({eppm:.0f} px per metre)", fill=INK, font=fl)
+    by_label = {f["label"]: (f, im, sole) for f, im, sole in figs}
+    x = left + gap
+    for it in env["items"]:
+        if "figure" in it:
+            f, im, sole = by_label[it["figure"]]
+            s = eppm / ppm
+            im2 = im.resize((max(1, round(im.width * s)), max(1, round(im.height * s))), Image.LANCZOS)
+            out.paste(im2, (int(x), int(eground - sole * s)), im2)
+            w, label = im2.width, it["label"]
+        else:
+            h_m = prof["environment"][it["kind"]]["default"]
+            label = f"{it['label']} {h_m:g} m"
+            if it.get("outline"):
+                w = int(0.9 * eppm)
+                d.rectangle([x, eground - h_m * eppm, x + w, eground], outline=(120, 80, 50), width=4)
+                d.text((x + w / 2, eground - h_m * eppm / 2), "outline\n(no art yet)", fill=(120, 80, 50), font=font(14), anchor="mm", align="center")
+            else:
+                art = cut(sheets[it["sheet"]], it["box"], key=it.get("key", True))
+                a = art[:, :, 3] > 128
+                ys = np.where(a.any(1))[0]
+                obj = float(it.get("object_px", ys[-1] - ys[0] + 1))
+                base = it["base_y"] - it["box"][1] if "base_y" in it else ys[-1] + 1
+                s = h_m * eppm / obj
+                im2 = scaled(art, s)
+                out.paste(im2, (int(x), int(eground - base * s)), im2)
+                w = im2.width
+        d.text((x + w / 2, eground + 14), label, fill=INK, font=font(16), anchor="mt")
+        x += max(w, d.textlength(label, font=font(16))) + 40
+    for m in range(0, int(tree_m) + 1):
+        y = eground - m * eppm
+        d.line([(left - 40, y), (left - 28, y)], fill=INK, width=2)
+        d.text((left - 48, y), f"{m} m", fill=INK, font=font(16), anchor="rm")
+    d.line([(left - 20, eground), (x, eground)], fill=INK, width=3)
+    d.text((24, H - 40), cfg.get("status", ""), fill=(120, 90, 70), font=font(16))
+    return out
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("config")
+    ap.add_argument("--pack", required=True)
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args(argv)
+    cfg = json.loads(Path(a.config).read_text())
+    board(cfg, Path(a.pack), Path(__file__).resolve().parents[1]).save(a.out)
+    print(a.out)
+
+
+if __name__ == "__main__":
+    main()

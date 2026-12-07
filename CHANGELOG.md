@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.1 — 2026-12-07 (universal physical scale, first runtime slice)
+- `studio/world_scale.py`: metric profiles from `library/world_scale.json`, child height interpolation, character checks (story overrides need `height_reason`) and a ground-plane calibration for painted plates with a metres report and range warnings.
+- `studio/raster_scene.py`: `location.scale`; metric actors (`height_m`) sized by depth; pixel heights refused on calibrated plates; QC `world_scale`.
+- Rigs gain `stature_px`; the asset manifest gains `sex`, `age_family`, `body_type` and `height_m` for the current cast.
+- `projects/v06_world_scale_riverbank`: the v0.6 scene restaged at true scale (actors had been about 0.6× physical size).
+- `tools/scale_board.py` and `library/scale_boards/v06_cast.json`: character scale board and environment comparison.
+- `tests/test_world_scale.py`: 9 tests (146 total).
+
 ## 0.6.0 — 2026-12-07 (character creator, first slice)
 - `studio/raster_rig.py`: drawing substitutions (`swaps`, slots `hand.<side>` and `face`) composited onto the base layer on the same mesh; garment `overlay` parts cut from another SHA-256-checked drawing and fitted by 2 or 3 points; `extends` rig variants; baked `features`; expression faces with per-face eye, brow and mouth calibration; per-eye lid colours sampled from the surrounding skin; `fill_color` with `always`. Separation cache version v11.
 - `studio/cutout.py` and `tools/extract_concept_character.py`: lift one character off a flat-paper concept sheet into a private, hashed cut-out with a provenance record.

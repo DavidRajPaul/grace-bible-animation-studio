@@ -1,0 +1,293 @@
+{
+ "id": "v06_cast",
+ "note": "Character scale board and environment comparison. Coordinates and hashes only; the drawings stay in the private pack. Crown = top of the skull (sole to crown, excluding hair volume, veils and hats), placed by eye. Heights come from library/world_scale.json defaults and ranges, not from the concept sheet's illustrative ruler.",
+ "status": "concept and approved art mixed; scale board is diagnostic, not artistic approval",
+ "px_per_m": 300,
+ "figures": [
+  {
+   "label": "Elisha (approved)",
+   "detail": "older adult man, average",
+   "height_m": 1.68,
+   "source": {
+    "path": "characters/elisha/full.png",
+    "sha256": "1b321900a3ff3032e4277bf73c64588421e2cddab9c8a2af158ec32f39c1d2f1"
+   },
+   "crown_y": 12,
+   "sole_y": 688
+  },
+  {
+   "label": "Woodcutter (approved)",
+   "detail": "adult man, athletic",
+   "height_m": 1.72,
+   "source": {
+    "path": "characters/woodcutter/full.png",
+    "sha256": "bed4818638e665efabb2b605b5c8231f5b9bd5b851f64d7e69e67852a7800ddd"
+   },
+   "crown_y": 25,
+   "sole_y": 656
+  },
+  {
+   "label": "Young villager (rig)",
+   "detail": "young woman, slender",
+   "height_m": 1.6,
+   "source": {
+    "path": "characters/young_villager/full.png",
+    "sha256": "1ecb18261c882e60876f79072fdc8ded9c9f43ba8918623cefa63884ee78aeac"
+   },
+   "crown_y": 65,
+   "sole_y": 920
+  },
+  {
+   "label": "Village mother",
+   "detail": "adult woman, average",
+   "height_m": 1.58,
+   "source": {
+    "path": "characters/village_mother/full.png",
+    "sha256": "4e57c32aa8432c282cb031bbede6652ca9e00f0d4eeda14daeb278d639ed2133"
+   },
+   "crown_y": 20,
+   "sole_y": 882
+  },
+  {
+   "label": "Mature woman",
+   "detail": "older adult woman, slender",
+   "height_m": 1.55,
+   "source": {
+    "path": "characters/mature_woman/full.png",
+    "sha256": "d7a2acc8828967e75041f2b1aec8442c9a441e0e5fd808b7acb45da79dd0d4ed"
+   },
+   "crown_y": 18,
+   "sole_y": 888
+  },
+  {
+   "label": "Young man",
+   "detail": "young adult man, athletic",
+   "height_m": 1.83,
+   "sheet": "lineup",
+   "box": [
+    90,
+    104,
+    272,
+    584
+   ],
+   "crown_y": 118,
+   "sole_y": 580
+  },
+  {
+   "label": "Middle-aged man",
+   "detail": "adult man, broad",
+   "height_m": 1.68,
+   "sheet": "lineup",
+   "box": [
+    268,
+    158,
+    500,
+    584
+   ],
+   "crown_y": 170,
+   "sole_y": 580
+  },
+  {
+   "label": "Elderly man",
+   "detail": "older adult man, slender",
+   "height_m": 1.55,
+   "sheet": "lineup",
+   "box": [
+    492,
+    188,
+    672,
+    584
+   ],
+   "crown_y": 196,
+   "sole_y": 580
+  },
+  {
+   "label": "Young woman",
+   "detail": "young adult woman, slender",
+   "height_m": 1.7,
+   "sheet": "lineup",
+   "box": [
+    676,
+    152,
+    845,
+    584
+   ],
+   "crown_y": 165,
+   "sole_y": 580
+  },
+  {
+   "label": "Adult woman",
+   "detail": "adult woman, fuller",
+   "height_m": 1.6,
+   "sheet": "lineup",
+   "box": [
+    848,
+    176,
+    1042,
+    584
+   ],
+   "crown_y": 190,
+   "sole_y": 580
+  },
+  {
+   "label": "Elderly woman",
+   "detail": "older adult woman, average",
+   "height_m": 1.5,
+   "sheet": "lineup",
+   "box": [
+    1044,
+    214,
+    1232,
+    584
+   ],
+   "crown_y": 228,
+   "sole_y": 580
+  },
+  {
+   "label": "Boy, 10",
+   "detail": "school-age boy",
+   "height_m": 1.38,
+   "sheet": "lineup",
+   "box": [
+    1242,
+    228,
+    1375,
+    584
+   ],
+   "crown_y": 242,
+   "sole_y": 580
+  },
+  {
+   "label": "Girl, 10",
+   "detail": "school-age girl",
+   "height_m": 1.39,
+   "sheet": "lineup",
+   "box": [
+    1402,
+    236,
+    1538,
+    584
+   ],
+   "crown_y": 246,
+   "sole_y": 580
+  },
+  {
+   "label": "Boy, 5",
+   "detail": "preschool boy",
+   "height_m": 1.1,
+   "sheet": "lineup",
+   "box": [
+    1560,
+    304,
+    1684,
+    584
+   ],
+   "crown_y": 318,
+   "sole_y": 580
+  },
+  {
+   "label": "Girl, 5",
+   "detail": "preschool girl",
+   "height_m": 1.09,
+   "sheet": "lineup",
+   "box": [
+    1706,
+    306,
+    1820,
+    584
+   ],
+   "crown_y": 318,
+   "sole_y": 580
+  }
+ ],
+ "sheets": {
+  "lineup": {
+   "path": "concepts/character_lineup_scale_v06.png",
+   "sha256": "79d6fce537cf23686dd885778c5dc35102fc8da9edfc7b497f23bbd6bafdcb6f"
+  },
+  "assets": {
+   "path": "concepts/expanded_asset_concept_sheet.png",
+   "sha256": "7c6ffb0896de4fcfb6c91448cde1bf5db875fa9b794eaa271554e071cb487f58"
+  },
+  "plate": {
+   "path": "environments/river_detail.png",
+   "sha256": "dfc89e5ced733fe71115f1b2a5a4a4ad2517961d43a0d8c22c6fa6eaebc9337e"
+  }
+ },
+ "environment": {
+  "px_per_m": 120,
+  "items": [
+   {
+    "label": "Woodcutter 1.72 m",
+    "figure": "Woodcutter (approved)"
+   },
+   {
+    "label": "Girl, 5: 1.09 m",
+    "figure": "Girl, 5"
+   },
+   {
+    "label": "tall grass",
+    "kind": "tall_grass",
+    "sheet": "assets",
+    "box": [
+     1086,
+     672,
+     1130,
+     708
+    ]
+   },
+   {
+    "label": "low bush",
+    "kind": "low_bush",
+    "sheet": "assets",
+    "box": [
+     966,
+     672,
+     1016,
+     712
+    ]
+   },
+   {
+    "label": "flowers",
+    "kind": "flowers",
+    "sheet": "assets",
+    "box": [
+     928,
+     712,
+     978,
+     754
+    ]
+   },
+   {
+    "label": "doorway",
+    "kind": "door",
+    "outline": true
+   },
+   {
+    "label": "tent (plate crop)",
+    "kind": "tent",
+    "sheet": "plate",
+    "box": [
+     604,
+     92,
+     778,
+     226
+    ],
+    "key": false,
+    "object_px": 118,
+    "base_y": 222
+   },
+   {
+    "label": "small tree",
+    "kind": "small_tree",
+    "sheet": "assets",
+    "box": [
+     836,
+     664,
+     927,
+     756
+    ]
+   }
+  ]
+ }
+}

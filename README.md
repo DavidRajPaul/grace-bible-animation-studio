@@ -12,7 +12,7 @@ The [v0.6 maintainer handoff](documentation/V06_HANDOFF.md) records session reco
 
 ## Character and environment scale
 
-The [world-scale standard](documentation/WORLD_SCALE.md) and `library/world_scale.json` define consistent metric heights, age-appropriate child designs, body-build variation, environment dimensions and story overrides. This is a required art contract; renderer integration remains pending.
+The [world-scale standard](documentation/WORLD_SCALE.md) and `library/world_scale.json` define consistent metric heights, age-appropriate child designs, body-build variation, environment dimensions and story overrides. This is a required art contract. Since 0.6 the raster renderer calibrates painted plates with a ground-plane projection, places metric actors (`height_m`) and reports the plate's elements in metres with out-of-range warnings. `python -m tools.scale_board` renders a character scale board and an environment comparison from the private art.
 
 ## Animation production standard
 

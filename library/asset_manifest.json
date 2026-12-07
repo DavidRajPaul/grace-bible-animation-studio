@@ -95,6 +95,7 @@
  },
  "characters": {
   "elisha": {
+   "sex": "male", "age_family": "older_adult", "body_type": "average", "height_m": 1.68,
    "rig": "library/raster_rigs/elisha.json",
    "body": "elisha_robed_front_v1",
    "head": "elisha_bald_bearded_v1",
@@ -176,6 +177,7 @@
    "expressions": []
   },
   "woodcutter": {
+   "sex": "male", "age_family": "adult", "body_type": "athletic", "height_m": 1.72,
    "rig": "library/raster_rigs/woodcutter.json",
    "body": "worker_tunic_3q_right_v1",
    "head": "woodcutter_curly_bearded_v1",
@@ -230,6 +232,7 @@
    ]
   },
   "young_villager": {
+   "sex": "female", "age_family": "young_adult", "body_type": "slender", "height_m": 1.6,
    "rig": "library/raster_rigs/young_villager.json",
    "body": "woman_dress_3q_right_v1",
    "head": "woman_veiled_braid_v1",
@@ -294,6 +297,7 @@
    "status": "concept art, pending approval"
   },
   "young_villager_shawl": {
+   "sex": "female", "age_family": "young_adult", "body_type": "slender", "height_m": 1.6,
    "rig": "library/raster_rigs/young_villager_shawl.json",
    "body": "woman_dress_3q_right_v1",
    "head": "woman_veiled_braid_v1",
@@ -373,6 +377,7 @@
    "variant_of": "young_villager"
   },
   "young_villager_almond": {
+   "sex": "female", "age_family": "young_adult", "body_type": "slender", "height_m": 1.6,
    "rig": "library/raster_rigs/young_villager_almond.json",
    "body": "woman_dress_3q_right_v1",
    "head": "woman_veiled_braid_v1",

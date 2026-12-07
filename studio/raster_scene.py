@@ -35,6 +35,7 @@ from .raster_rig import FaceState, RasterCharacter, affine, apply, compose, load
 from .painted_clips import check_retarget, clamp_to_limits, clip_channels, clip_face, merge_step_track, merged_clip_tracks, retarget_clips
 from .secondary import chains_from_manifest, simulate
 from .wind import Wind
+from .world_scale import GroundScale, check_character, load_profile
 from .validation import ManifestError, require, number, pair
 
 LEAD = 0.04          # mouth shapes lead the sound slightly
@@ -282,6 +283,7 @@ class Scene:
         for aid, a in self.actors.items():
             if self.lib is not None and a["rig"].id in self.lib.d.get("characters", {}):
                 self.lib.check_rig(a["rig"].id, a["rig"].m)
+        self._apply_world_scale()
         self.acting = {aid: dict(ch) for aid, ch in p.get("acting", {}).items()}
         self.clips: dict[str, list] = {}
         self.limits: dict[str, dict] = {}   # actors with clips: calibrated range guarding the final pose
@@ -503,6 +505,47 @@ class Scene:
             t += rng.uniform(2.2, 4.8)
         extra = self.p["actors"][aid].get("blinks", [])
         return sorted(out + list(extra))
+
+    def _apply_world_scale(self):
+        """Metric actors on a calibrated plate: screen height follows from height_m and where the feet stand.
+        A plan either calibrates its location (``location.scale``) and gives physical heights, or uses the legacy
+        pixel ``height`` everywhere; mixing them is refused so a scene cannot be half calibrated."""
+        spec = self.p["location"].get("scale")
+        self.scale_report = None
+        if spec is None:
+            for aid, a in self.actors.items():
+                require("height_m" not in a, f"actor {aid}: height_m needs a calibrated location (location.scale)")
+                require(number(a.get("height")), f"actor {aid}: height (px) required without location.scale")
+            return
+        prof = load_profile(self.root)
+        self.ground = GroundScale(spec, prof)
+        rep = self.ground.report()
+        rep["actors"] = {}
+        for aid, a in self.actors.items():
+            require("height" not in a, f"actor {aid}: on a calibrated location give height_m (metres), not a pixel height")
+            rig = a["rig"]
+            rec = {}
+            if self.lib is not None and rig.id in self.lib.d.get("characters", {}):
+                c = self.lib.character(rig.id)
+                rec = {k: c[k] for k in ("sex", "age_family", "age", "body_type", "height_m", "height_reason") if k in c}
+            if "height_m" in a:   # a scene may only change a character's identity height as an explicit story override
+                if "height_m" in rec and abs(float(a["height_m"]) - float(rec["height_m"])) > 1e-6:
+                    require(isinstance(a.get("height_reason"), str) and a["height_reason"].strip(),
+                            f"actor {aid}: height_m {a['height_m']} differs from {rig.id}'s {rec['height_m']} m; give height_reason")
+                rec["height_m"] = a["height_m"]
+                if "height_reason" in a:
+                    rec["height_reason"] = a["height_reason"]
+            require("height_m" in rec, f"actor {aid}: no physical height (height_m) for {rig.id} in the asset manifest or plan")
+            rep["warnings"] += check_character(prof, aid, rec)
+            stature = float(rig.m.get("stature_px", rig.height_px))
+            require(0 < stature <= rig.height_px * 1.05, f"{rig.id}: stature_px must be positive and within the drawing")
+            ppm = self.ground.px_per_m(float(a["y"]))
+            a["height"] = float(rec["height_m"]) * ppm * rig.height_px / stature
+            rep["actors"][aid] = {"rig": rig.id, "height_m": float(rec["height_m"]), "ground_y": a["y"], "px_per_m": round(ppm, 3),
+                                  "stature_px": round(float(rec["height_m"]) * ppm, 2), "drawing_px": round(a["height"], 2)}
+            if "stature_px" not in rig.m:
+                rep["warnings"].append(f"{rig.id}: no stature_px (sole to crown); using the full drawing height")
+        self.scale_report = rep
 
     def channels(self, aid: str, t: float, secondary: bool = True, face: bool = True) -> tuple[dict, FaceState, float]:
         a = self.actors[aid]
@@ -991,6 +1034,7 @@ def qc(scene: Scene, out: Path) -> dict:
         "lip_sync": lips,
         "max_root_motion_art_px": feet,
         "secondary_motion": scene.secondary_stats,
+        "world_scale": scene.scale_report,
         "pose_limit_frames": {aid: {c: len(fr) for c, fr in hits.items()} for aid, hits in scene.limit_hits.items()},
         "wind": scene.p.get("wind"),
         "props": props,
