@@ -113,3 +113,8 @@ Open in 0.4:
 ## ChatGPT review of painted-art acceptance (PR #4)
 
 The supplied mobile copy decoded all 420 frames (14.0 s, 30 fps, 512×910); measured −16.2 LUFS and −2.0 dBTP. Five cut boundaries at 1.8, 4.7, 6.6, 9.3, 10.7 s. The painted art is a substantial improvement, but fixed feet and smiles, awkward framing/cropped staff and hands, limited body gestures, painted-in fabric and hair, and unclear weight transfer still prevent production approval. Original HD source and WAV/cues were not independently verified; no listening test. Review fixes harden texture cache identity, shot coverage, render output and missing voice guard. Tests are synthetic; actual approved-art re-render required for visual acceptance.
+
+## Found while building 0.5 (secondary motion)
+- The pack's `head.png` mask contains the woodcutter's headband tails, and its `gesture_arm.png` for Elisha covers the top of the shawl. Moving cloth therefore has to be lifted out (`cut_from`, `subtract`), and the paint under it has to be rebuilt.
+- The 0.4 under-body inpaint used the pixels of the removed part (and white transparent background) as sources. A swinging shawl then revealed red or white smears. Fixed for rigs with moving cloth (`hide_source`, `fill_color`). Existing 0.4 rigs without cloth layers keep their previous separation.
+- Open: the tails show faint ink remnants beyond about 30°. Tail B exceeded its 40° soft limit in the gust (max 47.7°, inside the hard guard). Angle limits are not true collision.

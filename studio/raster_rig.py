@@ -131,18 +131,19 @@ class FaceState:
     smile: float = 0.0        # mouth corners: -1 down .. +1 up
     mouth: dict = field(default_factory=lambda: dict(zip(MOUTH_KEYS, VISEMES["X"])))
     art_mouth: bool = False   # show the approved drawing's own mouth (only when silent)
+    squint: float = 0.0       # lower lids rise (cheeks pushed up by a smile, or narrowing in thought)
 
     def key(self):
         q = lambda v, s=0.05: round(v / s) * s
         m = tuple(q(self.mouth[k]) for k in MOUTH_KEYS)
         return (q(self.blink, 0.125), q(self.gaze[0], 0.1), q(self.gaze[1], 0.1), q(self.worry, 0.1), q(self.raise_, 0.1),
-                q(self.smile, 0.1), m, self.art_mouth)
+                q(self.smile, 0.1), m, self.art_mouth, q(self.squint, 0.1))
 
     def quantized(self) -> "FaceState":
         """The state the cache key stands for. Painting from it (not from the first exact state seen)
         keeps every frame independent of render order and worker cache history."""
-        b, gx, gy, w, r, sm, m, art = self.key()
-        return FaceState(b, (gx, gy), w, r, sm, dict(zip(MOUTH_KEYS, m)), art)
+        b, gx, gy, w, r, sm, m, art, sq = self.key()
+        return FaceState(b, (gx, gy), w, r, sm, dict(zip(MOUTH_KEYS, m)), art, sq)
 
 
 def mouth_for(viseme: str, prev: str | None = None, u: float = 1.0) -> dict:
@@ -190,7 +191,7 @@ class RasterCharacter:
         self.foot = np.asarray(manifest["foot"], np.float32)
         self.height_px = float(manifest["height_px"])
         self.sockets = {n: (s["bone"], np.asarray(s["at"], np.float32), float(s.get("angle", 0))) for n, s in manifest.get("sockets", {}).items()}
-        key = hashlib.sha256((json.dumps(manifest, sort_keys=True) + digest + texture_digest + str(k) + "v5").encode()).hexdigest()[:16]
+        key = hashlib.sha256((json.dumps(manifest, sort_keys=True) + digest + texture_digest + str(k) + "v9").encode()).hexdigest()[:16]
         cache = Path(cache_dir) / f"{self.id}-{key}.npz" if cache_dir else None
         layers = None
         if cache is not None and cache.is_file():
@@ -252,7 +253,22 @@ class RasterCharacter:
                 m = m * (1 - _poly_mask((H, W), spec["clip"], k))
             if "add" in spec:
                 m = np.maximum(m, _poly_mask((H, W), spec["add"], k) * (full_a > 0.5))
+            if "select" in spec:   # keep only light cloth (plus its ink outline) inside the polygon, e.g. tails over dark hair
+                sel = spec["select"]
+                luma = tex[:, :, :3].astype(np.float32) @ np.float32([0.299, 0.587, 0.114])
+                light = (luma >= float(sel.get("min_luma", 150))).astype(np.uint8)
+                g = int(2 * float(sel.get("grow", 2)) * k) | 1
+                light = cv2.dilate(light, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (g, g))).astype(np.float32)
+                for poly in sel.get("always", []):
+                    light = np.maximum(light, _poly_mask((H, W), [poly], k))
+                m = m * light
+            for other in spec.get("subtract", []):   # e.g. a shawl panel tucked under a sleeve layer
+                require(other in masks, f"{self.id}: part {spec['name']} subtracts {other}, which must be listed before it")
+                m = m * (1 - masks[other])
             masks[spec["name"]] = np.minimum(m, full_a)
+            for other in spec.get("cut_from", []):   # this layer is lifted out of an earlier layer (tails out of the head)
+                require(other in masks, f"{self.id}: part {spec['name']} cuts from {other}, which must be listed before it")
+                masks[other] = masks[other] * (masks[spec["name"]] < 0.5)
         out = {}
         removed = np.zeros((H, W), np.float32)
         for n, m in masks.items():
@@ -270,9 +286,17 @@ class RasterCharacter:
         hole = cut & (fill > 0.5)
         body_a = np.maximum(body_a, fill * cut)
         rgb = tex[:, :, :3].copy()
+        # Pixels of 'hide_source' layers (cloth that moves) must not bleed into what is rebuilt under them.
+        hidden = np.zeros((H, W), bool)
+        for spec in self.m["parts"]:
+            if spec.get("hide_source") and spec["name"] in masks:
+                hidden |= masks[spec["name"]] > 0.02
         if hole.any():
             known = (body_a > 0.9) & ~hole
-            inpaint_mask = (hole & ~known).astype(np.uint8) * 255
+            unknown = (hole & ~known) | (hidden & cut & ~known)
+            if hidden.any():   # with moving cloth layers, never pull empty-background colour into rebuilt paint
+                unknown |= full_a < 0.5
+            inpaint_mask = unknown.astype(np.uint8) * 255
             inpaint_mask = cv2.dilate(inpaint_mask, np.ones((3, 3), np.uint8))
             # Inpaint at reduced scale for speed, then upsample the fill only.
             s = max(1, k // 2)
@@ -280,8 +304,17 @@ class RasterCharacter:
             sm = cv2.resize(inpaint_mask, (W // s, H // s), interpolation=cv2.INTER_NEAREST)
             filled = cv2.inpaint(small, sm, 4, cv2.INPAINT_TELEA)
             filled = cv2.resize(filled, (W, H), interpolation=cv2.INTER_CUBIC)
-            sel = inpaint_mask > 0
+            sel = (inpaint_mask > 0) & (hole | ~hidden)
             rgb[sel] = filled[sel]
+            # Painted-under colour for large hidden areas (cloth over a robe): a flat shade with the
+            # neighbouring paint's soft variation reads better than a long inpaint smear.
+            for fc in body_spec.get("fill_color", []):
+                reg = (_poly_mask((H, W), fc["polygons"], k) > 0.5) & hole & hidden
+                if reg.any():
+                    col = np.asarray(fc["rgb"], np.float32)
+                    shade = cv2.GaussianBlur(rgb.astype(np.float32).mean(2), (0, 0), 6 * k)
+                    shade = (shade - shade[reg].mean()) * 0.15
+                    rgb[reg] = np.clip(col[None, :] + shade[reg][:, None], 0, 255).astype(np.uint8)
             # Ink the new silhouette edge where the reconstructed body meets empty space.
             ink = np.asarray(body_spec.get("ink", [58, 34, 24]), np.uint8)
             edge = cv2.morphologyEx((body_a > 0.5).astype(np.uint8), cv2.MORPH_GRADIENT,
@@ -290,8 +323,29 @@ class RasterCharacter:
             rgb[new_edge] = ink
             body_a[new_edge] = 1.0
         out["body"] = np.dstack([rgb, np.uint8(np.round(body_a * 255))])
-        for n, m in masks.items():
-            out[n] = np.dstack([tex[:, :, :3], np.uint8(np.round(m * 255))])
+        lifted = {}   # part -> mask of what later layers lifted out of it
+        for spec in self.m["parts"]:
+            for other in spec.get("cut_from", []):
+                lifted[other] = np.maximum(lifted.get(other, np.zeros((H, W), np.float32)), masks[spec["name"]])
+        for spec in self.m["parts"]:
+            n = spec["name"]
+            if n == "body":
+                continue
+            m = masks[n]
+            prgb = tex[:, :, :3]
+            if spec.get("fill") and n in lifted:
+                # rebuild what a lifted layer was covering (hair under a headband tail) from this part's own paint
+                region = (_poly_mask((H, W), spec["fill"], k) > 0.5) & (lifted[n] > 0.02)
+                if region.any():
+                    src_mask = (region | (lifted[n] > 0.02) | (full_a < 0.5)).astype(np.uint8) * 255
+                    s = max(1, k // 2)
+                    small = cv2.resize(tex[:, :, :3], (W // s, H // s), interpolation=cv2.INTER_AREA)
+                    sm = cv2.resize(src_mask, (W // s, H // s), interpolation=cv2.INTER_NEAREST)
+                    filled = cv2.resize(cv2.inpaint(small, sm, 4, cv2.INPAINT_TELEA), (W, H), interpolation=cv2.INTER_CUBIC)
+                    prgb = prgb.copy()
+                    prgb[region] = filled[region]
+                    m = np.where(region, 1.0, m)
+            out[n] = np.dstack([prgb, np.uint8(np.round(m * 255))])
         return out
 
     def _build_part(self, spec: dict, rgba: np.ndarray) -> Part:
@@ -462,6 +516,23 @@ class RasterCharacter:
                 ps = cv2.warpAffine(e["pupil"], M, (ww, hh))[:, :, None] * inner[:, :, None]
                 pc = cv2.warpAffine(src, M, (ww, hh))
                 img = img * (1 - ps) + pc * ps
+            # lower lid (squint): skin rises from below with a soft lid line, pupils stay visible
+            if st.squint > 0.05 and st.blink < 0.9:
+                top, bot = e["top"], e["bot"]
+                rise = bot - (bot - top) * min(0.45, 0.45 * st.squint)
+                cx = (e["left"] + e["right"]) / 2
+                half = max(1.0, (e["right"] - e["left"]) / 2)
+                yy = np.arange(img.shape[0])[:, None]
+                xs = np.arange(img.shape[1])[None, :]
+                curve = rise + (((xs - cx) / half) ** 2).clip(0, 1) * (bot - top) * 0.10
+                lid = (yy >= curve) & (e["lidzone"] > 0)
+                lid = cv2.GaussianBlur(lid.astype(np.float32), (0, 0), 0.5 * k / 2 + 0.3)[:, :, None]
+                img = img * (1 - lid) + F["skin"] * lid
+                pts = [(x, rise + (((x - cx) / half) ** 2) * (bot - top) * 0.10)
+                       for x in range(int(e["left"] + 0.15 * half), int(e["right"] - 0.15 * half) + 1, max(1, k))]
+                if len(pts) > 1:
+                    lay = _aa_line(img.shape[:2], pts, 0.9 * k)[:, :, None] * 0.55
+                    img = img * (1 - lay) + F["ink"] * lay
             # eyelid
             if st.blink > 0.02:
                 top, bot = e["top"], e["bot"]

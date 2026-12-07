@@ -48,7 +48,11 @@ python -m studio render projects/riverside_demo/project.json ... --frames 2,10,3
 
 The approved art stays in a private asset pack outside Git. Rig manifests in `library/raster_rigs/` hold only coordinates and SHA-256 hashes, and refuse to rig a drawing that does not match. See [documentation/RASTER_RIGS.md](documentation/RASTER_RIGS.md) for the commands, the optional 4× upscale step and known limits.
 
+Secondary motion (0.5) adds a shared scene wind, anchored cloth and hair chains, depth planes for parallax, eye-line targets, weight shifts and manifest hand poses. It is deterministic. See [documentation/SECONDARY_MOTION.md](documentation/SECONDARY_MOTION.md) and the minimal asset manifest in `library/asset_manifest.json`.
+
 ```sh
+python -m studio.raster_scene projects/axe_head_secondary/scene.json --pack PACK/assets --derived PACK/x4 \
+  --kokoro kokoro-v1.0.onnx --voices voices-v1.0.bin --rhubarb rhubarb --out previews/axe_head_secondary_1080x1920.mp4
 python -m studio.raster_scene projects/axe_head_acceptance/scene.json --pack PACK/assets --derived PACK/x4 \
   --kokoro kokoro-v1.0.onnx --voices voices-v1.0.bin --rhubarb rhubarb --out previews/axe_head_acceptance_1080x1920.mp4
 ```
@@ -93,7 +97,7 @@ With the privately supplied asset pack extracted under `assets/`, run `python to
 | `assets/` | Separately licensed reference art, character layers, environments, props, voice takes |
 | `studio/` | Generic engine: rig, motion, performance, environment, props, compiler, voice, audio, render |
 | `library/` | Reusable characters, clips, locations, props and the verb lexicon (original MIT test content); `raster_rigs/` holds coordinate-only rig manifests for private approved art |
-| `projects/` | Project manifests, scripts and shot plans (`riverside_demo` engine demo, `axe_head_acceptance` approved-art scene) |
+| `projects/` | Project manifests, scripts and shot plans (`riverside_demo` engine demo, `axe_head_acceptance` and `axe_head_secondary` approved-art scenes) |
 | `rigs/` | v0.2 pilot actor masks and joint coordinates |
 | `episodes/` | Scene definitions, dialogue, voice profiles; pilot fixture only |
 | `rendering/` | Asset preparation, validation, timing, voice and raster compositor |
@@ -105,9 +109,9 @@ With the privately supplied asset pack extracted under `assets/`, run `python to
 
 ## Development priorities
 
-1. Render the approved pilot characters on the new rig. This needs the asset pack and limb-separated layers.
-2. Human listening review of the Kokoro voices and a frame-accurate lip-sync review.
-3. Path avoidance, turnaround drawings, hand poses, more clips (run, sit, carry), and richer camera grammar.
+1. Owner review of the 0.5 acceptance scene (secondary motion, eye lines, coverage), including listening to the Kokoro voices and a frame-accurate lip-sync review.
+2. Drawn substitutions where deformation is not enough: grip and pointing hands, a turned head, and walking or crouching poses.
+3. Once the acceptance scene passes, complete the full first episode rather than more technical demonstrations.
 4. Faster rendering (layer caching, GPU or Skia), thumbnails, and release approval workflow.
 
 ## Contributing (humans and AI agents)

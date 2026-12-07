@@ -1,0 +1,190 @@
+{
+ "version": 1,
+ "style": "grace_colorful_cartoon_v1",
+ "note": "Minimal manifest for the assets the current episode needs. Art stays in the private pack; this file records families, sockets, layers, materials and motion profiles only. See documentation/ASSET_LIBRARY.md.",
+ "materials": {
+  "wool_heavy": {
+   "freq_hz": 0.95,
+   "damping": 0.42,
+   "wind_deg": 3.4,
+   "inertia": 0.8,
+   "follow": 0.75,
+   "coupling": 0.45,
+   "note": "Elisha's shawl: thick woven wool with fringe. Lags, small amplitude, settles quickly."
+  },
+  "linen_light": {
+   "freq_hz": 1.7,
+   "damping": 0.22,
+   "wind_deg": 14.0,
+   "inertia": 1.3,
+   "follow": 0.85,
+   "coupling": 0.6,
+   "note": "Headband tails: thin linen strip. Moves most, flutters, delays behind the head."
+  },
+  "hair_soft": {
+   "freq_hz": 1.4,
+   "damping": 0.55,
+   "wind_deg": 0.9,
+   "inertia": 0.5,
+   "follow": 0.3,
+   "coupling": 0.3,
+   "note": "Loose hair locks. Very small, so the head never looks like it wobbles."
+  }
+ },
+ "families": {
+  "body": {
+   "elisha_robed_front_v1": {
+    "view": "front",
+    "facing": "camera, eyes free",
+    "locked": [
+     "proportions",
+     "palette",
+     "staff_side"
+    ]
+   },
+   "worker_tunic_3q_right_v1": {
+    "view": "three_quarter_right",
+    "facing": "screen right",
+    "locked": [
+     "proportions",
+     "palette",
+     "vest"
+    ]
+   }
+  },
+  "head": {
+   "elisha_bald_bearded_v1": {
+    "body": "elisha_robed_front_v1"
+   },
+   "woodcutter_curly_bearded_v1": {
+    "body": "worker_tunic_3q_right_v1"
+   }
+  }
+ },
+ "characters": {
+  "elisha": {
+   "rig": "library/raster_rigs/elisha.json",
+   "body": "elisha_robed_front_v1",
+   "head": "elisha_bald_bearded_v1",
+   "costume": {
+    "shawl": {
+     "family": "elisha_robed_front_v1",
+     "parts": [
+      "shawl_l",
+      "shawl_r"
+     ],
+     "chains": [
+      "shawl_l",
+      "shawl_r"
+     ],
+     "attach": "chest",
+     "material": "wool_heavy",
+     "source": "cut from the approved full drawing"
+    },
+    "hair_locks": {
+     "family": "elisha_bald_bearded_v1",
+     "parts": [
+      "head"
+     ],
+     "chains": [
+      "hair_l",
+      "hair_r"
+     ],
+     "attach": "head",
+     "material": "hair_soft",
+     "source": "deformation inside the head layer"
+    }
+   },
+   "features": {
+    "eyes": "painted (pupil shift, lids)",
+    "brows": "painted (lift, rotate)",
+    "mouth": "procedural chart in the character's line style",
+    "nose": "painted into the head"
+   },
+   "sockets": [
+    "palm_r",
+    "staff_hand"
+   ],
+   "hands": {
+    "r": {
+     "open": {
+      "kind": "art",
+      "channels": {
+       "fingers_r.rot": 0
+      }
+     },
+     "relaxed": {
+      "kind": "deform",
+      "channels": {
+       "fingers_r.rot": 13,
+       "wrist_r.rot": 4
+      }
+     },
+     "curl": {
+      "kind": "deform",
+      "channels": {
+       "fingers_r.rot": 30,
+       "wrist_r.rot": 6
+      }
+     },
+     "grip": {
+      "kind": "missing",
+      "note": "a closed grip needs a drawn substitution; mesh bending cannot fold fingers around an object"
+     },
+     "point": {
+      "kind": "missing",
+      "note": "needs a drawn pointing hand"
+     }
+    }
+   }
+  },
+  "woodcutter": {
+   "rig": "library/raster_rigs/woodcutter.json",
+   "body": "worker_tunic_3q_right_v1",
+   "head": "woodcutter_curly_bearded_v1",
+   "costume": {
+    "headband_tails": {
+     "family": "woodcutter_curly_bearded_v1",
+     "parts": [
+      "tails"
+     ],
+     "chains": [
+      "tail_a",
+      "tail_b"
+     ],
+     "attach": "head",
+     "material": "linen_light",
+     "source": "cut from the approved full drawing"
+    }
+   },
+   "features": {
+    "eyes": "painted (pupil shift, lids)",
+    "brows": "painted (lift, rotate)",
+    "mouth": "procedural chart in the character's line style",
+    "nose": "painted into the head"
+   },
+   "sockets": [
+    "palm_r",
+    "palm_l"
+   ],
+   "hands": {
+    "r": {
+     "relaxed": {
+      "kind": "art",
+      "channels": {}
+     },
+     "point": {
+      "kind": "missing",
+      "note": "needs a drawn pointing hand"
+     }
+    },
+    "l": {
+     "relaxed": {
+      "kind": "art",
+      "channels": {}
+     }
+    }
+   }
+  }
+ }
+}

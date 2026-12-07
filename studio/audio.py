@@ -42,7 +42,7 @@ def _noise(rng, n, lo, hi):
     return s / (np.std(s) + 1e-9)
 
 
-def ambience(duration: float, params: dict, seed: int = 1) -> np.ndarray:
+def ambience(duration: float, params: dict, seed: int = 1, wind_env: np.ndarray | None = None) -> np.ndarray:
     """Location bed: wind, water babble and occasional birds, scaled by manifest params (0..1)."""
     n = int(round(duration * SR))
     t = np.arange(n) / SR
@@ -51,6 +51,8 @@ def ambience(duration: float, params: dict, seed: int = 1) -> np.ndarray:
     wind = float(params.get("wind", 0.0))
     if wind > 0:
         gust = 0.6 + 0.4 * np.sin(2 * np.pi * t / 7.3 + 1.0) * np.sin(2 * np.pi * t / 3.1)
+        if wind_env is not None:      # a scene wind controller drives the gusts instead
+            gust = 0.35 + 1.1 * np.clip(np.asarray(wind_env, np.float64)[:n], 0, 1.6)
         out += 0.020 * wind * _noise(rng, n, 120, 900) * gust
     water = float(params.get("water", 0.0))
     if water > 0:
@@ -91,10 +93,10 @@ def splash(rng, size: float = 1.0) -> np.ndarray:
 
 
 def mix_scene(duration: float, dialogue: list[dict], location_ambience: dict, footsteps: list[float],
-              splashes: list[float], seed: int, fade: float = 0.4) -> np.ndarray:
+              splashes: list[float], seed: int, fade: float = 0.4, wind_env: np.ndarray | None = None) -> np.ndarray:
     n = int(round(duration * SR))
     rng = np.random.default_rng(seed)
-    bed = ambience(duration, location_ambience, seed)
+    bed = ambience(duration, location_ambience, seed, wind_env)
     fx = np.zeros(n)
     for t in footsteps:
         j = int(t * SR)
