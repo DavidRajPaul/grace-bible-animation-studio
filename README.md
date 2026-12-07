@@ -10,6 +10,10 @@ The [painted asset catalog](documentation/PAINTED_CATALOG.md) resolves a structu
 
 The [v0.6 maintainer handoff](documentation/V06_HANDOFF.md) records session recovery, the private asset inventory and acceptance milestones. The checksum index is `library/private_art_index.json`. The four female concepts and their silent 10-second motion study are diagnostic artwork, not calibrated rigs.
 
+## Character and environment scale
+
+The [world-scale standard](documentation/WORLD_SCALE.md) and `library/world_scale.json` define consistent metric heights, age-appropriate child designs, body-build variation, environment dimensions and story overrides. This is a required art contract; renderer integration remains pending.
+
 ## Animation production standard
 
 See [Modular artwork and secondary motion](documentation/ASSET_LIBRARY.md) for the incremental asset-library design. The v0.5 shared wind and secondary motion are implemented; the v0.6 catalog and new character artwork are under review.
