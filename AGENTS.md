@@ -1,6 +1,6 @@
 # Working agreement for AI and human contributors
 
-- Read README, documentation/STATUS.md, documentation/AUDIT.md, documentation/ANIMATION_STANDARD.md and CHANGELOG.md before editing.
+- Read README, documentation/STATUS.md, documentation/AUDIT.md, documentation/ANIMATION_STANDARD.md, documentation/ASSET_LIBRARY.md and CHANGELOG.md before editing.
 - Keep this project isolated from production rendering and publishing workflows. Never commit credentials, personal data, private assets, model weights or generated videos.
 - Start with a scoped issue, create a branch from main, keep commits reviewable, and open a PR. Never merge changes solely because a model asserts they work.
 - Preserve character identity and script accuracy. Separate world-space staging from camera and speaker state. Only speaking actors receive speech visemes. Natural motion and fixed foot anchors are independent of audio.
