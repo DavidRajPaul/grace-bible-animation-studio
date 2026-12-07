@@ -106,3 +106,7 @@ Open in 0.4:
 - plain inpainting under parts;
 - the hand-authored shot plan;
 - no human approval.
+
+## ChatGPT review of painted-art acceptance (PR #4)
+
+The supplied mobile copy decoded all 420 frames (14.0 s, 30 fps, 512×910); measured −16.2 LUFS and −2.0 dBTP. Five cut boundaries at 1.8, 4.7, 6.6, 9.3, 10.7 s. The painted art is a substantial improvement, but fixed feet and smiles, awkward framing/cropped staff and hands, limited body gestures, painted-in fabric and hair, and unclear weight transfer still prevent production approval. Original HD source and WAV/cues were not independently verified; no listening test. Review fixes harden texture cache identity, shot coverage, render output and missing voice guard. Tests are synthetic; actual approved-art re-render required for visual acceptance.
