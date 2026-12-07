@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.2 — 2026-12-07 (facial-defect pass)
+- `studio/cutout.py`: `defringe()` removes white matte and enclosed paper slivers at a cut-out's silhouette; applied to every rig texture (opt out with `"defringe": false`).
+- `studio/raster_rig.py`: mouth `"fill": "beard"` (rebuild the erased mouth from the surrounding beard); eye gaze repaints the old pupil and rim with the eye's own sclera, clips the moved pupil to the eyeball and re-composites the outline; per-eye `gaze` factor; lids from inpainted skin limited to the eye; swap `"fit": "similarity"` (least squares, 2 to 8 points, no shear); face swaps clipped to the head silhouette; swap `speech` controls and `speaking_face()` (one mouth at a time); brow `clip` outline; body `under_soft_edge`. Separation cache v16.
+- Rigs: woodcutter (mouth erase and beard fill, refitted worry, shock and joy, far-eye gaze 0.4), Elisha (beard fill), young villager (brow clips, head soft edge).
+- `tools/face_board.py`: facial quality board and enlarged crop sheet at native resolution.
+- `tests/test_face_quality.py`: 16 tests (alpha and transparent edges, similarity alignment, silhouette overlap, gaze remnant, lid colour, mouth erase, duplicate mouths, speech validation, cache consistency, soft-edge opt-in). Total 153.
+
 ## 0.6.0 — 2026-12-07 (character creator, first slice)
 - `studio/raster_rig.py`: drawing substitutions (`swaps`, slots `hand.<side>` and `face`) composited onto the base layer on the same mesh; garment `overlay` parts cut from another SHA-256-checked drawing and fitted by 2 or 3 points; `extends` rig variants; baked `features`; expression faces with per-face eye, brow and mouth calibration; per-eye lid colours sampled from the surrounding skin; `fill_color` with `always`. Separation cache version v11.
 - `studio/cutout.py` and `tools/extract_concept_character.py`: lift one character off a flat-paper concept sheet into a private, hashed cut-out with a provenance record.

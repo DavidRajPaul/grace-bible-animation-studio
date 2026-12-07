@@ -11,7 +11,8 @@ Showcase QC: decode passed; −16.2 LUFS, −1.9 dBTP; lip cues 70/70 (villager)
 | Female rig from concept art (young villager): veil and braid chains, painted face acting | **Implemented, rendered** | Concept art, not approved. No legs. Screen-left arm limited |
 | Garment shape substitution (shawl from another drawing, own layers and chains) | **Implemented, rendered** | Affine 3-point fit. Lower shawl panel omitted |
 | Facial variation (almond eyes, brows, nose baked from another drawing) | **Implemented, rendered (lineup)** | Modest change. Slight hair smudge above one brow |
-| Drawing substitutions: Elisha pointing hand; woodcutter worry, shock and joy faces | **Implemented, rendered** | Drawn mouths only while silent. Grip and stick contact unchanged |
+| Drawing substitutions: Elisha pointing hand; woodcutter worry, shock and joy faces | **Implemented, rendered** | Drawn mouths only while silent; speaking switches to the base face with matching controls (one mouth). Grip and stick contact unchanged |
+| Facial quality pass: no white fringes, clean beard mouth, gaze and lids without remnants, unsheared laughs | **Implemented, tested, rendered** | `tools/face_board.py` boards and crops; 16 regression tests. Far-eye gaze limited; drawn faces slightly lighter skin |
 | Skeleton contract `painted_biped_v1` and retargeted additive clips | **Implemented, rendered** | Six clips. `walk_cycle` refused on every rig (no legs) |
 | World-scale-correct vegetation and foreground occlusion on the riverbank plate | Open | Plants read oversized in wide shots (PR 7 review) |
 | Script-to-recipe integration | Not started | P2 |

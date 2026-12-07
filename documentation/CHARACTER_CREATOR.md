@@ -84,10 +84,13 @@ Substitutions come from the **approved reference sheet** (`reference_sheet.png`,
 - **Elisha `point_up_r`.** The pointing "emphasis" hand is placed at his wrist along the forearm. In
   the rest pose it points toward the water. With the forearm raised, it points up. The asset manifest
   hand pose `point` (kind `art`) selects it, and the open hand drawn under it is erased.
-- **Woodcutter `worry`, `shock` and `joy`.** Drawn expression faces are fitted at both eyes and the mouth,
-  inside a feathered face region below the headband. They carry `own_mouth`: while the character is
-  silent, the drawing's own mouth shows. While he speaks, the procedural visemes are used, so his lips
-  stay matched to the cues.
+- **Woodcutter `worry`, `shock` and `joy`.** Drawn expression faces are placed with a least-squares
+  similarity fit (`"fit": "similarity"`) at both eyes and the nostril: rotation, uniform scale and shift
+  only, so a laugh is never sheared or stretched. The drawn face is clipped one art pixel inside the head's
+  own silhouette, so the reference sheet's paper never shows. They carry `own_mouth`: while the character
+  is silent, the drawing's own mouth shows. While he speaks, the **base face** is painted instead, with the
+  expression carried by the procedural controls in the swap's `speech` entry (joy: `smile` 0.8, `squint`
+  0.5; shock: `raise_` 1; worry: `worry` 1). There is only ever one mouth on screen.
 
 Plans use them as tracks:
 
@@ -99,6 +102,28 @@ Plans use them as tracks:
 A hand swap switches halfway through the pose blend. An expression switches on the frame it is keyed.
 A missing or changed drawing is refused, and so is a drawing in the wrong slot or an expression the
 rig does not have.
+
+## Facial quality (v0.6 facial-defect pass)
+
+Four defects were found at native resolution and fixed in the engine, each with a regression test in
+`tests/test_face_quality.py` (synthetic art; the real art is private):
+
+| Defect | Cause | Fix |
+|---|---|---|
+| White outlines round ears, hair and face | White matte left on the cut-out silhouette, and paper trapped between hair strands that a flood fill from outside cannot reach | `cutout.defringe()` peels near-white pixels connected to the outside within 2.5 art px, and removes small enclosed paper islands near the silhouette. Islands ringed by skin paint (a bald scalp's sheen) are kept. Applied to every rig texture before layers are cut (manifest `"defringe": false` opts out) |
+| Brown smudge and light patch over the woodcutter's mouth | The drawn mouth was erased with one flat beard colour, and the light chin patch under the lips was outside the erase polygon | Mouth `"fill": "beard"` rebuilds the erased area from the beard around it (coarse inpaint, never from the backdrop); the erase polygon now covers the chin patch. Used for the woodcutter and Elisha |
+| White lines round the eyes and lids | Gaze painted a flat sclera colour over a pupil mask that missed its anti-aliased rim and also moved part of the lash line; lids were flat-coloured ellipses wider than the eye | The pupil is the dark paint inside the drawn pupil ellipse only. Its old place and rim are repainted with the eye's own sclera colour, the moved pupil is clipped to the eyeball, and the outline is re-composited on top. Lids use the face's skin with the eyes inpainted away, limited to the eye and feathered. Far eyes can move less (`"gaze": 0.4`) |
+| Elongated, irregular laugh; two mouths when speaking | A 3-point affine fit sheared the joy face; the face region clipped the wide mouth; speech painted visemes on top of the erased drawn mouth | Similarity fit, a larger face region clipped to the head silhouette, and the speech mode described above |
+
+Also fixed: the villager's brows dragged a block of hair with them (brow `clip` outline, tapered into the
+hairline), and her head cut left a thin line across the neck (body `under_soft_edge: ["head"]`,
+opt-in per part so limbs are not affected).
+
+Inspect any rig with `python -m tools.face_board RIG --pack PACK --derived X4 --scale 2 --out board.png --crops crops.png`.
+The board shows neutral, smile, worry, surprise, compassion, half and full blink, gaze left/right/up,
+every drawn expression (silent, speaking and blinking), all nine visemes and expression-plus-speech
+states, each on a light and a dark half. The crop sheet enlarges eyes and lids, brows and hairline,
+mouth corners, jaw or beard, and both cheek edges at native texture resolution. Separation cache version v16.
 
 ## Skeleton contract and retargeted clips
 
@@ -151,8 +176,10 @@ stay planted and nothing fakes a walk.
   Walking needs new art.
 - **What a moved arm reveals is painted plainly.** Under the villager's arms it is a flat
   under-dress colour. Her screen-left arm is limited because the veil behind it is not rebuilt.
-- **Fits are affine.** Overlays and faces are placed with two or three points. They match within a
+- **Fits are point fits.** Overlays use two or three points; expression faces use a similarity fit. They match within a
   few pixels, and the feathered edges hide small mismatches. A real artist pass would redraw seams.
+- **Drawn expressions switch on a frame.** Silent drawn face to speaking base face is a substitution cut, as in
+  drawn animation; the drawn faces are on slightly different skin tones from the base drawing.
 - **Expressions are whole-face drawings.** Only five exist: Elisha's pointing hand and the woodcutter's
   worry, shock and joy, with joy and relief nearly identical in the source. Elisha has no drawn
   expressions wired yet. The concept poster's other expression and hand drawings are illustrative

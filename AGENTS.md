@@ -15,3 +15,5 @@
 - When resuming an interrupted contributor session, recover local changes before synchronizing with main and open PRs; do not force-push or discard work. Read documentation/V06_HANDOFF.md for the v0.6 milestones. Keep actual private art and videos outside Git; maintain checksummed asset indexes and reproducible diagnostic sources.
 
 - Apply documentation/WORLD_SCALE.md and library/world_scale.json for all character and environment artwork. Calibrate metric size and ground/depth, keep identities and body types fixed, allow explicit script overrides, and do not claim runtime scale validation until implemented.
+
+- For any face or rig change, attach before/after facial quality boards and crop sheets (`tools/face_board.py`) at native resolution on light and dark backgrounds, and bump the separation cache version in `studio/raster_rig.py` when layer cutting changes.
