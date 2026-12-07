@@ -40,7 +40,11 @@ def _smooth(u):
 
 class Wind:
     def __init__(self, spec: dict | None = None):
+        require(spec is None or isinstance(spec, dict), "wind must be an object")
         spec = dict(spec or {})
+        for key in ("direction", "base", "front_speed", "origin_x", "turbulence"):
+            if key in spec:
+                require(number(spec[key]), f"wind.{key} must be finite")
         self.spec = spec
         self.direction = float(spec.get("direction", 1))
         require(self.direction in (-1.0, 1.0), "wind.direction must be +1 or -1")
@@ -50,10 +54,13 @@ class Wind:
         self.turbulence = float(spec.get("turbulence", 0.25))
         require(0 <= self.base <= 3 and 0 <= self.turbulence <= 1 and self.front_speed > 0, "wind: base 0..3, turbulence 0..1, front_speed > 0")
         self.gusts = []
+        require(isinstance(spec.get("gusts", []), list), "wind.gusts must be a list")
         for i, g in enumerate(spec.get("gusts", [])):
+            require(isinstance(g, dict), f"wind.gusts[{i}] must be an object")
             for k in ("t", "peak"):
                 require(number(g.get(k)), f"wind.gusts[{i}].{k} must be a number")
             g = {"attack": 0.6, "hold": 0.5, "release": 1.2, **g}
+            require(all(number(g[k]) for k in ("attack", "hold", "release")), f"wind.gusts[{i}]: envelope must be finite")
             require(g["attack"] > 0 and g["release"] > 0 and g["hold"] >= 0 and 0 <= g["peak"] <= 3, f"wind.gusts[{i}]: invalid envelope")
             self.gusts.append(g)
         seed = zlib.crc32(str(spec.get("seed", "wind")).encode("utf-8"))
