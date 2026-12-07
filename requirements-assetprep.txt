@@ -1,0 +1,3 @@
+# Optional: only for tools/upscale_art.py (offline asset preparation). The renderer does not need it.
+-r requirements.txt
+torch>=2.2

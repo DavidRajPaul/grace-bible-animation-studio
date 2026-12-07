@@ -1,0 +1,619 @@
+"""Articulated rigs for approved painted (raster) character art.
+
+A rig manifest describes, in the original art's pixel coordinates:
+
+* ``source``: the complete approved drawing (``full.png``) and its SHA-256;
+* ``parts``: layers cut from that drawing by the pack's separation masks or by polygons,
+  each with draw order and skinning rules. The body underneath a removed part is
+  reconstructed (``fill`` polygons are inpainted from neighbouring paint and outlined) so
+  moving an arm or head never reveals a hole;
+* ``bones``: a hierarchy of pivots (FK) driving mesh skinning (see ``meshwarp``);
+* ``face``: eyes, pupils, lids, brows and a mouth anchor. Blinks, gaze, brow acting and
+  all nine Rhubarb visemes are painted into the head texture *before* it is deformed, so
+  the mouth is part of the face and moves with the jaw and beard, never a floating sprite.
+
+Private art stays outside Git. A manifest only records coordinates and hashes. If a
+derived (e.g. 4x upscaled) copy of ``full.png`` exists, it is used for resolution and its
+provenance is checked against the upscale manifest.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+from collections import OrderedDict
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import cv2
+import numpy as np
+from PIL import Image
+
+from .meshwarp import Mesh, draw_mesh, grid_mesh, segment_weights, skin
+from .validation import ManifestError, require
+
+# Rhubarb shapes -> mouth parameters (open, wide, round, top teeth, bottom teeth, tongue, press)
+VISEMES = {
+    "X": (0.00, 0.62, 0.0, 0.0, 0.0, 0.0, 0.0),
+    "A": (0.00, 0.55, 0.0, 0.0, 0.0, 0.0, 1.0),
+    "B": (0.16, 0.80, 0.0, 1.0, 1.0, 0.0, 0.0),
+    "C": (0.38, 0.85, 0.0, 1.0, 0.0, 0.3, 0.0),
+    "D": (0.66, 0.92, 0.0, 1.0, 0.0, 0.6, 0.0),
+    "E": (0.40, 0.62, 0.45, 0.6, 0.0, 0.3, 0.0),
+    "F": (0.20, 0.42, 0.85, 0.0, 0.0, 0.0, 0.0),
+    "G": (0.14, 0.74, 0.0, 1.0, 0.0, 0.0, 0.0),
+    "H": (0.36, 0.80, 0.0, 0.8, 0.0, 1.0, 0.0),
+}
+MOUTH_KEYS = ("open", "wide", "round", "teeth_top", "teeth_bot", "tongue", "press")
+
+
+def sha256(p: Path) -> str:
+    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+
+def _smooth_alpha(a: np.ndarray, k: int) -> np.ndarray:
+    """Upsample a separation mask to texture resolution with a soft, halo-free edge."""
+    if k == 1:
+        return a.astype(np.float32) / 255
+    h, w = a.shape
+    u = cv2.resize(a.astype(np.float32) / 255, (w * k, h * k), interpolation=cv2.INTER_CUBIC)
+    u = np.clip((u - 0.3) / 0.5, 0, 1)
+    return cv2.GaussianBlur(u * u * (3 - 2 * u), (0, 0), 0.6 * k / 4 + 0.3)
+
+
+def _poly_mask(shape, polys, k: float) -> np.ndarray:
+    m = np.zeros(shape, np.uint8)
+    for poly in polys:
+        cv2.fillPoly(m, [np.round(np.asarray(poly, np.float32) * k * 16).astype(np.int32)], 255, cv2.LINE_AA, shift=4)
+    return m.astype(np.float32) / 255
+
+
+def _aa_fill(shape, pts, S=16) -> np.ndarray:
+    m = np.zeros(shape, np.uint8)
+    cv2.fillPoly(m, [np.round(np.asarray(pts) * S).astype(np.int32)], 255, cv2.LINE_AA, shift=4)
+    return m.astype(np.float32) / 255
+
+
+def _aa_line(shape, pts, thick, closed=False, S=16) -> np.ndarray:
+    m = np.zeros(shape, np.uint8)
+    cv2.polylines(m, [np.round(np.asarray(pts) * S).astype(np.int32)], closed, 255, max(1, int(thick)), cv2.LINE_AA, shift=4)
+    return m.astype(np.float32) / 255
+
+
+def _aa_ellipse(shape, c, axes, S=16) -> np.ndarray:
+    m = np.zeros(shape, np.uint8)
+    cv2.ellipse(m, (int(c[0] * S), int(c[1] * S)), (int(axes[0] * S), int(axes[1] * S)), 0, 0, 360, 255, -1, cv2.LINE_AA, shift=4)
+    return m.astype(np.float32) / 255
+
+
+def rot(deg: float) -> np.ndarray:
+    c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+    return np.array([[c, -s], [s, c]], np.float32)
+
+
+def affine(lin: np.ndarray, t) -> np.ndarray:
+    return np.hstack([lin, np.asarray(t, np.float32).reshape(2, 1)]).astype(np.float32)
+
+
+def compose(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """a ∘ b for 2x3 affines."""
+    return affine(a[:, :2] @ b[:, :2], a[:, :2] @ b[:, 2] + a[:, 2])
+
+
+def apply(m: np.ndarray, p) -> np.ndarray:
+    p = np.asarray(p, np.float32)
+    return p @ m[:, :2].T + m[:, 2]
+
+
+@dataclass
+class Bone:
+    name: str
+    parent: str | None
+    pivot: np.ndarray
+
+
+@dataclass
+class Part:
+    name: str
+    z: float
+    origin: np.ndarray        # crop offset in texture px
+    levels: list[np.ndarray]  # premultiplied RGBA uint8 pyramid of the crop
+    mesh: Mesh
+    face: bool = False
+
+
+@dataclass
+class FaceState:
+    blink: float = 0.0
+    gaze: tuple[float, float] = (0.0, 0.0)
+    worry: float = 0.0        # +: inner brow ends up (concern), -: knitted/stern
+    raise_: float = 0.0       # both brows up (surprise / interest)
+    smile: float = 0.0        # mouth corners: -1 down .. +1 up
+    mouth: dict = field(default_factory=lambda: dict(zip(MOUTH_KEYS, VISEMES["X"])))
+    art_mouth: bool = False   # show the approved drawing's own mouth (only when silent)
+
+    def key(self):
+        q = lambda v, s=0.05: round(v / s) * s
+        m = tuple(q(self.mouth[k]) for k in MOUTH_KEYS)
+        return (q(self.blink, 0.125), q(self.gaze[0], 0.1), q(self.gaze[1], 0.1), q(self.worry, 0.1), q(self.raise_, 0.1),
+                q(self.smile, 0.1), m, self.art_mouth)
+
+
+def mouth_for(viseme: str, prev: str | None = None, u: float = 1.0) -> dict:
+    """Mouth parameters for a viseme, eased in from the previous one over the cue's first frames."""
+    cur = VISEMES.get(viseme, VISEMES["X"])
+    if prev is None or u >= 1:
+        return dict(zip(MOUTH_KEYS, cur))
+    p = VISEMES.get(prev, VISEMES["X"])
+    e = u * u * (3 - 2 * u)
+    return dict(zip(MOUTH_KEYS, [a + (b - a) * e for a, b in zip(p, cur)]))
+
+
+class RasterCharacter:
+    """Mesh-skinned painted character built from a rig manifest and a private asset pack."""
+
+    def __init__(self, manifest: dict, pack: Path, derived: Path | None = None, cache_dir: Path | None = None):
+        self.m = manifest
+        self.id = manifest["id"]
+        self.pack = Path(pack)
+        src = self.pack / manifest["source"]["path"]
+        require(src.is_file(), f"{self.id}: approved art {manifest['source']['path']} missing from the asset pack (no placeholder substitution)")
+        digest = sha256(src)
+        require(digest == manifest["source"]["sha256"], f"{self.id}: {src.name} does not match the approved art hash; refusing to rig a different drawing")
+        base = np.array(Image.open(src).convert("RGBA"))
+        tex, k = base, 1
+        if derived is not None:
+            up = Path(derived) / manifest["source"]["path"]
+            man = Path(derived) / "upscale_manifest.json"
+            if up.is_file() and man.is_file():
+                info = json.loads(man.read_text())["files"].get(manifest["source"]["path"])
+                if info and info["source_sha256"] == digest and info["output_sha256"] == sha256(up):
+                    tex = np.array(Image.open(up).convert("RGBA"))
+                    k = tex.shape[1] // base.shape[1]
+        self.k = k
+        self.size = np.array([base.shape[1], base.shape[0]], np.float32)
+        self.bones: dict[str, Bone] = {}
+        for name, b in manifest["bones"].items():
+            require(b.get("parent") is None or b["parent"] in manifest["bones"], f"{self.id}: bone {name} has unknown parent")
+            self.bones[name] = Bone(name, b.get("parent"), np.asarray(b["pivot"], np.float32))
+        self.order = self._topo()
+        self.foot = np.asarray(manifest["foot"], np.float32)
+        self.height_px = float(manifest["height_px"])
+        self.sockets = {n: (s["bone"], np.asarray(s["at"], np.float32), float(s.get("angle", 0))) for n, s in manifest.get("sockets", {}).items()}
+        key = hashlib.sha256((json.dumps(manifest, sort_keys=True) + digest + str(k) + "v4").encode()).hexdigest()[:16]
+        cache = Path(cache_dir) / f"{self.id}-{key}.npz" if cache_dir else None
+        layers = None
+        if cache is not None and cache.is_file():
+            try:
+                z = np.load(cache)
+                layers = {n: z[n] for n in z.files}
+            except (OSError, ValueError):
+                layers = None
+        if layers is None:
+            layers = self._separate(base, tex)
+            if cache is not None:
+                cache.parent.mkdir(parents=True, exist_ok=True)
+                np.savez_compressed(cache, **layers)
+        self.parts: list[Part] = []
+        for spec in manifest["parts"]:
+            rgba = layers[spec["name"]]
+            self.parts.append(self._build_part(spec, rgba))
+        self.parts.sort(key=lambda p: p.z)
+        self.face_spec = manifest.get("face")
+        self._face_cache: OrderedDict = OrderedDict()
+        self._head_base = None
+        if self.face_spec:
+            self._prepare_face(layers)
+
+    # ---------- preparation ----------
+    def _topo(self):
+        order, seen = [], set()
+
+        def visit(n):
+            if n in seen:
+                return
+            p = self.bones[n].parent
+            if p:
+                visit(p)
+            seen.add(n)
+            order.append(n)
+        for n in self.bones:
+            visit(n)
+        return order
+
+    def _separate(self, base: np.ndarray, tex: np.ndarray) -> dict:
+        """Cut layers from the full drawing and rebuild what each removed part was hiding."""
+        k = self.k
+        H, W = tex.shape[:2]
+        full_a = tex[:, :, 3].astype(np.float32) / 255
+        masks = {}
+        for spec in self.m["parts"]:
+            if spec["name"] == "body":
+                continue
+            if "mask" in spec:
+                mp = self.pack / spec["mask"]["path"]
+                require(mp.is_file(), f"{self.id}: separation mask {spec['mask']['path']} missing")
+                require(sha256(mp) == spec["mask"]["sha256"], f"{self.id}: separation mask {mp.name} changed")
+                a = np.array(Image.open(mp).convert("RGBA"))[:, :, 3]
+                m = _smooth_alpha(a, k)
+            else:
+                m = _poly_mask((H, W), spec["polygons"], k)
+            if "clip" in spec:
+                m = m * (1 - _poly_mask((H, W), spec["clip"], k))
+            if "add" in spec:
+                m = np.maximum(m, _poly_mask((H, W), spec["add"], k) * (full_a > 0.5))
+            masks[spec["name"]] = np.minimum(m, full_a)
+        out = {}
+        removed = np.zeros((H, W), np.float32)
+        for n, m in masks.items():
+            removed = np.maximum(removed, m)
+        body_spec = next(s for s in self.m["parts"] if s["name"] == "body")
+        fill = _poly_mask((H, W), body_spec.get("fill", []), k)
+        # Remove a little beyond each part's soft edge so no ghost contour of the part stays on the body.
+        cut = cv2.dilate((removed > 0.02).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(3 * k) | 1, int(3 * k) | 1))) > 0
+        body_a = np.where(cut, 0.0, full_a).astype(np.float32)
+        # Fill polygons rebuild the torso under parts; thin slivers next to the remaining body are filled too.
+        near_body = cv2.dilate((body_a > 0.5).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(9 * k) | 1, int(9 * k) | 1))) > 0
+        core = cv2.erode(cut.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(9 * k) | 1, int(9 * k) | 1))) > 0
+        inside = cv2.erode((full_a > 0.5).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+        fill = np.maximum(fill, (cut & near_body & inside & ~core).astype(np.float32))
+        hole = cut & (fill > 0.5)
+        body_a = np.maximum(body_a, fill * cut)
+        rgb = tex[:, :, :3].copy()
+        if hole.any():
+            known = (body_a > 0.9) & ~hole
+            inpaint_mask = (hole & ~known).astype(np.uint8) * 255
+            inpaint_mask = cv2.dilate(inpaint_mask, np.ones((3, 3), np.uint8))
+            # Inpaint at reduced scale for speed, then upsample the fill only.
+            s = max(1, k // 2)
+            small = cv2.resize(rgb, (W // s, H // s), interpolation=cv2.INTER_AREA)
+            sm = cv2.resize(inpaint_mask, (W // s, H // s), interpolation=cv2.INTER_NEAREST)
+            filled = cv2.inpaint(small, sm, 4, cv2.INPAINT_TELEA)
+            filled = cv2.resize(filled, (W, H), interpolation=cv2.INTER_CUBIC)
+            sel = inpaint_mask > 0
+            rgb[sel] = filled[sel]
+            # Ink the new silhouette edge where the reconstructed body meets empty space.
+            ink = np.asarray(body_spec.get("ink", [58, 34, 24]), np.uint8)
+            edge = cv2.morphologyEx((body_a > 0.5).astype(np.uint8), cv2.MORPH_GRADIENT,
+                                    cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(2.2 * k) | 1, int(2.2 * k) | 1)))
+            new_edge = (edge > 0) & cv2.dilate(hole.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool) & ((full_a < 0.5) | cut)
+            rgb[new_edge] = ink
+            body_a[new_edge] = 1.0
+        out["body"] = np.dstack([rgb, np.uint8(np.round(body_a * 255))])
+        for n, m in masks.items():
+            out[n] = np.dstack([tex[:, :, :3], np.uint8(np.round(m * 255))])
+        return out
+
+    def _build_part(self, spec: dict, rgba: np.ndarray) -> Part:
+        k = self.k
+        a = rgba[:, :, 3]
+        ys, xs = np.nonzero(a > 2)
+        require(len(xs) > 0, f"{self.id}: part {spec['name']} is empty")
+        pad = 4 * k
+        x0, y0 = max(0, xs.min() - pad), max(0, ys.min() - pad)
+        x1, y1 = min(rgba.shape[1], xs.max() + pad), min(rgba.shape[0], ys.max() + pad)
+        crop = rgba[y0:y1, x0:x1]
+        step = int(spec.get("mesh_step", 10) * k)
+        verts, tris = grid_mesh(crop[:, :, 3], step)
+        origin = np.array([x0, y0], np.float32)
+        rest = (verts + origin) / k              # rest positions in art (x1) pixels
+        skin_spec = spec["skin"]
+        bones = [s["bone"] for s in skin_spec]
+        segs = []
+        for s in skin_spec:
+            a_ = np.asarray(s["from"], np.float32)
+            b_ = np.asarray(s.get("to", s["from"]), np.float32)
+            segs.append((a_, b_))
+        bias = np.ones((len(rest), len(bones)), np.float32)
+        for i, s in enumerate(skin_spec):
+            if "only" in s:      # bone may only influence vertices inside these polygons
+                m = np.zeros(len(rest), bool)
+                for poly in s["only"]:
+                    m |= np.array([cv2.pointPolygonTest(np.asarray(poly, np.float32), (float(x), float(y)), False) >= 0 for x, y in rest])
+                bias[:, i] = np.where(m, 1.0, 1e-4)
+            if "pin" in s:       # full weight inside polygons
+                m = np.zeros(len(rest), bool)
+                for poly in s["pin"]:
+                    m |= np.array([cv2.pointPolygonTest(np.asarray(poly, np.float32), (float(x), float(y)), False) >= 0 for x, y in rest])
+                bias[m, :] = 1e-4
+                bias[m, i] = 1.0
+        w = segment_weights(rest, segs, spec.get("falloff", 14), bias)
+        # Optional vertical ramps (e.g. jaw below the mouth line).
+        for r in spec.get("ramps", []):
+            i = bones.index(r["bone"])
+            y_a, y_b = r["y"]
+            u = np.clip((rest[:, 1] - y_a) / (y_b - y_a), 0, 1)
+            u = u * u * (3 - 2 * u) * r.get("max", 1.0)
+            if "x" in r:
+                xa, xb = r["x"]
+                c, hw = (xa + xb) / 2, (xb - xa) / 2
+                u *= np.clip(1.5 - np.abs(rest[:, 0] - c) / hw, 0, 1)
+            w = w * (1 - u[:, None])
+            w[:, i] += u
+        mesh = Mesh(verts.astype(np.float32), tris, w.astype(np.float32), bones)
+        levels = [self._premul(crop)]
+        for _ in range(3):
+            levels.append(cv2.pyrDown(levels[-1]))
+        return Part(spec["name"], float(spec.get("z", 0)), origin, levels, mesh, face=bool(spec.get("face")))
+
+    @staticmethod
+    def _premul(rgba: np.ndarray) -> np.ndarray:
+        a = rgba[:, :, 3:4].astype(np.float32) / 255
+        return np.dstack([np.round(rgba[:, :, :3] * a), rgba[:, :, 3:4]]).astype(np.uint8)
+
+    # ---------- face ----------
+    def _prepare_face(self, layers):
+        part = next(p for p in self.parts if p.face)
+        k, o = self.k, part.origin
+        f = self.face_spec
+        # straight (un-premultiplied) RGBA crop of the head layer
+        x0, y0 = int(o[0]), int(o[1])
+        h, w = part.levels[0].shape[:2]
+        head = layers[part.name][y0:y0 + h, x0:x0 + w].copy()
+        rgb = head[:, :, :3].copy()
+        L = lambda p: (np.asarray(p, np.float32) * k - o)        # art px -> crop px
+        self._L, self._head_alpha = L, head[:, :, 3]
+        lum = rgb.astype(np.float32).mean(2)
+        mx = rgb.max(2).astype(np.float32)
+        mn = rgb.min(2).astype(np.float32)
+        erase = np.zeros((h, w), np.uint8)
+        eyes = []
+        for e in f["eyes"]:
+            c, rx, ry = L(e["center"]), e["r"][0] * k, e["r"][1] * k
+            ell = np.zeros((h, w), np.uint8)
+            cv2.ellipse(ell, (int(c[0]), int(c[1])), (int(rx), int(ry)), 0, 0, 360, 255, -1)
+            white = (mn > 190) & (ell > 0)
+            dark = (mx < 80) & (ell > 0)
+            ball = cv2.morphologyEx((white | dark).astype(np.uint8) * 255, cv2.MORPH_CLOSE, np.ones((3 * k + 1, 3 * k + 1), np.uint8))
+            cnts, _ = cv2.findContours(ball, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+            hull = np.zeros((h, w), np.uint8)
+            if cnts:
+                cv2.drawContours(hull, [cv2.convexHull(max(cnts, key=cv2.contourArea))], -1, 255, -1)
+            inner = cv2.erode(hull, np.ones((int(1.2 * k) | 1, int(1.2 * k) | 1), np.uint8))
+            pupil = ((mx < 110) & (inner > 0)) | ((mn > 200) & (inner > 0) & self._inside(L(e["pupil"]), e["pupil_r"], k, (h, w)))
+            pupil_soft = cv2.GaussianBlur(pupil.astype(np.float32), (0, 0), 0.5 * k / 2 + 0.3)
+            ys, xs = np.nonzero(hull)
+            zone = np.zeros((h, w), np.uint8)
+            cv2.ellipse(zone, (int(c[0]), int(c[1])), (int(rx * 1.12), int(ry * 1.12)), 0, 0, 360, 255, -1)
+            zone = np.maximum(zone, cv2.dilate(hull, np.ones((int(1.6 * k) | 1, int(1.6 * k) | 1), np.uint8)))
+            eyes.append(dict(hull=hull, inner=inner, lidzone=zone, pupil=pupil_soft, top=ys.min(), bot=ys.max(), left=xs.min(), right=xs.max(),
+                             r=(rx, ry), sclera=np.asarray(f.get("sclera", [246, 244, 238]), np.uint8)))
+        skin = np.asarray(f["skin"], np.float32)
+        brows = []
+        for b in f["brows"]:
+            x_a, y_a, x_b, y_b = (np.asarray(b["box"], np.float32) * k - np.r_[o, o]).astype(int)
+            box = np.zeros((h, w), np.uint8)
+            box[max(0, y_a):y_b, max(0, x_a):x_b] = 1
+            m = ((mx < b.get("max_lum", 95)) & (box > 0)).astype(np.uint8)
+            n, lab, st, _ = cv2.connectedComponentsWithStats(m)
+            if n > 1:
+                m = (lab == 1 + np.argmax(st[1:, 4])).astype(np.uint8)
+            soft = cv2.GaussianBlur(cv2.dilate(m, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 0.4 * k)
+            erase |= cv2.dilate(m, np.ones((int(2.5 * k) | 1, int(2.5 * k) | 1), np.uint8)) * 255
+            brows.append(dict(mask=soft, rgb=rgb.copy(), pivot=L(b["pivot"]), inner=L(b["inner"]), side=b.get("side", 1)))
+        mo = f["mouth"]
+        mouth_erase = np.zeros((h, w), np.uint8)
+        for poly in mo["erase"]:
+            cv2.fillPoly(mouth_erase, [np.round(L(poly)).astype(np.int32)], 255)
+        base = rgb.copy()
+        s = max(1, k // 2)
+        sm = cv2.resize(base, (w // s, h // s), interpolation=cv2.INTER_AREA)
+        em = cv2.resize(erase, (w // s, h // s), interpolation=cv2.INTER_NEAREST)
+        fill = cv2.resize(cv2.inpaint(sm, em, 3, cv2.INPAINT_TELEA), (w, h), interpolation=cv2.INTER_CUBIC)
+        base[erase > 0] = fill[erase > 0]
+        no_mouth = base.copy()
+        mm = cv2.resize(mouth_erase, (w // s, h // s), interpolation=cv2.INTER_NEAREST)
+        fill2 = cv2.resize(cv2.inpaint(cv2.resize(no_mouth, (w // s, h // s), interpolation=cv2.INTER_AREA), mm, 5, cv2.INPAINT_TELEA),
+                           (w, h), interpolation=cv2.INTER_CUBIC)
+        feather = cv2.GaussianBlur(mouth_erase.astype(np.float32) / 255, (0, 0), 1.2 * k)[:, :, None]
+        if "fill" in mo:   # bearded faces: fill the old mouth with beard colour rather than smeared skin
+            fill2 = np.broadcast_to(np.asarray(mo["fill"], np.uint8), fill2.shape).copy()
+        tex = mo.get("texture")
+        if tex:   # re-grain the inpainted beard so it is not a smooth smudge
+            rng = np.random.default_rng(7)
+            n = cv2.GaussianBlur(rng.normal(0, 1, (h, w)).astype(np.float32), (0, 0), 0.6 * k)
+            streak = cv2.GaussianBlur(rng.normal(0, 1, (h, w)).astype(np.float32), (0, 0), sigmaX=0.4 * k, sigmaY=2.5 * k)
+            fill2 = np.clip(fill2.astype(np.float32) + (n * tex * 0.5 + streak * tex)[:, :, None], 0, 255).astype(np.uint8)
+        no_mouth = np.round(no_mouth * (1 - feather) + fill2 * feather).astype(np.uint8)
+        self._face = dict(rgb=rgb, base=base, no_mouth=no_mouth, eyes=eyes, brows=brows, skin=skin,
+                          ink=np.asarray(f.get("ink", [52, 30, 22]), np.float32), mouth=mo, alpha=head[:, :, 3], part=part.name)
+
+    @staticmethod
+    def _inside(c, r, k, shape):
+        m = np.zeros(shape, np.uint8)
+        cv2.ellipse(m, (int(c[0]), int(c[1])), (int(r[0] * k), int(r[1] * k)), 0, 0, 360, 1, -1)
+        return m > 0
+
+    def _paint_face(self, st: FaceState) -> np.ndarray:
+        F, k, L = self._face, self.k, self._L
+        img = (F["base"] if st.art_mouth else F["no_mouth"]).astype(np.float32)
+        for b in F["brows"]:
+            side = b["side"]
+            ang = -st.worry * 9 * side            # positive worry lifts the inner end
+            dy = -(st.raise_ * 4.5 + st.worry * 1.6) * k
+            c = b["inner"] * 0.35 + b["pivot"] * 0.65
+            M = cv2.getRotationMatrix2D((float(c[0]), float(c[1])), ang, 1.0)
+            M[1, 2] += dy
+            hh, ww = img.shape[:2]
+            m = cv2.warpAffine(b["mask"], M, (ww, hh), flags=cv2.INTER_LINEAR)[:, :, None]
+            col = cv2.warpAffine(b["rgb"], M, (ww, hh), flags=cv2.INTER_LINEAR).astype(np.float32)
+            img = img * (1 - m) + col * m
+        for e in F["eyes"]:
+            hull = e["hull"] > 0
+            inner = e["inner"] > 0
+            # pupil gaze
+            dx, dy = st.gaze[0] * e["r"][0] * 0.32, st.gaze[1] * e["r"][1] * 0.22
+            if abs(dx) > 0.2 or abs(dy) > 0.2:
+                p = e["pupil"][:, :, None]
+                src = F["rgb"].astype(np.float32)
+                img = img * (1 - p * inner[:, :, None]) + e["sclera"].astype(np.float32) * p * inner[:, :, None]
+                M = np.float32([[1, 0, dx], [0, 1, dy]])
+                hh, ww = img.shape[:2]
+                ps = cv2.warpAffine(e["pupil"], M, (ww, hh))[:, :, None] * inner[:, :, None]
+                pc = cv2.warpAffine(src, M, (ww, hh))
+                img = img * (1 - ps) + pc * ps
+            # eyelid
+            if st.blink > 0.02:
+                top, bot = e["top"], e["bot"]
+                edge = top + (bot - top) * min(1.0, st.blink) * 1.04
+                yy = np.arange(img.shape[0])[:, None]
+                xs = np.arange(img.shape[1])[None, :]
+                cx = (e["left"] + e["right"]) / 2
+                half = max(1.0, (e["right"] - e["left"]) / 2)
+                curve = edge - (1 - ((xs - cx) / half) ** 2).clip(0, 1) * (bot - top) * 0.12 * (1 - st.blink)
+                lid = (yy <= curve) & (e["lidzone"] > 0)
+                lid = cv2.GaussianBlur(lid.astype(np.float32), (0, 0), 0.5 * k / 2 + 0.3)[:, :, None]
+                shade = F["skin"] * 0.93
+                img = img * (1 - lid) + shade * lid
+                pts = []
+                for x in range(int(e["left"] - 0.6 * k), int(e["right"] + 0.6 * k) + 1, max(1, k)):
+                    u = (x - cx) / half
+                    yv = edge - max(0.0, 1 - u * u) * (bot - top) * 0.12 * (1 - st.blink) + (max(0.0, 1 - u * u) * (bot - top) * 0.10 if st.blink > 0.9 else 0)
+                    pts.append((x, yv))
+                if len(pts) > 1:
+                    lay = _aa_line(img.shape[:2], pts, (1.6 + 1.4 * min(1.0, st.blink)) * k)[:, :, None]
+                    img = img * (1 - lay) + F["ink"] * lay
+        if not st.art_mouth:
+            img = self._paint_mouth(img, st)
+        return np.clip(img, 0, 255).astype(np.uint8)
+
+    def _paint_mouth(self, img: np.ndarray, st: FaceState) -> np.ndarray:
+        F, k, L = self._face, self.k, self._L
+        mo = F["mouth"]
+        c = L(mo["center"])
+        Wd = mo["width"] * k
+        p = st.mouth
+        smile = st.smile
+        hw = Wd / 2 * (0.55 + 0.5 * p["wide"]) * (1 - 0.35 * p["round"])
+        lift = -smile * Wd * 0.10
+        oh = p["open"] * Wd * 0.50
+        lc, rc = c + (-hw, lift), c + (hw, lift)
+
+        def bez(a, ctrl, b, n=24):
+            t = np.linspace(0, 1, n)[:, None]
+            return (1 - t) ** 2 * a + 2 * (1 - t) * t * ctrl + t * t * b
+
+        up_ctrl = c + (0, -oh * 0.22 - smile * Wd * 0.03 - p["round"] * oh * 0.4)
+        lo_ctrl = c + (0, oh * 1.6 + p["round"] * oh * 0.4 + smile * Wd * 0.06)
+        upper = bez(lc, up_ctrl, rc)
+        lower = bez(rc, lo_ctrl, lc)
+        h, w = img.shape[:2]
+        S = 16
+
+        def mask_of(poly):
+            return _aa_fill((h, w), poly)
+
+        lip = np.asarray(mo.get("lip", [214, 120, 104]), np.float32)
+        thick = max(1, int(Wd * (0.07 if p["press"] < 0.5 else 0.09)))
+        if p["open"] < 0.05:
+            # closed mouth: a lip line with a soft lower-lip tint below it
+            under = bez(lc + (Wd * 0.08, 0), c + (0, Wd * 0.16 + smile * Wd * 0.03), rc - (Wd * 0.08, 0))
+            lay = _aa_line((h, w), under, Wd * 0.10)
+            lay = cv2.GaussianBlur(lay, (0, 0), Wd * 0.03)[:, :, None] * 0.55
+            img = img * (1 - lay) + lip * lay
+            line = bez(lc, c + (0, smile * Wd * 0.12 + (0.02 * Wd if p["press"] > 0.5 else 0)), rc)
+            lay = _aa_line((h, w), line, thick)[:, :, None]
+            return img * (1 - lay) + F["ink"] * lay
+        hole = np.vstack([upper, lower])
+        inner = mask_of(hole)
+        # lower lip below the opening
+        lower_lip = np.vstack([bez(rc, lo_ctrl + (0, Wd * 0.13), lc), lower[::-1]])
+        ll = cv2.GaussianBlur(mask_of(lower_lip), (0, 0), Wd * 0.015)[:, :, None] * 0.8
+        img = img * (1 - ll) + lip * ll
+        mouth_col = np.asarray(mo.get("inside", [92, 30, 34]), np.float32)
+        img = img * (1 - inner[:, :, None]) + mouth_col * inner[:, :, None]
+        if p["tongue"] > 0.05:
+            tc = c + (0, oh * (0.75 if p["tongue"] < 0.9 else 0.45))
+            tg = _aa_ellipse((h, w), tc, (hw * 0.62, max(1, oh * 0.38)))
+            tg = (tg * inner)[:, :, None] * min(1, p["tongue"] + 0.4)
+            img = img * (1 - tg) + np.asarray([196, 88, 92], np.float32) * tg
+        teeth = np.asarray([250, 247, 238], np.float32)
+        if p["teeth_top"] > 0.05:
+            band = np.vstack([upper, (upper + (0, min(oh * 0.42, Wd * 0.11)))[::-1]])
+            tb = (mask_of(band) * inner)[:, :, None] * min(1, p["teeth_top"])
+            img = img * (1 - tb) + teeth * tb
+        if p["teeth_bot"] > 0.05:
+            low = lower[::-1]
+            band = np.vstack([low, (low - (0, min(oh * 0.35, Wd * 0.08)))[::-1]])
+            tb = (mask_of(band) * inner)[:, :, None] * min(1, p["teeth_bot"])
+            img = img * (1 - tb) + teeth * tb
+        lay = _aa_line((h, w), hole, thick, closed=True)[:, :, None]
+        return img * (1 - lay) + F["ink"] * lay
+
+    def face_levels(self, st: FaceState) -> list[np.ndarray]:
+        key = st.key()
+        hit = self._face_cache.get(key)
+        if hit is not None:
+            self._face_cache.move_to_end(key)
+            return hit
+        rgb = self._paint_face(st)
+        lv = [self._premul(np.dstack([rgb, self._face["alpha"]]))]
+        for _ in range(3):
+            lv.append(cv2.pyrDown(lv[-1]))
+        self._face_cache[key] = lv
+        if len(self._face_cache) > 160:
+            self._face_cache.popitem(last=False)
+        return lv
+
+    # ---------- posing ----------
+    def pose(self, ch: dict) -> dict[str, np.ndarray]:
+        """Bone matrices mapping rest art px -> posed art px. ``ch``: '<bone>.rot', '.x', '.y', '.sx', '.sy'."""
+        G = {}
+        for n in self.order:
+            b = self.bones[n]
+            r = ch.get(f"{n}.rot", 0.0)
+            sx, sy = ch.get(f"{n}.sx", 1.0), ch.get(f"{n}.sy", 1.0)
+            t = np.array([ch.get(f"{n}.x", 0.0), ch.get(f"{n}.y", 0.0)], np.float32)
+            lin = rot(r) @ np.diag([sx, sy]).astype(np.float32)
+            local = affine(lin, b.pivot - lin @ b.pivot + t)
+            G[n] = compose(G[b.parent], local) if b.parent else local
+        return G
+
+    def socket(self, name: str, G: dict, place: np.ndarray) -> tuple[np.ndarray, float]:
+        bone, at, ang = self.sockets[name]
+        M = compose(place, G[bone])
+        p = apply(M, at)
+        d = M[:, :2] @ np.array([math.cos(math.radians(ang)), math.sin(math.radians(ang))], np.float32)
+        return p, math.degrees(math.atan2(d[1], d[0]))
+
+    def placement(self, x: float, y: float, height: float, flip: bool = False) -> np.ndarray:
+        """Affine art px -> world, putting ``foot`` at (x, y) with the given world height."""
+        require(not flip, f"{self.id}: mirrored approved art changes costume and prop sides; draw a facing variant instead")
+        s = height / self.height_px
+        return affine(np.eye(2, dtype=np.float32) * s, np.array([x, y], np.float32) - s * self.foot)
+
+    def draw(self, frame: np.ndarray, to_screen: np.ndarray, ch: dict, face: FaceState | None = None, tint=None,
+             G: dict | None = None):
+        """Render into a float32 RGB frame. ``to_screen``: art px -> screen px (placement + camera)."""
+        G = G if G is not None else self.pose(ch)
+        scale = math.sqrt(abs(np.linalg.det(to_screen[:, :2])))     # screen px per art px
+        for part in self.parts:
+            mats = {}
+            per_tex = scale / self.k                                  # screen px per texture px
+            lvl = 0
+            while lvl < 3 and per_tex * (2 ** (lvl + 1)) <= 1.25:
+                lvl += 1
+            levels = self.face_levels(face) if (part.face and face is not None and self.face_spec) else part.levels
+            sk = 1.0 / self.k
+            for b in part.mesh.bones:
+                # texture-crop px -> art px -> posed art px -> screen
+                to_art = affine(np.eye(2, dtype=np.float32) * sk, part.origin * sk)
+                mats[b] = compose(to_screen, compose(G[b], to_art))
+            pts = skin(part.mesh, mats)
+            src = part.mesh.verts / (2 ** lvl)
+            tex = levels[lvl].astype(np.float32) * (1 / 255)
+            draw_mesh(frame, tex, src, part.mesh.tris, pts, tint=tint)
+
+
+def load_rig(path: Path, pack: Path, derived: Path | None = None, cache_dir: Path | None = None) -> RasterCharacter:
+    try:
+        manifest = json.loads(Path(path).read_text())
+    except (OSError, json.JSONDecodeError) as e:
+        raise ManifestError(f"{path}: {e}") from e
+    for key in ("id", "source", "parts", "bones", "foot", "height_px"):
+        require(key in manifest, f"{path}: missing {key}")
+    require(any(p["name"] == "body" for p in manifest["parts"]), f"{path}: a 'body' part is required")
+    for p in manifest["parts"]:
+        for s in p["skin"]:
+            require(s["bone"] in manifest["bones"], f"{path}: part {p['name']} skins to unknown bone {s['bone']}")
+    return RasterCharacter(manifest, pack, derived, cache_dir)

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 — 2026-12-07 (approved painted art)
+- `studio/meshwarp.py`: triangle-mesh linear blend skinning for raster art, rasterized through a triangle-id buffer and one `cv2.remap` per part, with mip selection by screen scale.
+- `studio/raster_rig.py`: rigs for approved painted characters from a coordinate-only manifest. It cuts layers from `full.png` (using pack masks only if their hashes match, or polygons) and rebuilds the body under moved parts with no ghost edges. It provides FK bones, sockets, planted roots, and face acting painted into the head texture: blinks, gaze, brows, nine Rhubarb mouth shapes, the jaw and the drawing's own mouth. It refuses a missing or changed drawing, and refuses to mirror approved art.
+- `studio/raster_scene.py`: directed shot-plan renderer. The painted plate is animated in place (water flow and glints, reeds, canopy, grass). It covers prop attach, throw, float, sunk and rise from the grip socket, splash, rings and foam, depth-sorted actors with contact shadows, camera shots with depth of field and a grade. Voices are Kokoro takes aligned by Rhubarb, with speaker-only visemes. It writes a loudness-mastered mix with SRT and a QC JSON.
+- `library/raster_rigs/{elisha,woodcutter}.json` and `projects/axe_head_acceptance/scene.json`: a 14 s, 1080×1920, 30 fps acceptance scene of 2 Kings 6:5-7 (KJV).
+- `tools/upscale_art.py`: optional CPU Real-ESRGAN (BSD-3) 4× upscale of private art, with a SHA-256 provenance manifest and halo-free alpha.
+- `tests/test_raster.py`: 14 tests on synthetic art covering refusals, rest-pose fidelity, no ghost, elbow FK, blink, gaze, mouth shapes, speaker-only lips, throw continuity, planted feet and frame render.
+- Documentation: `documentation/RASTER_RIGS.md`, including the Godot 4 evaluation. README, STATUS and AUDIT updated.
+
 ### 0.3.0 — independent review follow-up
 - Reject negative or duplicate dialogue starts/IDs, out-of-scene prop events and invalid throw/drift durations; validate numeric prop parameters and wear slots.
 - Bind cached speech to the aligner binary, transcript, voice profile, WAV checksum and measured duration; revalidate cached mouth cues before reuse.

@@ -2,7 +2,7 @@
 
 An open-source, script-driven 2D animation production system for expressive, family-friendly cartoon films. The long-term goal is to transform a structured story into a complete animated film using reusable artwork, rigs, performances, cameras, voice and sound. Bible storytelling is the first application, not an architectural constraint.
 
-**Status: experimental (0.3.0).** A generic engine (`studio/`) compiles a screenplay into multi-scene films. It has hierarchical rigs, IK-planted feet, acting clips, real Kokoro voices with Rhubarb lip sync, layered animated environments, props, automatic cameras and native-HD export. Its evidence film uses original test characters. The approved pilot characters are not yet rendered on it, and nothing has had human listening or visual approval. It is not yet a production-ready studio. See [current capabilities](documentation/STATUS.md), [architecture](documentation/ARCHITECTURE.md), [review findings](documentation/AUDIT.md) and [changelog](CHANGELOG.md).
+**Status: experimental (0.4.0).** A generic engine (`studio/`) compiles a screenplay into multi-scene films. It has hierarchical rigs, IK-planted feet, acting clips, real Kokoro voices with Rhubarb lip sync, layered animated environments, props, automatic cameras and native-HD export. Since 0.4 the approved painted Elisha and woodcutter art is animated with mesh-skinned raster rigs, painted-in face acting and a directed 1080×1920 acceptance scene with Kokoro voices and Rhubarb lip sync ([painted-art rigs](documentation/RASTER_RIGS.md)). Nothing has had human listening or visual approval yet. It is not yet a production-ready studio. See [current capabilities](documentation/STATUS.md), [architecture](documentation/ARCHITECTURE.md), [review findings](documentation/AUDIT.md) and [changelog](CHANGELOG.md).
 
 ## Pipeline
 
@@ -35,6 +35,15 @@ python -m studio render projects/riverside_demo/project.json ... --frames 2,10,3
 ```
 
 `--animatic` renders a silent timing preview without voice models. It is watermarked and is never a finished film.
+
+## Painted-art rigs (approved characters)
+
+The approved art stays in a private asset pack outside Git. Rig manifests in `library/raster_rigs/` hold only coordinates and SHA-256 hashes, and refuse to rig a drawing that does not match. See [documentation/RASTER_RIGS.md](documentation/RASTER_RIGS.md) for the commands, the optional 4× upscale step and known limits.
+
+```sh
+python -m studio.raster_scene projects/axe_head_acceptance/scene.json --pack PACK/assets --derived PACK/x4 \
+  --kokoro kokoro-v1.0.onnx --voices voices-v1.0.bin --rhubarb rhubarb --out previews/axe_head_acceptance_1080x1920.mp4
+```
 
 ## Legacy pilot renderer (v0.2)
 
@@ -71,12 +80,13 @@ python rendering/render_v2.py --mode release
 |---|---|
 | `assets/` | Separately licensed reference art, character layers, environments, props, voice takes |
 | `studio/` | Generic engine: rig, motion, performance, environment, props, compiler, voice, audio, render |
-| `library/` | Reusable characters, clips, locations, props and the verb lexicon (original MIT test content) |
-| `projects/` | Project manifests and scripts (`riverside_demo` is the engine demo) |
+| `library/` | Reusable characters, clips, locations, props and the verb lexicon (original MIT test content); `raster_rigs/` holds coordinate-only rig manifests for private approved art |
+| `projects/` | Project manifests, scripts and shot plans (`riverside_demo` engine demo, `axe_head_acceptance` approved-art scene) |
 | `rigs/` | v0.2 pilot actor masks and joint coordinates |
 | `episodes/` | Scene definitions, dialogue, voice profiles; pilot fixture only |
 | `rendering/` | Asset preparation, validation, timing, voice and raster compositor |
 | `tests/` | Automated regression tests |
+| `tools/` | Optional asset preparation (`upscale_art.py`) |
 | `validation/` | Measured results and diagnostic logs (local package) |
 | `documentation/` | Architecture, audit, capability and contributor notes |
 | `previews/` | Locally generated diagnostics (not tracked) |

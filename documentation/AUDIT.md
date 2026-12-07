@@ -73,3 +73,36 @@ Prioritize generic scene schema and assets/rig abstraction, actual phoneme/voice
 - Missing recorded-scene gate returned nonzero as expected. Real voice models remain unavailable.
 
 Reproduce smoke test: `python rendering/render_v2.py --mode visual --scene episodes/render_smoke.json --output previews/smoke.mp4`.
+
+
+## Review round 2 (Claude on PR 2, and the 0.4 painted-art work)
+
+Findings on PR 2 were posted on GitHub:
+- **P1:** portrait "close" became a full-figure shot (h ≥ 1.01 × actor height at 9:16).
+- **P1:** the CLI warnings gate makes `--allow-warnings` dead after merging with PR 3.
+- **P2:** the compiler stores a walk `end` that the bake does not honour.
+- **P2:** `tools/visual_proof.py` uses hard-coded pixel coordinates and has no asset hash checks.
+
+The diagnostic film was reproduced from the private pack and reviewed against the standard. Its problems:
+- 540×960;
+- an unmotivated axe drop;
+- rotation of the whole head and whole arm only;
+- a grin held on a sad beat;
+- a detached hand and clipped feet in the medium shot;
+- mirrored approved art.
+
+Found while building 0.4:
+- The pack's `mouth_*.png` files are 27×4 px strokes, not mouth drawings.
+- The pack's `audio/*.json` cues come from eSpeak phoneme events, which the standard forbids.
+- The pack's woodcutter `gesture_arm.png` mask includes part of the vest.
+- The pack's `body.png` layers carry smeared inpainting and ghost outlines.
+
+0.4 therefore separates layers itself from `full.png` and records this in the rig manifests.
+
+Open in 0.4:
+- low source resolution (the upscale is derived art);
+- a single pose per character (no walk, no turn, no hand poses);
+- arm gestures that cross another actor read ambiguously;
+- plain inpainting under parts;
+- the hand-authored shot plan;
+- no human approval.
