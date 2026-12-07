@@ -162,6 +162,7 @@ class RasterCharacter:
         require(digest == manifest["source"]["sha256"], f"{self.id}: {src.name} does not match the approved art hash; refusing to rig a different drawing")
         base = np.array(Image.open(src).convert("RGBA"))
         tex, k = base, 1
+        texture_digest = digest
         if derived is not None:
             up = Path(derived) / manifest["source"]["path"]
             man = Path(derived) / "upscale_manifest.json"
@@ -170,6 +171,9 @@ class RasterCharacter:
                 if info and info["source_sha256"] == digest and info["output_sha256"] == sha256(up):
                     tex = np.array(Image.open(up).convert("RGBA"))
                     k = tex.shape[1] // base.shape[1]
+                    require(k >= 1 and tex.shape[:2] == (base.shape[0] * k, base.shape[1] * k),
+                            f"{self.id}: derived texture dimensions must be an integer uniform scale")
+                    texture_digest = info["output_sha256"]
         self.k = k
         self.size = np.array([base.shape[1], base.shape[0]], np.float32)
         self.bones: dict[str, Bone] = {}
@@ -180,7 +184,7 @@ class RasterCharacter:
         self.foot = np.asarray(manifest["foot"], np.float32)
         self.height_px = float(manifest["height_px"])
         self.sockets = {n: (s["bone"], np.asarray(s["at"], np.float32), float(s.get("angle", 0))) for n, s in manifest.get("sockets", {}).items()}
-        key = hashlib.sha256((json.dumps(manifest, sort_keys=True) + digest + str(k) + "v4").encode()).hexdigest()[:16]
+        key = hashlib.sha256((json.dumps(manifest, sort_keys=True) + digest + texture_digest + str(k) + "v5").encode()).hexdigest()[:16]
         cache = Path(cache_dir) / f"{self.id}-{key}.npz" if cache_dir else None
         layers = None
         if cache is not None and cache.is_file():
