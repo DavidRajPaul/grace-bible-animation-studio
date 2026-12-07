@@ -46,6 +46,8 @@ class PaintedCatalog:
             require(isinstance(size,list) and len(size)==2 and all(type(v) is int and 0<v<=4096 for v in size), f"{name}: invalid canvas")
             require(isinstance(slots,list) and slots and all(safe_id(v) for v in slots) and len(set(slots))==len(slots), f"{name}: invalid slots")
             require(isinstance(f.get("view"),str) and f["view"], f"{name}: missing view")
+            if "defaults" in f:
+                require(isinstance(f["defaults"],dict) and set(f["defaults"])==set(slots), f"{name}: defaults must cover every slot")
             if "rig_source" in f:
                 require(isinstance(f["rig_source"], str) and re.fullmatch(r"[a-f0-9]{64}", f["rig_source"]), f"{name}: bad source hash")
         self.resources = data.get("resources", {})
@@ -65,6 +67,11 @@ class PaintedCatalog:
             require(isinstance(item.get("provenance"),str) and item["provenance"], f"{name}: missing provenance")
             resolve(self.root,item.get("path"))
 
+        for family, spec in self.families.items():
+            for slot, key in spec.get("defaults", {}).items():
+                require(safe_id(key) and key in self.items and self.items[key]["family"]==family and self.items[key]["slot"]==slot,
+                        f"{family}.{slot}: invalid default item")
+
     @classmethod
     def load(cls,path):
         path=Path(path)
@@ -81,6 +88,19 @@ class PaintedCatalog:
         require(family in self.families,"unknown family")
         return {slot: sorted(k for k,v in self.items.items() if v["family"]==family and v["slot"]==slot)
                 for slot in self.families[family]["slots"]}
+
+    def make_recipe(self, family, actor_id, overrides=None):
+        """Resolve a structured cast request without random choices or implicit cross-family mixing."""
+        require(safe_id(family) and family in self.families and safe_id(actor_id), "invalid family or actor ID")
+        f = self.families[family]
+        overrides = {} if overrides is None else overrides
+        require(isinstance(overrides,dict) and set(overrides)<=set(f["slots"]), "unknown slot override")
+        selection = {**f.get("defaults",{}), **overrides}
+        require(set(selection)==set(f["slots"]), "missing slot: provide explicit art or a family default")
+        for slot,key in selection.items():
+            require(safe_id(key) and key in self.items and self.items[key]["family"]==family and self.items[key]["slot"]==slot,
+                    f"{slot}: incompatible item")
+        return {"id":actor_id,"family":family,"selection":selection}
 
     def assemble(self,family,selection):
         require(family in self.families,"unknown family")
@@ -157,6 +177,7 @@ def main():
     p.add_argument("--out",type=Path)
     p.add_argument("--choices")
     p.add_argument("--resource")
+    p.add_argument("--request",type=Path,help="structured cast request: family, id, overrides")
     p.add_argument("--base-rig",type=Path)
     p.add_argument("--pack",type=Path)
     p.add_argument("--rig-out",type=Path)
@@ -164,6 +185,13 @@ def main():
     lib=PaintedCatalog.load(a.catalog)
     if a.resource:
         print(lib.resource(a.resource))
+    elif a.request:
+        req=json.loads(a.request.read_text())
+        recipe=lib.make_recipe(req["family"],req["id"],req.get("overrides"))
+        if a.out:
+            print(json.dumps(lib.export(recipe,a.out),indent=2))
+        else:
+            print(json.dumps(recipe,indent=2))
     elif a.choices:
         print(json.dumps(lib.choices(a.choices),indent=2))
     elif a.base_rig or a.pack or a.rig_out:
