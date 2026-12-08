@@ -121,3 +121,6 @@
 
 ### v0.7C shared family system (unreleased)
 - Add continuous tangent-arc joint fillets, fail-closed family/view registry, calibrated metric gait and shared closed garment drape/waist collar; six vector review families and regression audit. Keep original painted solver default; opt-in comparison. No final painted or native acceptance.
+
+### v0.7C native textured-family slice (unreleased)
+- Add shared indexed textured-mesh export and native Godot playback/capture tests, calibrated hybrid head/body asset preparation and CPU command-stream review. New private painted heads; prior vector bodies remain review candidates. Synthetic native capture passes; no private native or artistic acceptance.
