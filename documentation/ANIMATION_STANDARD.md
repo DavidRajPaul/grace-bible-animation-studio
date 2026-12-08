@@ -64,3 +64,6 @@ A closed costume must use a continuous visible silhouette and shared boundary or
 
 ### v0.7D prop acceptance
 A visible handoff must validate the receiving hand's contact and preserve prop identity/transform. A socket lock or fist substitution is not sufficient proof of anatomical finger closure, thumb opposition, grasp or grip. A turn must use calibrated authored directional drawings and continuous staging; do not compress or flip a side-view drawing to substitute for a turn.
+
+## Cross-character deformation gate (mandatory)
+All anatomy, garment, locomotion, grip and turn fixes must be reusable across independently calibrated male/female, child, adult and older character families and body builds. Shared algorithms must consume family/view-specific data, reject missing or incompatible calibration, and never silently apply adult art or woodcutter pixel coordinates to another family. See [cross-character acceptance](../experiments/godot_motion_lab/modular/painted/CROSS_CHARACTER_ACCEPTANCE.md) for minimum visual coverage and evidence. One painted pilot or green CI is not proof of cross-family readiness.
