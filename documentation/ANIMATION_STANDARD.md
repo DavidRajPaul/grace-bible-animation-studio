@@ -61,3 +61,6 @@ Before a character's face is used in a candidate, inspect its facial quality boa
 
 ### Closed garment deformation acceptance (v0.7C)
 A closed costume must use a continuous visible silhouette and shared boundary or authored overlap. Reject accidental gaps, excessive width, covered-limb penetration and pose-induced shortening; report unresolved geometry rather than hiding it with masks. Sampled proxy clearance and positive mesh area are necessary diagnostic checks, not artistic approval. Corrective poses and native painted visual evidence remain required.
+
+### v0.7D prop acceptance
+A visible handoff must validate the receiving hand's contact and preserve prop identity/transform. A socket lock or fist substitution is not sufficient proof of anatomical finger closure, thumb opposition, grasp or grip. A turn must use calibrated authored directional drawings and continuous staging; do not compress or flip a side-view drawing to substitute for a turn.
