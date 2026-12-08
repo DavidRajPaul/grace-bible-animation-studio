@@ -47,7 +47,7 @@ class DefringeTests(unittest.TestCase):
 
     def test_paper_sliver_between_strands_removed(self):
         im = self.disc()
-        cv2.ellipse(im, (60, 22), (5, 2), 0, 0, 360, (252, 252, 250, 255), -1)   # enclosed paper near the edge
+        cv2.ellipse(im, (60, 22), (9, 1), 0, 0, 360, (252, 252, 250, 255), -1)   # enclosed paper gap near the edge
         out, st = defringe(im)
         self.assertGreater(st["sliver_px"], 0)
         self.assertEqual(int(out[22, 60, 3]), 0)
@@ -60,6 +60,48 @@ class DefringeTests(unittest.TestCase):
         cv2.rectangle(im, (40, 50), (80, 90), (248, 246, 240, 255), -1)          # a big cream veil
         out, _ = defringe(im)
         self.assertTrue((out[:, :, 3] == im[:, :, 3]).all(), "painted highlights or light cloth were removed")
+
+    def test_clean_white_cloth_and_pale_hair_kept(self):
+        """Clean RGBA art: a white veil and pale hair drawn up to the silhouette (no ink, no paper) stay."""
+        im = np.zeros((120, 160, 4), np.uint8)
+        cv2.rectangle(im, (20, 20), (70, 100), (250, 250, 250, 255), -1)        # white veil, no outline
+        cv2.ellipse(im, (115, 60), (30, 40), 0, 0, 360, (238, 236, 228, 255), -1)  # pale (white) hair
+        cv2.line(im, (100, 30), (125, 90), (200, 196, 188, 255), 2)             # light strand lines
+        for k in (1, 4):
+            big = cv2.resize(im, (im.shape[1] * k, im.shape[0] * k), interpolation=cv2.INTER_NEAREST)
+            out, st = defringe(big, k)
+            self.assertTrue((out[:, :, 3] == big[:, :, 3]).all(), f"clean light art eroded at k={k}: {st}")
+
+    def test_small_pale_decorations_kept(self):
+        """An earring or bead drawn with its own ink outline near dark hair is a detail, not paper."""
+        im = self.disc()
+        for k in (1, 4):
+            d = im.copy()
+            cv2.circle(d, (60, 27), 4, INK, -1)
+            cv2.circle(d, (60, 27), 3, (252, 252, 250, 255), -1)          # round white bead, inked
+            cv2.circle(d, (95, 60), 3, (250, 248, 240, 255), -1)          # catch-light on dark hair
+            big = cv2.resize(d, (d.shape[1] * k, d.shape[0] * k), interpolation=cv2.INTER_NEAREST)
+            out, _ = defringe(big, k)
+            self.assertEqual(int(out[27 * k, 60 * k, 3]), 255, f"bead removed at k={k}")
+            self.assertEqual(int(out[60 * k, 95 * k, 3]), 255, f"catch-light removed at k={k}")
+
+    def test_derived_texture_scale(self):
+        """The same matte at 4x (a derived, upscaled texture) is peeled to the same depth in art px."""
+        im = self.disc()
+        big = cv2.resize(im, (480, 480), interpolation=cv2.INTER_NEAREST)
+        out, st = defringe(big, 4)
+        self.assertGreater(st["halo_px"], 0)
+        inner = np.zeros(big.shape[:2], np.uint8)
+        cv2.circle(inner, (240, 240), 160, 1, -1)
+        self.assertTrue((out[:, :, 3][inner > 0] == 255).all())
+
+    def test_protect_mask_wins(self):
+        im = self.disc()
+        prot = np.zeros(im.shape[:2], bool)
+        prot[:, :60] = True
+        out, _ = defringe(im, protect=prot)
+        self.assertTrue((out[:, :60, 3] == im[:, :60, 3]).all())
+        self.assertLess(int(out[60, 104, 3]), 255)                      # unprotected matte still peeled
 
     def test_transparent_input_untouched(self):
         im = np.zeros((30, 30, 4), np.uint8)
@@ -232,3 +274,28 @@ class SoftEdgeBodyTests(unittest.TestCase):
             # limbs are never rebuilt under: moving the arm away leaves no strip of paint where it was
             fr = render(r, {"shoulder_r.rot": -80}, FaceState(art_mouth=True))
             self.assertLess(float(fr[20 + 120:20 + 148, 40 + 84:40 + 97].max()), 0.02)
+
+
+class DefringeOptInTests(unittest.TestCase):
+    def test_rig_cleanup_is_opt_in(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            pack, m = make_pack(root)
+            im = np.array(Image.open(pack / "characters/fig/full.png"))
+            ring = (cv2.dilate((im[:, :, 3] > 0).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0) & (im[:, :, 3] == 0)
+            im[ring] = (252, 252, 252, 255)                                   # white matte round the figure
+            Image.fromarray(im).save(pack / "characters/fig/full.png")
+            m["source"]["sha256"] = sha(pack / "characters/fig/full.png")
+            (root / "plain.json").write_text(json.dumps(m))
+            plain = load_rig(root / "plain.json", pack)
+            self.assertFalse(hasattr(plain, "defringe_stats"), "cleanup ran without opt-in")
+            m["defringe"] = True
+            (root / "on.json").write_text(json.dumps(m))
+            self.assertGreater(load_rig(root / "on.json", pack).defringe_stats["halo_px"], 0)
+            m["defringe"] = {"protect": [[[0, 0], [120, 0], [120, 220], [0, 220]]]}
+            (root / "prot.json").write_text(json.dumps(m))
+            self.assertEqual(load_rig(root / "prot.json", pack).defringe_stats["halo_px"], 0)
+            m["defringe"] = "yes"
+            (root / "bad.json").write_text(json.dumps(m))
+            with self.assertRaises(ManifestError):
+                load_rig(root / "bad.json", pack)

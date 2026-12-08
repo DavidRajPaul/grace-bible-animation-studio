@@ -96,11 +96,30 @@ def _curve(keys: list, t: float) -> float:
     return float(keys[-1][1])
 
 
-def _check_curve(keys, where):
+def check_curve(keys, where, t1: float | None = None):
+    """A numeric animation curve: [[time, value(, ease)], ...] with finite values, strictly increasing times,
+    and (when ``t1`` is given) every time inside [0, t1]. Shared by clips and scene plans."""
     require(isinstance(keys, list) and keys, f"{where}: empty curve")
     for k in keys:
-        require(isinstance(k, list) and 2 <= len(k) <= 3 and number(k[0]) and number(k[1]), f"{where}: bad key {k!r}")
+        require(isinstance(k, list) and 2 <= len(k) <= 3 and number(k[0]) and number(k[1]) and (len(k) == 2 or isinstance(k[2], str)),
+                f"{where}: bad key {k!r}")
+        require(t1 is None or -1e-6 <= k[0] <= t1 + 1e-6, f"{where}: key time {k[0]} is outside 0..{t1}")
     require(all(a[0] < b[0] for a, b in zip(keys, keys[1:])), f"{where}: key times must increase")
+
+
+def check_step_track(keys, where, t1: float | None = None, value_ok=lambda v: isinstance(v, str), what="a name"):
+    """A discrete track (hand poses, expressions, look targets): [[time, value], ...] in strictly increasing
+    time order, inside [0, t1] when given, each value accepted by ``value_ok``."""
+    require(isinstance(keys, list) and keys, f"{where}: empty track")
+    last = -math.inf
+    for k in keys:
+        require(isinstance(k, list) and len(k) == 2 and number(k[0]) and k[0] > last,
+                f"{where}: keys must be [time, value] in increasing time order")
+        require(t1 is None or -1e-6 <= k[0] <= t1 + 1e-6, f"{where}: key time {k[0]} is outside 0..{t1}")
+        require(value_ok(k[1]), f"{where}: value {k[1]!r} must be {what}")
+        last = k[0]
+
+
 
 
 def load_json(path: Path) -> dict:
@@ -141,20 +160,17 @@ def load_clip(root: Path, cid: str) -> dict:
     require(isinstance(c.get("needs"), list), f"clip {cid}: needs must list capabilities")
     for ch, keys in c.get("channels", {}).items():
         require(ch.partition(".")[2] in CHANNEL_SUFFIXES, f"clip {cid}: bad channel {ch}")
-        _check_curve(keys, f"clip {cid}.{ch}")
-        require(all(_finite(k[0]) and _finite(k[1]) and 0 <= k[0] <= c["duration"] for k in keys),
-                f"clip {cid}.{ch}: key times must lie within the clip and values must be finite")
+        check_curve(keys, f"clip {cid}.{ch}", c["duration"])
     opt = c.get("optional", [])
     require(isinstance(opt, list) and set(opt) <= {"hand.r", "hand.l"},
             f"clip {cid}: optional may list only hand.r / hand.l (pose keys a character may lack)")
     for side in ("hand.r", "hand.l"):
         if side in c:
-            require(isinstance(c[side], list) and all(isinstance(k, list) and len(k) == 2 and _finite(k[0])
-                                                      and 0 <= k[0] <= c["duration"] and isinstance(k[1], str) for k in c[side]),
-                    f"clip {cid}.{side}: keys must be [time within clip, pose name]")
+            check_step_track(c[side], f"clip {cid}.{side}", c["duration"], lambda v: isinstance(v, str) and v, "a pose name")
+    require(isinstance(c.get("face", {}), dict), f"clip {cid}: face must map channels to curves")
     for ch, keys in c.get("face", {}).items():
         require(ch in FACE_KEYS, f"clip {cid}: unknown face channel {ch}")
-        _check_curve(keys, f"clip {cid}.{ch}")
+        check_curve(keys, f"clip {cid}.{ch}", c["duration"])
     return c
 
 

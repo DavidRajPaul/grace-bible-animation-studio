@@ -178,5 +178,58 @@ class ClipContractTests(V06Base):
         self.assertGreater(len(scene.limit_hits["a"]["elbow_r.rot"]), 0)
 
 
+class TrackValidationTests(V06Base):
+    """Bounded-track validation shared by clips and plans, and the pose guard for hand-keyed actors."""
+
+    def plan(self, acting, name):
+        plan = {"fps": 10, "resolution": [90, 160], "duration": 3.0,
+                "location": {"image": "environments/plate.png", "sha256": sha(self.pack / "environments/plate.png")},
+                "actors": {"a": {"rig": "fig.json", "x": 100, "y": 190, "height": 100}},
+                "dialogue": [], "shots": [{"start": 0, "end": 3.0, "from": [150, 120, 160]}], "acting": {"a": acting}}
+        d = self.root / "proj" / name
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "scene.json").write_text(json.dumps(plan))
+        return Scene(d / "scene.json", self.pack, None, None, cache=self.root / "cache", root=self.root)
+
+    def test_manual_only_actor_is_guarded_by_limits(self):
+        scene = self.plan({"elbow_r.rot": [[0, -25], [1.0, -80], [2.0, 60]]}, "manual")
+        lo, hi = scene.limits["a"]["elbow_r.rot"]
+        for i in range(30):
+            ch, _, _ = scene.channels("a", i / 10, secondary=False, face=False)
+            self.assertTrue(lo <= ch["elbow_r.rot"] <= hi, (i, ch["elbow_r.rot"]))
+        self.assertGreater(len(scene.limit_hits["a"]["elbow_r.rot"]), 0)
+
+    def test_malformed_plan_tracks_refused(self):
+        bad = {"time past the end": {"elbow_r.rot": [[0, 0], [4.5, 10]]},
+               "negative time": {"head.rot": [[-1, 0], [1, 2]]},
+               "unordered curve": {"head.rot": [[1, 0], [0.5, 2]]},
+               "bad ease": {"head.rot": [[0, 0], [1, 2, 7]]},
+               "unordered expression": {"face.expression": [[1.0, None], [0.5, None]]},
+               "expression past the end": {"face.expression": [[0, None], [9, None]]},
+               "expression not a name": {"face.expression": [[0, 3]]},
+               "unordered look": {"look": [[1, "camera"], [0, "camera"]]},
+               "empty curve": {"face.smile": []}}
+        for name, acting in bad.items():
+            with self.subTest(name), self.assertRaises(ManifestError):
+                self.plan(acting, name.replace(" ", "_"))
+
+    def test_malformed_clip_tracks_refused(self):
+        clip_dir = self.root / "library" / "painted_clips"
+        good = json.loads((clip_dir / "nod_small.json").read_text())
+        cases = {"face_past_end": {"face": {"face.smile": [[0, 0], [good["duration"] + 1, 0.5]]}},
+                 "face_unordered": {"face": {"face.smile": [[0.5, 0], [0.2, 0.5]]}},
+                 "hand_unordered": {"hand.r": [[0.5, "relaxed"], [0.1, "open"]]},
+                 "hand_past_end": {"hand.r": [[0, "relaxed"], [good["duration"] + 2, "open"]]},
+                 "hand_not_a_name": {"hand.r": [[0, 5]]}}
+        for name, extra in cases.items():
+            c = dict(good, id=f"bad_{name}", **extra)
+            (clip_dir / f"bad_{name}.json").write_text(json.dumps(c))
+            try:
+                with self.subTest(name), self.assertRaises(ManifestError):
+                    retarget_clips([{"clip": f"bad_{name}", "at": 0}], self.rig, self.root, 5.0)
+            finally:
+                (clip_dir / f"bad_{name}.json").unlink()
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -2,6 +2,7 @@
  "id": "young_villager",
  "note": "Coordinates are pixels of characters/young_villager/full.png (434x982, 48 px transparent margin for garment overlays), cut by tools/extract_concept_character.py from the private v0.6 female concept sheet (sha256 c7409e1e...). Concept art, not yet approved production art. Skeleton follows library/skeletons/painted_biped_v1.json. Veil drape and braid are anchored chains on the head.",
  "skeleton": "painted_biped_v1",
+ "defringe": true,
  "source": {
   "path": "characters/young_villager/full.png",
   "sha256": "1ecb18261c882e60876f79072fdc8ded9c9f43ba8918623cefa63884ee78aeac"

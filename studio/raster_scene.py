@@ -32,7 +32,7 @@ from .lipsync import energy_envelope
 from .motion import ease
 from .assets import AssetLibrary, default_library
 from .raster_rig import FaceState, RasterCharacter, affine, apply, compose, load_rig, mouth_for, sha256, VISEMES
-from .painted_clips import check_retarget, clamp_to_limits, clip_channels, clip_face, merge_step_track, merged_clip_tracks, retarget_clips
+from .painted_clips import check_curve, check_retarget, check_step_track, clamp_to_limits, clip_channels, clip_face, merge_step_track, merged_clip_tracks, retarget_clips
 from .secondary import chains_from_manifest, simulate
 from .wind import Wind
 from .validation import ManifestError, require, number, pair
@@ -284,7 +284,7 @@ class Scene:
                 self.lib.check_rig(a["rig"].id, a["rig"].m)
         self.acting = {aid: dict(ch) for aid, ch in p.get("acting", {}).items()}
         self.clips: dict[str, list] = {}
-        self.limits: dict[str, dict] = {}   # actors with clips: calibrated range guarding the final pose
+        self.limits: dict[str, dict] = {}   # calibrated range guarding every actor's final pose
         self.limit_hits: dict[str, dict] = {}
         for aid, chans in self.acting.items():
             require(aid in self.actors, f"acting for unknown actor {aid}")
@@ -299,7 +299,6 @@ class Scene:
                 for track, keys in merged_clip_tracks(self.clips[aid], known).items():
                     if keys:
                         chans[track] = merge_step_track(chans.get(track), keys)
-                self.limits[aid] = check_retarget(self.actors[aid]["rig"].m)[1]
             for c, keys in chans.items():
                 if c == "face.expression":
                     self._validate_expression(aid, keys)
@@ -307,7 +306,12 @@ class Scene:
                 if c == "look" or c.startswith("hand."):
                     self._validate_track(aid, c, keys)
                 else:
-                    validate_curve(keys, f"acting.{aid}.{c}")
+                    check_curve(keys, f"acting.{aid}.{c}", self.duration)
+        # Every actor whose rig is calibrated (retarget limits) has its final pose guarded, whether it is driven by
+        # clips, by hand-keyed acting or both: a manual key cannot bend a drawing past what still looks drawn.
+        for aid, a in self.actors.items():
+            if a["rig"].m.get("retarget", {}).get("limits"):
+                self.limits[aid] = check_retarget(a["rig"].m)[1]
         self.takes: list[Take] = []
         if voice_engine is not None:
             self.record(voice_engine)
@@ -323,11 +327,8 @@ class Scene:
 
     # ---------- discrete tracks (look targets, hand poses) ----------
     def _validate_track(self, aid, name, keys):
-        require(isinstance(keys, list) and keys, f"acting.{aid}.{name}: empty track")
-        last = -1e9
+        check_step_track(keys, f"acting.{aid}.{name}", self.duration, lambda v: True, "a value")
         for k in keys:
-            require(isinstance(k, list) and len(k) == 2 and number(k[0]) and k[0] > last, f"acting.{aid}.{name}: keys must be [time, value] in time order")
-            last = k[0]
             v = k[1]
             if name == "look":
                 if isinstance(v, list):
@@ -343,11 +344,8 @@ class Scene:
     def _validate_expression(self, aid, keys):
         rig = self.actors[aid]["rig"]
         faces = rig.slots().get("face", [])
-        last = -1e9
+        check_step_track(keys, f"acting.{aid}.face.expression", self.duration, lambda v: v is None or isinstance(v, str), "a name or null")
         for k in keys:
-            require(isinstance(k, list) and len(k) == 2 and number(k[0]) and k[0] > last,
-                    f"acting.{aid}.face.expression: keys must be [time, name] in time order")
-            last = k[0]
             require(k[1] is None or k[1] in faces, f"acting.{aid}.face.expression: {rig.id} has no drawn expression {k[1]!r} "
                                                    f"(drawn: {faces or 'none'})")
 
@@ -530,7 +528,7 @@ class Scene:
         # speech accents: the head rides the syllable energy a little
         ch["head.rot"] += 1.4 * (energy - 0.35) * (1 if vis != "X" else 0)
         ch["jaw.y"] = ch.get("jaw.y", 0.0) + mouth["open"] * float(a.get("jaw_drop", 5.0))
-        if aid in self.limits:   # actors driven by clips: the combined pose stays inside the calibrated range
+        if aid in self.limits:   # the combined pose (acting, clips, hands, weight) stays inside the calibrated range
             ch, hit = clamp_to_limits(ch, self.limits[aid])
             for c in hit:
                 self.limit_hits.setdefault(aid, {}).setdefault(c, set()).add(round(t * self.fps))
