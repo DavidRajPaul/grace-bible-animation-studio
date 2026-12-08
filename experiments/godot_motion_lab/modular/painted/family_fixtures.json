@@ -1,0 +1,8 @@
+[
+ {"id":"adult_m_average_fixture","age":"adult","build":"average","height_m":1.78,"upper_arm_m":0.31,"forearm_m":0.26,"thigh_m":0.46,"shin_m":0.45,"shoulder_width_m":0.43,"arm_radius_m":0.047,"leg_radius_m":0.075,"max_elbow_deg":125,"max_knee_deg":135},
+ {"id":"adult_f_slender_fixture","age":"adult","build":"slender","height_m":1.64,"upper_arm_m":0.28,"forearm_m":0.24,"thigh_m":0.42,"shin_m":0.39,"shoulder_width_m":0.36,"arm_radius_m":0.034,"leg_radius_m":0.055,"max_elbow_deg":125,"max_knee_deg":135},
+ {"id":"boy_athletic_fixture","age":"school_age","build":"athletic","height_m":1.29,"upper_arm_m":0.22,"forearm_m":0.18,"thigh_m":0.31,"shin_m":0.29,"shoulder_width_m":0.29,"arm_radius_m":0.032,"leg_radius_m":0.045,"max_elbow_deg":125,"max_knee_deg":135},
+ {"id":"girl_average_fixture","age":"school_age","build":"average","height_m":1.17,"upper_arm_m":0.19,"forearm_m":0.16,"thigh_m":0.27,"shin_m":0.25,"shoulder_width_m":0.26,"arm_radius_m":0.026,"leg_radius_m":0.039,"max_elbow_deg":125,"max_knee_deg":135},
+ {"id":"older_m_stocky_fixture","age":"older_adult","build":"stocky","height_m":1.67,"upper_arm_m":0.28,"forearm_m":0.24,"thigh_m":0.40,"shin_m":0.38,"shoulder_width_m":0.46,"arm_radius_m":0.055,"leg_radius_m":0.085,"max_elbow_deg":95,"max_knee_deg":85},
+ {"id":"older_f_fuller_fixture","age":"older_adult","build":"fuller","height_m":1.53,"upper_arm_m":0.25,"forearm_m":0.22,"thigh_m":0.36,"shin_m":0.34,"shoulder_width_m":0.40,"arm_radius_m":0.052,"leg_radius_m":0.078,"max_elbow_deg":95,"max_knee_deg":85}
+]
