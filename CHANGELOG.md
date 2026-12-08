@@ -106,3 +106,6 @@
 
 ### v0.7C experimental follow-up (unreleased)
 - Add shared-row garment geometry, capsule-based sampled clearance, anchored waist, outward drape, and explicit excessive-width failure reporting; add an opt-in CPU texture warp and painted-pilot adapter. Synthetic evidence only; private painted assets and native visual rendering are not verified. Brisk/run corrective art and anatomy are outstanding.
+
+### v0.7C/D painted-art follow-up (unreleased)
+- Recovered the matching private art; use the intact cloth illustration and front patch, revise waist fit, and render all four gaits and an alternate projected length. Add experimental continuous joint ribbons with explicit fallback, validated prop socket ownership, carry/release review, and private native Polygon2D mobile export. Both milestones remain unaccepted.
