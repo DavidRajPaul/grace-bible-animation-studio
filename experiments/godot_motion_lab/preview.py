@@ -13,9 +13,9 @@ def connected_limb(points,widths,co,sh):
  return path(f'M {P(A)} L {P(B)} Q {P(k+(n1+n2)*w2*.64)} {P(C)} L {P(D)} Q {P(b+v*w3)} {P(E)} L {P(F)} Q {P(k-(n1+n2)*w2*.64)} {P(G)} L {P(H)} Q {P(a-u*w1)} {P(A)} Z',co)+path(f'M {P(a+n1*w1*.42)} L {P(a*.15+k*.85+n1*w2*.42)} M {P(k*.85+b*.15+n2*w2*.42)} L {P(b+n2*w3*.42)}','none',sh,2.4)
 
 def gait_frame(g,t,overlay=False):
- p=gait_pose(g,t);scale=217;ground=470;root=p['root'];center=465
+ p=gait_pose(g,t);scale=190;ground=470;root=p['root'];center=465
  def pos(a):return (center+(a[0]-root)*scale,ground+a[1]*scale)
- s=bg(g.name+'  /  '+str(g.speed)+' m/s','Full-body phase • spine flex • hip/shoulder counter-motion • stabilized head')
+ s=bg(g.name+'  /  '+str(g.speed)+' m/s','Extended stance • heel-to-toe support • full-body phase')
  s+=path('M 58 470 H 902','none','#ac9d81',2)
  for n in range(math.floor(root-2),math.ceil(root+2)+1):
   x=center+(n-root)*scale
@@ -24,8 +24,12 @@ def gait_frame(g,t,overlay=False):
  s+=ellipse(x,ground+2,43,5,'#d9ccb3')
  for l in p['legs']:
   a,k,b=map(pos,l['points']);co='#c4895d' if l['far'] else SKIN;sh='#a46c49' if l['far'] else SHADE
-  s+=connected_limb((a,k,b),(15,10,7),co,sh)+group(sandal((0,0),0,l['far']),f'translate({b[0]} {b[1]}) scale(.83)')
-  if l['contact']:s+=path(f'M {b[0]-13} 477 h38','none','#487d63',3)
+  s+=connected_limb((a,k,b),(13,9,6),co,sh)
+  heel, toe, sole = stance.HEEL*scale,stance.TOE*scale,stance.H*scale
+  shoe=path(f'M {heel} {sole} Q {heel-2} 2 -7 -6 Q 4 -10 10 1 Q {toe} 1 {toe} {sole}Z',co)+path(f'M {heel} {sole-4} H {toe} V {sole} H {heel}Z','#6f4a35')+path('M -7 -4 L 0 -6 L 6 9 L -2 10Z','#8b5f3b')+path(f'M 12 1 L 19 1 L 22 {sole-4} H 14Z','#8b5f3b')
+  s+=group(shoe,f'translate({b[0]} {b[1]}) rotate({l["pitch"]})')
+  if l['contact']:
+   xcontact=pos((l['anchor']+l['pivot'],0))[0];s+=circle(xcontact,477,3,'#487d63')
  a,e,w=map(pos,p['arms'][0]['points']);s+=connected_limb((a,e,w),(13,9,7),'#be835b','#996141')+circle(*w,8,'#be835b',INK)
  wx,wy=wa;cx,cy=ch;nx,ny=ne
  sway=body['hem_sway']; roll=body['pelvis_roll']
