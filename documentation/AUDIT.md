@@ -164,3 +164,6 @@ The front tunic illustration has an intentional slit and fails the generic close
 
 ## Adaptive joint / drape audit
 The new mesh resolves sampled inversions by increasing bend radius, not thinning limbs; rounding still changes the illustrated joint silhouette and is not corrective art. The tilted garment rotates its waist edge around the fixed center and still stretches locally. A lower row-width peak does not establish material length conservation along every edge or actual painted-leg clearance. Ankle overlap and combined native rendering remain open; no grip artwork or directional turns added in this pass.
+
+## Shared-family system audit
+Geometry fixtures and six private vector prototypes exercise one solver path. Cross-section widths and endpoints are retained; rounding changes the visible centerline and does not establish material length. Closed garment clearance uses capsule proxies; the fabric collar follows the torso and remains visually provisional. Authored head/torso/hand/foot vector components are used; limb and garment contours are procedural, not full textured art. Actual painted pixel quality, independent professionally illustrated anatomy, real-world age-specific acting and native rendering remain unaccepted. Older test cast uses three walking profiles; no general age restriction. No v0.7D expansion.
