@@ -41,3 +41,8 @@ jobs:
           timeout 90 /tmp/grace-godot/Godot_v4.5.2-stable_linux.x86_64 --headless --path experiments/godot_motion_lab/godot res://modular.tscn -- --modular-smoke 2>&1 | tee /tmp/godot-modular.log
           grep -F 'Modular sprite smoke: 720 actor poses; checks passed = true' /tmp/godot-modular.log
           ! grep -E 'SCRIPT ERROR|Parse Error' /tmp/godot-modular.log
+
+      - name: Check wardrobe panel geometry
+        run: |
+          cd experiments/godot_motion_lab/modular
+          python -c 'import cloth_study; print(cloth_study.verify())'
