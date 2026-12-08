@@ -23,3 +23,7 @@ Research: https://helpcentre.toonboom.com/hc/en-ca/articles/57086408296339-About
 ## Wardrobe and continuous limbs
 
 See [WARDROBE_STUDY.md](WARDROBE_STUDY.md) for the isolated two-character wardrobe study, fixed-size split panels and continuous rounded limb contours. This is still an SVG-rendered motion study, not native Godot cloth, approved painted artwork or a production character rig.
+
+## Painted modular artwork pilot
+
+See [painted/README.md](painted/README.md) for the independently illustrated side-view sprite assembly and private self-contained mobile playback package. It preserves separate wardrobe panels but is still an experiment with joint and garment seams, not a native weighted skin or finished production character. The source repository intentionally excludes generated private art and pose data.
