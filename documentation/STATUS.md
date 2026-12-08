@@ -144,3 +144,6 @@ See `experiments/godot_motion_lab/modular/painted/IMPLEMENTATION_MATRIX.md`. Sho
 
 ## Cross-character acceptance gate
 Owner requires common fixes for all character families. Shared solver interfaces and independent calibrated male/female, child and older-adult visual evidence are mandatory before acceptance. Only one adult-average side-view painted family is currently calibrated in this lab; other families remain unverified. See the cross-character acceptance contract and implementation matrix.
+
+## Shared calibration implementation (not accepted)
+Metric Family/chain plus shared socket and concealed overlap functions; six synthetic fixtures, 732 fixed-length pose samples, 37 smooth-grid rejection flags (25 broader-radius candidates; 12 unresolved). 27 tests locally pass. Real painted ankle comparison with shoulder/wrist correction: 48 decoded frames, prior connected cloth. One painted family only; shared production assembly, independent artwork, age-specific gait and native combined render pending.
