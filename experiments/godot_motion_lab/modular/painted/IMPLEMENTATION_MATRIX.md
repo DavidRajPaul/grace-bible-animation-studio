@@ -40,3 +40,6 @@ David reviewed the six-family run_008.png preview and rejected the mismatch betw
 
 ## Independent painted torso atlas
 Six separate upper-costume drawings now integrated with calibrated neck/belt/shoulder landmarks; see [PAINTED_TORSO_REVIEW.md](PAINTED_TORSO_REVIEW.md). Actual CPU frames and sampled clips, 288 sampled overlaps, four new unit tests. Lower garments and sleeve shape still provisional; v0.7C not accepted and v0.7D held.
+
+## Sewn lower garment experiment
+See [SEWN_DRAPE_REVIEW.md](SEWN_DRAPE_REVIEW.md). Two actual welded panels, gravity/distance constraints and capsule contact; six-family walking preview and 144 saved geometry samples. All fail provisional maximum strain limit; nine fail 1 mm sampled penetration. Five new tests, no new generated assets. Production and artistic acceptance rejected. v0.7D held.
