@@ -1,6 +1,11 @@
 """Metric, family-specific walking with pinned contact and analytic two-bone IK."""
 import math
 from shared_fit import chain
+import sys
+from pathlib import Path
+# Flat private recovery bundle and nested public repository both supported.
+if not (Path(__file__).parent / 'stance_gait.py').is_file():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from stance_gait import sm,mix,rot
 
 def pose(r,t,mode='walk'):
