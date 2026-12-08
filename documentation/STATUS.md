@@ -150,3 +150,6 @@ Metric Family/chain plus shared socket and concealed overlap functions; six synt
 
 ## Shared family system v0.7C (review candidate)
 Common fillet, view/family registry, family-specific locomotion and closed garment solver. Six independently designed private vector side-view candidates (not approved painted artwork); 22 gait modes, 1,452 signed joint and 2,640 gait samples without sampled geometry flags; 35 local tests. Three CPU comparison videos decoded; original painted pilot also tested. No native combined rendering or production acceptance. See the lab's `SHARED_FAMILY_SYSTEM.md`.
+
+## Native textured family review (not accepted)
+Actual Godot 4.5.2 multi-character indexed rendering verified on six viewport captures with synthetic fixtures (run 48097626936). New private hybrid cast has six painted heads, previous vector body/limb/garment textures and a self-contained Godot project. 48 CPU frames decoded, 35 local regression tests pass. Body art, natural cloth silhouettes and joint continuity remain below target; no private native device validation or final approval. See `experiments/godot_motion_lab/modular/painted/NATIVE_FAMILY_REVIEW.md`.
