@@ -1,0 +1,21 @@
+# v0.7C / v0.7D implementation matrix (2026-12-08)
+Scope: David's feedback that the shoulder sits too far forward, then remaining acceptance gates. Keep PR #11 draft.
+
+| Priority | Work | Evidence and state |
+|---|---|---|
+| P0 | Shoulder placement | Candidate implemented: torso-local socket [83,94] to [62,80]; whole arm chain translated with no scale or angle changes. Four alternatives inspected. 60-frame before/after clip, no sampled flags; owner visual review outstanding. |
+| P0 | Wrist attachment | Calibrated existing relaxed/fist wrist openings and feathered concealed edges. Three enlarged comparisons improve visible join. Motion-wide acceptance outstanding. |
+| P0 | Ankle attachment | Previous overlap study only; next implementation. |
+| P0 | Garment folds, waist and penetration | Connected garment and tilted drape implemented previously; material/painted-pixel clearance and corrective folds not accepted. |
+| P0 | Native combined preview | Prior private mobile project only, no new Godot runtime proof. |
+| P1 | Grip artwork and thumb/finger articulation | Prior prop socket/ownership only; new artwork and calibrated fingers pending. |
+| P1 | Authored directional views and turns | Pending. |
+| P1 | Additional compatible family | Pending. |
+
+Reproduce from painted lab directory with Python, NumPy, OpenCV, Pillow, FFmpeg, DejaVu Sans and verified private assets:
+```
+python review_shoulder.py --assets /private/mobile/assets --out /tmp/shoulder
+python review_wrist.py --assets /private/mobile/assets --out /tmp/shoulder
+python -m unittest test_socket_fit test_adaptive_joint test_body_fit test_continuous_garment test_grip_contact
+```
+Local 22 tests pass. Shoulder comparison is 960x640 at 15 fps, 60 decoded frames; one complete cycle per gait normalized to one second, NOT a real-speed gait test. First 30fps render interrupted; discarded. Wrist comparison is still-image evidence only. These are opt-in private-art diagnostics, not integrated into the production renderer or mobile preview. No new source artwork or grip/turn support. The corrected shoulder reveals more of the far arm in certain poses; evaluate silhouette on motion, not just the metric. No artistic acceptance or publishing.
