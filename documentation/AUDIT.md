@@ -158,3 +158,6 @@ Still open: the far (three-quarter) eye of the woodcutter is a small drawing and
 
 ## v0.7C garment audit
 The painted pilot splits the front illustration and rotates the halves independently, interleaving leg layers; this creates visible seams and exposure. An isolated connected row mesh now exists, with one texture and both leg proxies. Synthetic tests expose unresolved excessive width on demanding poses; a fixed projected hem and capsule proxies do not establish real cloth behavior or painted-art clearance. Actual artwork and native raster evidence remain mandatory. No anatomy acceptance claimed.
+
+## Recovered private artwork review
+The front tunic illustration has an intentional slit and fails the generic closed-source contract. Use the intact rear garment plus the front patch as a private reconstructed drawing, preserving the hem. Revised waist/hem calibration passes sampled geometry, not artistic acceptance; running cloth stiffness, exposed ankle cuffs and wrist/shoulder seam quality remain. The joint ribbon experiment can invert at tight bends and deliberately falls back. The grip diagnostic uses an existing fist and explicit contact transforms, not physically articulated fingers or collision-safe grip.
