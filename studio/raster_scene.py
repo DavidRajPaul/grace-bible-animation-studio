@@ -35,6 +35,7 @@ from .raster_rig import FaceState, RasterCharacter, affine, apply, compose, load
 from .painted_clips import check_curve, check_retarget, check_step_track, clamp_to_limits, clip_channels, clip_face, merge_step_track, merged_clip_tracks, retarget_clips
 from .secondary import chains_from_manifest, simulate
 from .wind import Wind
+from .reach import arm_geometry, reach_arm
 from .locomotion import FEET, LegGeometry, gait_at, plan_walk, position_at, walk_channels
 from .world_scale import GroundScale, check_character, load_profile
 from .validation import ManifestError, require, number, pair
@@ -285,6 +286,7 @@ class Scene:
             if self.lib is not None and a["rig"].id in self.lib.d.get("characters", {}):
                 self.lib.check_rig(a["rig"].id, a["rig"].m)
         self._apply_world_scale()
+        self._busy: set = set()
         self._plan_walks()
         self.acting = {aid: dict(ch) for aid, ch in p.get("acting", {}).items()}
         self.clips: dict[str, list] = {}
@@ -307,7 +309,15 @@ class Scene:
                 if c == "face.expression":
                     self._validate_expression(aid, keys)
                     continue
-                if c == "look" or c.startswith("hand."):
+                if c == "facing":
+                    check_step_track(keys, f"acting.{aid}.facing", self.duration, lambda v: v in ("left", "right"), "'left' or 'right'")
+                    mir = self.actors[aid].get("mirror")
+                    require(all(k[1] == "right" for k in keys) or (isinstance(mir, dict) and isinstance(mir.get("reason"), str) and mir["reason"].strip()),
+                            f"acting.{aid}.facing: facing left uses the mirrored drawing, a labelled interim; the actor needs "
+                            f"\"mirror\": {{\"reason\": ...}} to opt in (costume and prop sides flip)")
+                elif c.startswith("reach."):
+                    self._validate_reach(aid, c, keys)
+                elif c == "look" or c.startswith("hand."):
                     self._validate_track(aid, c, keys)
                 else:
                     check_curve(keys, f"acting.{aid}.{c}", self.duration)
@@ -344,6 +354,17 @@ class Scene:
                 rig_id = self.actors[aid]["rig"].id
                 require(self.lib is not None, f"acting.{aid}.{name}: hand poses need library/asset_manifest.json")
                 self.lib.hand_pose(rig_id, name.split(".", 1)[1], v)   # raises for unknown or missing-art poses
+
+    def _validate_reach(self, aid, name, keys):
+        side = name.split(".", 1)[1]
+        require(side in ("r", "l"), f"acting.{aid}.{name}: reach.r or reach.l")
+        check_step_track(keys, f"acting.{aid}.{name}", self.duration, lambda v: True, "a target")
+        arm_geometry(self.actors[aid]["rig"], side)      # refuses rigs without the arm bones or the palm socket
+        for k in keys:
+            v = k[1]
+            ok = v is None or (isinstance(v, list) and len(v) == 2 and all(number(x) and math.isfinite(float(x)) for x in v)) or \
+                (isinstance(v, str) and v.startswith("prop:") and v[5:] in self.p.get("props", {}))
+            require(ok, f"acting.{aid}.{name}: target must be null (let go), a world [x, y] or 'prop:<id>', not {v!r}")
 
     def _validate_expression(self, aid, keys):
         rig = self.actors[aid]["rig"]
@@ -393,13 +414,13 @@ class Scene:
         if target in self.actors:
             b = self.actors[target]
             rig = b["rig"]
-            return apply(rig.placement(*self.pos(target, t), b["height"]), self._eyes[target])
+            return apply(self.place(target, t), self._eyes[target])
         st = self.prop_state(target, t)
         return None if st is None else np.asarray(st["pos"], np.float32)
 
     def _gaze_to(self, aid, target, t):
         a = self.actors[aid]
-        eye = apply(a["rig"].placement(*self.pos(aid, t), a["height"]), self._eyes[aid])
+        eye = apply(self.place(aid, t), self._eyes[aid])
         p = self._look_point(target, t)
         if p is None:
             return 0.0, 0.0
@@ -415,7 +436,38 @@ class Scene:
             a0, a1 = self._gaze_to(aid, prev, t), self._gaze_to(aid, cur, t)
             gx += a0[0] + (a1[0] - a0[0]) * u
             gy += a0[1] + (a1[1] - a0[1]) * u
-        return gx, gy
+        return gx * (1.0 if self.facing(aid, t) > 0 else -1.0), gy
+
+    def _reach(self, aid: str, side: str, ch: dict, t: float, keys) -> dict:
+        """Arm channels putting the palm socket on the reach target (world point or a prop), blended in and out."""
+        a = self.actors[aid]
+        prev, cur, u = self._track_at(keys, t, float(a.get("reach_blend", 0.4)))
+        place = self.place(aid, t)
+        names = [f"{j}_{side}.rot" for j in ("shoulder", "elbow", "wrist")]
+
+        def solve(v):
+            if v is None:
+                return None
+            if isinstance(v, str):
+                key = (aid, v)
+                require(key not in self._busy, f"acting.{aid}.reach.{side}: {v} is carried by {aid} itself; reach for a point or another actor's prop")
+                self._busy.add(key)
+                try:
+                    st = self.prop_state(v[5:], t)
+                finally:
+                    self._busy.discard(key)
+                require(st is not None, f"acting.{aid}.reach.{side}: {v} is not on screen at t={t:.2f}")
+                v = st["pos"]
+            return reach_arm(a["rig"], side, ch, place, v)
+
+        s0, s1 = solve(prev), solve(cur)
+        out = {}
+        for c in names:
+            base = ch.get(c, 0.0)
+            v0 = base if s0 is None else s0[c]
+            v1 = base if s1 is None else s1[c]
+            out[c] = v0 + (v1 - v0) * u
+        return out
 
     def hand_channels(self, aid, t) -> dict:
         out = {}
@@ -543,6 +595,20 @@ class Scene:
                 x = w.x1
             self.walks[aid] = walks
 
+    def facing(self, aid: str, t: float) -> float:
+        """+1 facing as drawn (screen right), -1 mirrored (labelled interim), squashed through a turn between."""
+        keys = self.acting.get(aid, {}).get("facing")
+        if not keys:
+            return 1.0
+        prev, cur, u = self._track_at(keys, t, float(self.actors[aid].get("turn_time", 0.32)))
+        s0, s1 = (1.0 if v == "right" else -1.0 for v in (prev, cur))
+        v = s0 + (s1 - s0) * u
+        return math.copysign(max(0.14, abs(v)), v) if s0 != s1 else s0
+
+    def place(self, aid: str, t: float) -> np.ndarray:
+        a = self.actors[aid]
+        return a["rig"].placement(*self.pos(aid, t), a["height"], self.facing(aid, t))
+
     def pos(self, aid: str, t: float) -> tuple[float, float]:
         """Where the actor's feet are at time t (world px); constant unless it has walks."""
         a = self.actors[aid]
@@ -593,11 +659,15 @@ class Scene:
     def channels(self, aid: str, t: float, secondary: bool = True, face: bool = True) -> tuple[dict, FaceState, float]:
         a = self.actors[aid]
         keys = self.acting.get(aid, {})
-        ch = {c: curve_at(k, t) for c, k in keys.items() if "." in c and not c.startswith(("face.", "gaze.", "hand."))}
+        ch = {c: curve_at(k, t) for c, k in keys.items() if "." in c and not c.startswith(("face.", "gaze.", "hand.", "reach."))}
         for c, v in clip_channels(self.clips.get(aid, []), t).items():
             ch[c] = ch.get(c, 0.0) + v
         for c, v in self.hand_channels(aid, t).items():
             ch[c] = ch.get(c, 0.0) + v
+        for side in ("r", "l"):
+            rk = self.acting.get(aid, {}).get(f"reach.{side}")
+            if rk:
+                ch.update(self._reach(aid, side, ch, t, rk))
         if aid in self.walks:
             a_ = self.actors[aid]
             s_ = a_["height"] / a_["rig"].height_px
@@ -701,12 +771,19 @@ class Scene:
         if kind == "hide":
             return None
         if kind == "attach":
-            a = self.actors[e["actor"]]
-            ch, _, _ = self.channels(e["actor"], t, face=False)
-            G = a["rig"].pose(ch)
-            place = a["rig"].placement(*self.pos(e["actor"], t), a["height"])
-            p, ang = a["rig"].socket(e["socket"], G, place)
-            return dict(pos=p, angle=ang + e.get("angle", 0.0), under=None)
+            p, ang = self.socket_world(e["actor"], e["socket"], t)
+            return dict(pos=p, angle=(0.0 if e.get("upright") else ang) + e.get("angle", 0.0), under=None)
+        if kind == "handoff":
+            # carried at the giver's palm, travels between the two palms while both hands meet, then carried by the
+            # receiver; ownership changes when the move ends. The hands must actually meet (QC: handoff_report).
+            g, rc = e["from"], e["to"]
+            u = min(1.0, max(0.0, (t - e["t"]) / e["duration"]))
+            u = u * u * (3 - 2 * u)
+            p0, a0 = self.socket_world(g["actor"], g["socket"], t)
+            p1, a1 = self.socket_world(rc["actor"], rc["socket"], t)
+            ang0 = (0.0 if e.get("upright") else a0) + g.get("angle", e.get("angle", 0.0))
+            ang1 = (0.0 if e.get("upright") else a1) + rc.get("angle", e.get("angle", 0.0))
+            return dict(pos=p0 + (p1 - p0) * u, angle=ang0 + (ang1 - ang0) * u, under=None)
         if kind == "throw":
             t0 = e["t"]
             # start exactly where the grip socket was at release
@@ -728,6 +805,12 @@ class Scene:
             drift = np.asarray(e.get("drift", [0, 0]), np.float32) * (t - e["t"])
             return dict(pos=at + (0, bob) + drift, angle=ang, under=at[1] + e.get("waterline", 0.0) + drift[1], scale=1.0)
         return dict(pos=np.asarray(e.get("at", [0, 0]), np.float32), angle=e.get("angle", 0.0), under=None)
+
+    def socket_world(self, aid: str, socket: str, t: float):
+        """World position and angle of an actor's grip socket at time t (through its full posed channels)."""
+        a = self.actors[aid]
+        ch, _, _ = self.channels(aid, t, face=False)
+        return a["rig"].socket(socket, a["rig"].pose(ch), self.place(aid, t))
 
     def _release(self, pid, t0):
         key = (pid, t0)
@@ -941,7 +1024,7 @@ def render_frame(scene: Scene, i: int) -> np.ndarray:
         rig: RasterCharacter = a["rig"]
         ch, face, _ = scene.channels(key, t)
         ax, ay = scene.pos(key, t)
-        place = rig.placement(ax, ay, a["height"])
+        place = scene.place(key, t)
         foot = apply(M, (ax, ay))
         contact_shadow(frame, foot + (0, 0.5 * s), a["height"] * 0.24 * s, a["height"] * 0.035 * s, a.get("shadow", 0.3))
         tint = np.asarray(a.get("tint", [1.0, 0.985, 0.95]), np.float32)
@@ -1055,7 +1138,7 @@ def locomotion_report(scene: Scene) -> dict:
                 g = gait_at(w, t)
                 ch, _, _ = scene.channels(aid, t, secondary=False, face=False)
                 G = rig.pose(ch)
-                place = rig.placement(*scene.pos(aid, t), a["height"])
+                place = scene.place(aid, t)
                 for f in FEET:
                     piv = np.asarray(rig.m["bones"][f"ankle_{f}"]["pivot"], np.float32)
                     pt = apply(compose(place, G[f"ankle_{f}"]), piv)
@@ -1078,6 +1161,36 @@ def locomotion_report(scene: Scene) -> dict:
             rec["max_stance_slip_m"] = round(slip / ppm, 4)
             rec["step_length_m"] = [round(w.step_px / ppm, 3) for w in walks]
         rep[aid] = rec
+    return rep
+
+
+def handoff_report(scene: Scene) -> dict:
+    """Prop ownership transfers, measured on the posed rigs: how close the giver's and the receiver's palms are while
+    the prop changes hands, and the largest frame-to-frame jump of the prop (a floating or snapping prop shows here)."""
+    rep = {}
+    for pid, pr in scene.props.items():
+        for e in pr["events"]:
+            if e["type"] != "handoff":
+                continue
+            n0, n1 = int(round(e["t"] * scene.fps)), int(round((e["t"] + e["duration"]) * scene.fps))
+            gaps, jumps, last = [], [], None
+            for i in range(n0 - 2, n1 + 3):
+                t = i / scene.fps
+                st = scene.prop_state(pid, t)
+                if st is None:
+                    continue
+                if last is not None:
+                    jumps.append(float(np.linalg.norm(st["pos"] - last)))
+                last = st["pos"]
+                if n0 <= i <= n1:
+                    pg, _ = scene.socket_world(e["from"]["actor"], e["from"]["socket"], t)
+                    pr_, _ = scene.socket_world(e["to"]["actor"], e["to"]["socket"], t)
+                    gaps.append(float(np.linalg.norm(pg - pr_)))
+            mid = gaps[len(gaps) // 2] if gaps else None
+            rep[f"{pid}@{e['t']}"] = {"from": e["from"]["actor"], "to": e["to"]["actor"], "duration": e["duration"],
+                                      "palm_gap_at_midpoint_px": round(mid, 2) if mid is not None else None,
+                                      "min_palm_gap_px": round(min(gaps), 2) if gaps else None,
+                                      "max_prop_step_px_per_frame": round(max(jumps), 2) if jumps else None}
     return rep
 
 
@@ -1130,6 +1243,8 @@ def qc(scene: Scene, out: Path) -> dict:
         "secondary_motion": scene.secondary_stats,
         "world_scale": scene.scale_report,
         "locomotion": locomotion_report(scene),
+        "handoffs": handoff_report(scene),
+        "mirrored_actors": {aid: a["mirror"]["reason"] for aid, a in scene.actors.items() if isinstance(a.get("mirror"), dict)},
         "pose_limit_frames": {aid: {c: len(fr) for c, fr in hits.items()} for aid, hits in scene.limit_hits.items()},
         "wind": scene.p.get("wind"),
         "props": props,

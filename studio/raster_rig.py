@@ -995,11 +995,17 @@ class RasterCharacter:
         d = M[:, :2] @ np.array([math.cos(math.radians(ang)), math.sin(math.radians(ang))], np.float32)
         return p, math.degrees(math.atan2(d[1], d[0]))
 
-    def placement(self, x: float, y: float, height: float, flip: bool = False) -> np.ndarray:
-        """Affine art px -> world, putting ``foot`` at (x, y) with the given world height."""
-        require(not flip, f"{self.id}: mirrored approved art changes costume and prop sides; draw a facing variant instead")
+    def placement(self, x: float, y: float, height: float, facing: float = 1.0) -> np.ndarray:
+        """Affine art px -> world, putting ``foot`` at (x, y) with the given world height.
+
+        ``facing`` is +1 for the drawing as approved (these drawings face screen right) and -1 for its mirror image, a
+        labelled interim until a left-facing drawing exists (a scene must opt in: costume and prop sides flip). Values in
+        between squash the figure about its feet (a turn). Mirrored art is never the default."""
+        require(-1.0 <= float(facing) <= 1.0 and math.isfinite(float(facing)) and abs(float(facing)) > 1e-3,
+                f"{self.id}: facing must be a finite value in [-1, 1] and not zero")
         s = height / self.height_px
-        return affine(np.eye(2, dtype=np.float32) * s, np.array([x, y], np.float32) - s * self.foot)
+        lin = np.diag([s * float(facing), s]).astype(np.float32)
+        return affine(lin, np.array([x, y], np.float32) - lin @ self.foot)
 
     def draw(self, frame: np.ndarray, to_screen: np.ndarray, ch: dict, face: FaceState | None = None, tint=None,
              G: dict | None = None, swaps: dict | None = None, expression: str | None = None):

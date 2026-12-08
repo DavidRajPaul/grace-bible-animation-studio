@@ -182,8 +182,14 @@ class ClipTests(V06Base):
         self.assertEqual(inst[0]["tracks"]["hand.r"][1], [1.45, "open"])
 
     def test_unsupported_clip_is_refused(self):
-        with self.assertRaisesRegex(ManifestError, "legs"):
-            retarget_clips([{"clip": "walk_cycle", "at": 0}], self.rig, self.root, 5.0)
+        clip = self.root / "library" / "painted_clips" / "needs_legs_tmp.json"
+        clip.write_text(json.dumps({"id": "needs_legs_tmp", "skeleton": "painted_biped_v1", "needs": ["torso", "legs"], "duration": 1.0,
+                                    "channels": {"thigh_r.rot": [[0, 0], [0.5, 10], [1.0, 0]]}}))
+        try:
+            with self.assertRaisesRegex(ManifestError, "legs"):      # a rig without legs never fakes a walk
+                retarget_clips([{"clip": "needs_legs_tmp", "at": 0}], self.rig, self.root, 5.0)
+        finally:
+            clip.unlink()
         with self.assertRaises(ManifestError):
             retarget_clips([{"clip": "offer_open_palm_r", "at": 4.5}], self.rig, self.root, 5.0)   # runs past the end
         plain = copy.deepcopy(self.rig)

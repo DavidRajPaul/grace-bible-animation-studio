@@ -139,9 +139,16 @@ class RasterRigTests(unittest.TestCase):
         with self.assertRaises(ManifestError):
             load_rig(p, self.pack)
 
-    def test_refuses_mirroring_approved_art(self):
-        with self.assertRaises(ManifestError):
-            self.rig.placement(0, 0, 100, flip=True)
+    def test_mirroring_is_never_the_default_and_is_bounded(self):
+        import numpy as np
+        a = self.rig.placement(10, 20, 100)
+        self.assertGreater(a[0, 0], 0)                                   # as approved: faces screen right
+        m = self.rig.placement(10, 20, 100, -1.0)
+        self.assertAlmostEqual(m[0, 0], -a[0, 0])                        # the labelled interim mirror
+        self.assertTrue(np.allclose(m @ np.append(self.rig.foot, 1), [10, 20]))   # feet stay planted through a turn
+        for bad in (0.0, 1.5, float("nan")):
+            with self.assertRaises(ManifestError):
+                self.rig.placement(0, 0, 100, bad)
 
     def test_rest_pose_matches_drawing(self):
         fr = render(self.rig, face=FaceState(art_mouth=True))

@@ -133,13 +133,16 @@ def _ang(v) -> float:
 
 
 def solve_leg(geo: LegGeometry, hips_pivot, hips_rot: float, dip: float, target, foot_world_deg: float,
-              forward: int = 1) -> dict:
+              forward: int = 1, bend_axis: int = 0, joint=None) -> dict:
     """Two-bone IK in art space. ``target``: ankle position (art px) in the placed drawing. Returns the thigh, knee
-    and ankle rotations (degrees, additive to the rest pose) and the unreachable remainder (art px)."""
+    and ankle rotations (degrees, additive to the rest pose) and the unreachable remainder (art px).
+
+    The same solver reaches with arms: pass the posed shoulder as ``joint``, the parent's rotation as ``hips_rot``,
+    the elbow bending along ``bend_axis`` 1 (down) with ``forward`` +1; ``geo`` is (shoulder, elbow, grip point)."""
     px, py = hips_pivot
     c, s_ = math.cos(math.radians(hips_rot)), math.sin(math.radians(hips_rot))
     hx, hy = geo.hip[0] - px, geo.hip[1] - py
-    H = (px + c * hx - s_ * hy, py + s_ * hx + c * hy + dip)
+    H = tuple(joint) if joint is not None else (px + c * hx - s_ * hy, py + s_ * hx + c * hy + dip)
     v1 = (geo.knee[0] - geo.hip[0], geo.knee[1] - geo.hip[1])
     v2 = (geo.ankle[0] - geo.knee[0], geo.ankle[1] - geo.knee[1])
     l1, l2 = math.hypot(*v1), math.hypot(*v2)
@@ -152,7 +155,8 @@ def solve_leg(geo: LegGeometry, hips_pivot, hips_rot: float, dip: float, target,
     for sgn in (1, -1):
         phi1 = beta + sgn * a
         kx = H[0] + l1 * math.cos(math.radians(phi1))
-        score = forward * (kx - (H[0] + target[0]) / 2)
+        ky = H[1] + l1 * math.sin(math.radians(phi1))
+        score = forward * ((kx, ky)[bend_axis] - ((H[0] + target[0]) / 2, (H[1] + target[1]) / 2)[bend_axis])
         if best is None or score > best[0]:
             best = (score, phi1)
     phi1 = best[1]
