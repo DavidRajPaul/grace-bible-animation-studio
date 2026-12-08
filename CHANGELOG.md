@@ -1,5 +1,9 @@
 # Changelog
 
+### Experimental Godot motion lab (unreleased)
+- Add phase-linked pelvis/spine/chest/neck/head gait channels, projected hip/shoulder counter-motion, connected limb contours and delayed hem/hair motion.
+- Add a constrained 0–90° two-bone weighted joint strip, CPU mesh checks and native Polygon2D binding smoke. Production art, physical grip and native rendered appearance remain unverified.
+
 ## 0.6.2 — 2026-12-07 (facial-defect pass)
 - `studio/cutout.py`: `defringe()` removes white matte and paper slivers at a cut-out's silhouette, keeping clean light paint, inked details and highlights; opt-in per rig (`"defringe": true` or `{"protect": [...]}`).
 - Review fixes: bounded, ordered validation for every curve and discrete track in clips and plans; the calibrated pose limits now guard hand-keyed actors as well as clip-driven ones. Separation cache v17.
