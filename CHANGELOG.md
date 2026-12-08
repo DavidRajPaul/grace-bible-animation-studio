@@ -1,6 +1,8 @@
 # Changelog
 
 ### Experimental Godot motion lab (unreleased)
+- Replace the persistent crouched gait with extended stance, heel-to-toe roll, analytic contact checks and a mid-stance flexion regression guard; keep the full-body skeletal channels.
+- Add an isolated six-character clothed art-transfer diagnostic with age/garment-specific cadence and stride. Painted garment/arm quality, authored directional art and true prop contact remain incomplete.
 - Add phase-linked pelvis/spine/chest/neck/head gait channels, projected hip/shoulder counter-motion, connected limb contours and delayed hem/hair motion.
 - Add a constrained 0–90° two-bone weighted joint strip, CPU mesh checks and native Polygon2D binding smoke. Production art, physical grip and native rendered appearance remain unverified.
 
