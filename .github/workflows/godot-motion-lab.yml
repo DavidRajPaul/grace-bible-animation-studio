@@ -52,3 +52,16 @@ jobs:
 
       - name: Check connected garment geometry
         run: python experiments/godot_motion_lab/modular/painted/test_continuous_garment.py
+
+      - name: Check prop ownership and contact
+        run: python experiments/godot_motion_lab/modular/painted/test_grip_contact.py
+
+      - name: Parse native connected garment mobile script
+        run: |
+          set -o pipefail
+          src=experiments/godot_motion_lab/modular/painted
+          mkdir -p /tmp/connected-mobile
+          cp "$src/mobile/project.godot" "$src/mobile/painted.tscn" /tmp/connected-mobile/
+          cp "$src/connected_mobile.gd" /tmp/connected-mobile/painted.gd
+          timeout 90 /tmp/grace-godot/Godot_v4.5.2-stable_linux.x86_64 --headless --path /tmp/connected-mobile --check-only --script res://painted.gd 2>&1 | tee /tmp/connected-mobile.log
+          ! grep -E 'SCRIPT ERROR|Parse Error' /tmp/connected-mobile.log
