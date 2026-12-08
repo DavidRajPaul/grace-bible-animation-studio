@@ -13,3 +13,7 @@ validation/
 assets/*
 !assets/README.md
 build/
+
+/.godot/
+/poses.json
+/assets/
