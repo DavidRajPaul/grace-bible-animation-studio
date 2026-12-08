@@ -13,8 +13,9 @@ class Garment:
     clearance: float
     max_slope: float = 1.8
     rows: int = 65
+    max_width_ratio: float = 1.45
     def __post_init__(self):
-        if not all(isfinite(x) and x > 0 for x in (self.length,self.waist_half,self.hem_half,self.clearance,self.max_slope)) or not isinstance(self.rows,int) or self.rows < 3:
+        if not all(isfinite(x) and x > 0 for x in (self.length,self.waist_half,self.hem_half,self.clearance,self.max_slope,self.max_width_ratio)) or not isinstance(self.rows,int) or self.rows < 3:
             raise ValueError('invalid garment calibration')
 
 def capsule_slice(a,b,r,y):
@@ -41,6 +42,7 @@ def envelope(garment,anchor,segments,phase=0):
     """
     if not all(isfinite(x) for x in (*anchor,phase)):
         raise ValueError('invalid pose')
+    segments=tuple(segments)
     for a,b,r in segments:
         if not all(isfinite(x) for x in (*a,*b,r)) or r<=0: raise ValueError('invalid clearance proxy')
     g=garment; x0,y0=anchor; step=g.length/(g.rows-1); raw=[]
@@ -60,7 +62,18 @@ def envelope(garment,anchor,segments,phase=0):
         direction=1 if indices.step==1 else -1
         for i in indices:
             j=i-direction;left[i]=min(left[i],left[j]+d);right[i]=max(right[i],right[j]-d)
+    # A closed hanging garment should drape outward to the hem rather than
+    # follow each knee in and out. Preserve clearance while softening corners.
+    for i in range(1,g.rows):
+        left[i]=min(left[i],left[i-1]);right[i]=max(right[i],right[i-1])
+    for _ in range(4):
+        l0=left[:];r0=right[:]
+        for i in range(1,g.rows-1):
+            left[i]=min(l0[i],(l0[i-1]+2*l0[i]+l0[i+1])/4)
+            right[i]=max(r0[i],(r0[i-1]+2*r0[i]+r0[i+1])/4)
     issues=[]
+    if max(r-l for l,r in zip(left,right))>2*max(g.waist_half,g.hem_half)*g.max_width_ratio:
+        issues.append('corrective_art_required_width')
     if left[0]<x0-g.waist_half-1e-8 or right[0]>x0+g.waist_half+1e-8:
         issues.append('waist_clearance_or_slope')
     left[0],right[0]=x0-g.waist_half,x0+g.waist_half
