@@ -46,3 +46,6 @@ jobs:
         run: |
           cd experiments/godot_motion_lab/modular
           python -c 'import cloth_study; print(cloth_study.verify())'
+
+      - name: Validate anatomical fit contract
+        run: python experiments/godot_motion_lab/modular/painted/test_body_fit.py
