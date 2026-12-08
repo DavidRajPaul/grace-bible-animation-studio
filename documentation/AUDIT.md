@@ -149,3 +149,9 @@ Four P0 defects, reproduced at native resolution on our own frames (the screensh
 Found and fixed during the same pass: the villager's brows dragged hair, and her head cut left a line across the neck. A first, generic fix for the neck line rebuilt thin strips under limb edges (dark threads by Elisha's sleeve in the re-render); it is now opt-in per part.
 
 Still open: the far (three-quarter) eye of the woodcutter is a small drawing and its gaze is limited to 0.4; drawn expression faces have a slightly lighter skin tone than the base drawing; tiny stair-steps can remain on the outline where matte was peeled (sub-pixel at screen scale).
+
+## ChatGPT review of the facial pass (PR #7)
+
+- Merge blocker fixed: `defringe` was on by default and classified by brightness, connectivity and area alone, so a clean white veil edge, pale hair or a small white detail could be erased. It is now opt-in per rig (with `protect` polygons), requires paper to be backed by darker paint, removes only thin or elongated enclosed islands, and keeps inked beads, catch-lights and skin-ringed highlights. Tests cover clean light art, decorations, derived 4x textures, protect masks and the opt-in.
+- Validation gaps fixed: clip face curves and hand keys are now bounded and ordered; plan curves, hand, look and expression tracks are bounded to the scene; pose limits guard hand-keyed actors too.
+- Open: the one-frame swap from a drawn expression to the speaking base face needs a close-up check for skin tone; facial acting is not final.

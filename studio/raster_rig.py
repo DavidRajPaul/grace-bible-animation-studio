@@ -207,12 +207,18 @@ class RasterCharacter:
         dc = derived_copy(derived, manifest["source"]["path"], digest, base.shape, self.id)
         if dc is not None:
             tex, texture_digest, k = np.array(Image.open(dc[0]).convert("RGBA")), dc[1], dc[2]
-        if manifest.get("defringe", True):
-            # white matte and enclosed paper slivers left from cutting the drawing off paper read as white
-            # outlines around ears, hair and face on darker plates; peel them before any layer is cut
+        df = manifest.get("defringe", False)
+        require(isinstance(df, bool) or (isinstance(df, dict) and set(df) <= {"protect", "note"}),
+                f"{self.id}: defringe must be true, false or {{\"protect\": [polygons]}}")
+        if df:
+            # Opt-in for drawings known to be cut off paper: white matte and paper caught between strands read as
+            # white outlines round ears, hair and face on darker plates; peel them before any layer is cut.
+            # "protect" polygons (art px) mark intentional white details that must never be touched.
             from .cutout import defringe
-            base, _ = defringe(base, 1)
-            tex, self.defringe_stats = defringe(tex, k)
+            prot = df.get("protect", []) if isinstance(df, dict) else []
+            pm = lambda shape, kk: _poly_mask(shape, prot, kk) > 0.5 if prot else None
+            base, _ = defringe(base, 1, protect=pm(base.shape[:2], 1))
+            tex, self.defringe_stats = defringe(tex, k, protect=pm(tex.shape[:2], k))
         self.k = k
         self.size = np.array([base.shape[1], base.shape[0]], np.float32)
         self.bones: dict[str, Bone] = {}
@@ -229,7 +235,7 @@ class RasterCharacter:
         # warm cache can never stand in for missing, changed or differently upscaled art.
         self._sources: dict[str, tuple] = {}
         deps = [self._dependency(d, w) for d, w in self._dependency_list()]
-        key = hashlib.sha256((json.dumps(manifest, sort_keys=True) + digest + texture_digest + str(k) + "v16"
+        key = hashlib.sha256((json.dumps(manifest, sort_keys=True) + digest + texture_digest + str(k) + "v17"
                               + "".join(deps)).encode()).hexdigest()[:16]
         cache = Path(cache_dir) / f"{self.id}-{key}.npz" if cache_dir else None
         layers = None

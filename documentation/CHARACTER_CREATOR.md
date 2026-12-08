@@ -110,7 +110,7 @@ Four defects were found at native resolution and fixed in the engine, each with 
 
 | Defect | Cause | Fix |
 |---|---|---|
-| White outlines round ears, hair and face | White matte left on the cut-out silhouette, and paper trapped between hair strands that a flood fill from outside cannot reach | `cutout.defringe()` peels near-white pixels connected to the outside within 2.5 art px, and removes small enclosed paper islands near the silhouette. Islands ringed by skin paint (a bald scalp's sheen) are kept. Applied to every rig texture before layers are cut (manifest `"defringe": false` opts out) |
+| White outlines round ears, hair and face | White matte left on the cut-out silhouette, and paper trapped between hair strands that a flood fill from outside cannot reach | `cutout.defringe()` peels white or cream paper connected to the outside when darker paint (the ink outline, hair strands) backs it on the inner side, and removes enclosed paper islands near the silhouette that are thin or elongated (gaps between strands). Clean white cloth or pale hair drawn to the silhouette, inked beads and earrings, catch-lights and skin-ringed highlights are kept. **Opt-in per rig** (`"defringe": true`, or `{"protect": [polygons]}` for intentional white details), because it classifies by colour and shape, not provenance; the woodcutter, Elisha and the young villager opt in |
 | Brown smudge and light patch over the woodcutter's mouth | The drawn mouth was erased with one flat beard colour, and the light chin patch under the lips was outside the erase polygon | Mouth `"fill": "beard"` rebuilds the erased area from the beard around it (coarse inpaint, never from the backdrop); the erase polygon now covers the chin patch. Used for the woodcutter and Elisha |
 | White lines round the eyes and lids | Gaze painted a flat sclera colour over a pupil mask that missed its anti-aliased rim and also moved part of the lash line; lids were flat-coloured ellipses wider than the eye | The pupil is the dark paint inside the drawn pupil ellipse only. Its old place and rim are repainted with the eye's own sclera colour, the moved pupil is clipped to the eyeball, and the outline is re-composited on top. Lids use the face's skin with the eyes inpainted away, limited to the eye and feathered. Far eyes can move less (`"gaze": 0.4`) |
 | Elongated, irregular laugh; two mouths when speaking | A 3-point affine fit sheared the joy face; the face region clipped the wide mouth; speech painted visemes on top of the erased drawn mouth | Similarity fit, a larger face region clipped to the head silhouette, and the speech mode described above |
@@ -123,7 +123,7 @@ Inspect any rig with `python -m tools.face_board RIG --pack PACK --derived X4 --
 The board shows neutral, smile, worry, surprise, compassion, half and full blink, gaze left/right/up,
 every drawn expression (silent, speaking and blinking), all nine visemes and expression-plus-speech
 states, each on a light and a dark half. The crop sheet enlarges eyes and lids, brows and hairline,
-mouth corners, jaw or beard, and both cheek edges at native texture resolution. Separation cache version v16.
+mouth corners, jaw or beard, and both cheek edges at native texture resolution. Separation cache version v17.
 
 ## Skeleton contract and retargeted clips
 
@@ -151,7 +151,8 @@ stay planted and nothing fakes a walk.
 - **Several `features` on one part** are refused. Each is fitted to the base drawing alone, so they would overwrite one another.
 - **`extends`** refuses unknown fields, a `replace` of a part that does not exist or is replaced twice, and added parts whose names already exist.
 - **Clip hand poses** that a character does not list are refused, unless the clip declares that hand `optional`. `offer_open_palm_r` declares its open palm optional, because only Elisha has that drawing.
-- **Gains and limits**: gains must be finite numbers in (0, 4]. Limits must be finite, ordered and on real `<bone>.{rot,x,y,sx,sy}` channels. For actors that use clips, the **final** pose (explicit acting, clips, hand poses and weight shift together) is clamped to the rig's calibrated limits. QC reports the frames where that happens (`pose_limit_frames`).
+- **Gains and limits**: gains must be finite numbers in (0, 4]. Limits must be finite, ordered and on real `<bone>.{rot,x,y,sx,sy}` channels. For every actor whose rig has limits (clip-driven or hand-keyed), the **final** pose (explicit acting, clips, hand poses and weight shift together) is clamped to the rig's calibrated limits. QC reports the frames where that happens (`pose_limit_frames`).
+- **Tracks**: curves in clips and plans need finite values, strictly increasing times inside the clip or scene and a valid ease; hand-pose, look and expression tracks need increasing times inside the scene and a pose name, target, or expression name (or null).
 - `tests/test_repo_hygiene.py` fails CI if any image, audio, video, model weight or private-pack path is tracked in Git.
 
 ## Calibrating a new rig

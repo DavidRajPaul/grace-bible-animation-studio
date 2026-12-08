@@ -37,15 +37,24 @@ def region_alpha(img: np.ndarray, polygons, key: bool = True, tol: float = 26.0)
     return cv2.GaussianBlur(a, (0, 0), 0.7)
 
 
-def defringe(rgba: np.ndarray, k: int = 1, halo: float = 2.5, sliver: float = 10.0) -> tuple[np.ndarray, dict]:
-    """Remove paper and white-matte remnants at a drawing's silhouette, without eroding its ink outline.
+def defringe(rgba: np.ndarray, k: int = 1, halo: float = 2.5, sliver: float = 10.0, thin: float = 1.5,
+             protect: np.ndarray | None = None) -> tuple[np.ndarray, dict]:
+    """Remove paper and white-matte remnants at a drawing cut off white paper, without eroding its ink outline.
 
-    * **Halo:** near-white, unsaturated pixels within ``halo`` art px of the transparent background and
-      connected to it (white matte left from cutting a drawing off white paper). A drawing's own light
-      paint is kept: only near-white pixels that touch the outside are peeled.
-    * **Slivers:** small enclosed islands of paper colour within ``sliver`` art px of the outside, e.g. the
-      paper between two hair strands that a flood fill from outside cannot reach. Large light areas (a cream
-      veil, eye whites, teeth) are kept: an island must be small and close to the silhouette.
+    Opt-in per rig (manifest ``"defringe": true``): the rules below classify by colour and shape, not by where a
+    pixel came from, so they are only for drawings known to have been cut off paper.
+
+    * **Halo:** near-white, unsaturated paper connected to the transparent background *and* backed on its inner
+      side mostly by darker paint (the ink outline the matte sits outside of, or the hair strands a pocket of
+      paper sits between). A small pocket goes whole; for a larger white area only the band within ``halo`` art
+      px of the outside is considered. White cloth, a pale veil edge or white hair drawn up to the silhouette has
+      light paint behind it and is kept; a drawn white detail has its own ink outline between it and the
+      outside, so it is not connected to the outside at all.
+    * **Slivers:** small enclosed islands of paper colour within ``sliver`` art px of the outside that are
+      thin (no point more than ``thin`` art px from the island's edge) or elongated (at least 3× the area of a
+      disc of the same depth), e.g. paper caught between two hair strands. Compact islands (an earring, a bead,
+      a catch-light) and islands ringed by skin paint (a bald scalp's sheen) are kept.
+    * ``protect``: a boolean mask of pixels that are never removed (intentional white details).
 
     ``k`` is the texture scale (texture px per art px). Returns the cleaned RGBA and pixel counts."""
     out = rgba.copy()
@@ -53,34 +62,60 @@ def defringe(rgba: np.ndarray, k: int = 1, halo: float = 2.5, sliver: float = 10
     rgb = out[:, :, :3].astype(np.int16)
     mn, mx = rgb.min(2), rgb.max(2)
     outside = a < 16
+    keep = np.zeros(a.shape, bool) if protect is None else protect.astype(bool)
     dist = cv2.distanceTransform((~outside).astype(np.uint8), cv2.DIST_L2, 3)
-    # halo: near-white pixels touching the outside, peeled through connected near-white pixels in the band
-    white = (mn > 232) & (mx - mn < 30) & ~outside & (dist <= halo * k)
-    n, lab = cv2.connectedComponents(white.astype(np.uint8), connectivity=8)
+    ring_k = np.ones((2 * k + 1, 2 * k + 1), np.uint8)
+    darker = mx < 170
+    # halo: near-white paper touching the outside with ink (not more light paint) on its inner side. A small
+    # pocket of paper open to the outside (between two strands) goes whole; for a larger white area only the
+    # band within ``halo`` of the outside is a candidate.
+    white = (mn > 232) & (mx - mn < 30) & ~outside & ~keep          # white matte
+    paperish = (mn > 205) & (mx - mn < 50) & ~outside & ~keep        # white or cream sheet paper
+    n, lab, st, _ = cv2.connectedComponentsWithStats(paperish.astype(np.uint8), connectivity=8)
     touch = cv2.dilate(outside.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
-    ids = np.unique(lab[white & touch])
-    halo_px = np.isin(lab, ids[ids > 0])
-    # slivers: small paper-coloured islands close to the silhouette
-    paper = (mn > 205) & (mx - mn < 50) & ~outside & ~halo_px
-    n2, lab2, st, _ = cv2.connectedComponentsWithStats(paper.astype(np.uint8), connectivity=8)
+    touching = set(np.unique(lab[paperish & touch]).tolist()) - {0}
+    halo_px = np.zeros(a.shape, bool)
+    pad = 2 * k + 1
+    max_area = 700 * k * k
+    band = dist <= halo * k
+    for i in touching:
+        x, y, w, h = st[i, :4]
+        x0, y0, x1, y1 = max(0, x - pad), max(0, y - pad), min(a.shape[1], x + w + pad), min(a.shape[0], y + h + pad)
+        m = lab[y0:y1, x0:x1] == i
+        if st[i, cv2.CC_STAT_AREA] > max_area:
+            m &= band[y0:y1, x0:x1] & white[y0:y1, x0:x1]
+        if not m.any():
+            continue
+        inner = (cv2.dilate(m.astype(np.uint8), ring_k) > 0) & ~m & ~outside[y0:y1, x0:x1] & ~paperish[y0:y1, x0:x1]
+        if inner.any() and darker[y0:y1, x0:x1][inner].mean() >= 0.5:
+            halo_px[y0:y1, x0:x1] |= m
+    # slivers: small, thin paper-coloured islands close to the silhouette
+    paper = (mn > 205) & (mx - mn < 50) & ~outside & ~halo_px & ~keep
+    n2, lab2, st2, _ = cv2.connectedComponentsWithStats(paper.astype(np.uint8), connectivity=8)
     near = dist <= sliver * k
     skin = (rgb[:, :, 0] > 180) & (rgb[:, :, 0] - rgb[:, :, 2] > 60) & (mn < 205)
     slv = np.zeros_like(paper)
-    max_area = 700 * k * k
     for i in range(1, n2):
-        if st[i, cv2.CC_STAT_AREA] <= max_area:
-            m = lab2 == i
-            if near[m].mean() <= 0.5:
-                continue
-            # a highlight painted on skin (a bald scalp's sheen) is art, not paper: skip islands whose
-            # surrounding ring is mostly warm skin paint
-            ring = (cv2.dilate(m.astype(np.uint8), np.ones((2 * k + 1, 2 * k + 1), np.uint8)) > 0) & ~m & ~outside
-            if ring.any() and skin[ring].mean() > 0.25:
-                continue
-            slv |= m
+        if st2[i, cv2.CC_STAT_AREA] > max_area:
+            continue
+        x, y, w, h = st2[i, :4]
+        x0, y0, x1, y1 = max(0, x - pad), max(0, y - pad), min(a.shape[1], x + w + pad), min(a.shape[0], y + h + pad)
+        m = lab2[y0:y1, x0:x1] == i
+        if near[y0:y1, x0:x1][m].mean() <= 0.5 or touch[y0:y1, x0:x1][m].any():
+            continue   # far from the silhouette, or touching the outside (that is the halo rule's job)
+        # thin: paper caught between strands; a round bead or earring is a drawn detail
+        depth = float(cv2.distanceTransform(np.pad(m.astype(np.uint8), 1), cv2.DIST_L2, 3).max())
+        elongation = float(m.sum()) / (np.pi * depth * depth)    # 1 for a disc, large for a gap between strands
+        if depth > thin * k + 1 and elongation < 3.0:
+            continue
+        # a highlight painted on skin (a bald scalp's sheen) is art, not paper
+        ring = (cv2.dilate(m.astype(np.uint8), ring_k) > 0) & ~m & ~outside[y0:y1, x0:x1]
+        if ring.any() and skin[y0:y1, x0:x1][ring].mean() > 0.25:
+            continue
+        slv[y0:y1, x0:x1] |= m
     kill = halo_px | slv
     if kill.any():
         kill = cv2.dilate(kill.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
-        kill &= (mn > 170) & ~outside      # grow only into light anti-aliased edge pixels, never into ink
+        kill &= (mn > 170) & ~outside & ~keep      # grow only into light anti-aliased edge pixels, never into ink
         out[:, :, 3] = np.where(kill, 0, a)
     return out, {"halo_px": int(halo_px.sum()), "sliver_px": int(slv.sum())}

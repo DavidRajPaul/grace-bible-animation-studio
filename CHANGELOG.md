@@ -1,7 +1,8 @@
 # Changelog
 
 ## 0.6.2 — 2026-12-07 (facial-defect pass)
-- `studio/cutout.py`: `defringe()` removes white matte and enclosed paper slivers at a cut-out's silhouette; applied to every rig texture (opt out with `"defringe": false`).
+- `studio/cutout.py`: `defringe()` removes white matte and paper slivers at a cut-out's silhouette, keeping clean light paint, inked details and highlights; opt-in per rig (`"defringe": true` or `{"protect": [...]}`).
+- Review fixes: bounded, ordered validation for every curve and discrete track in clips and plans; the calibrated pose limits now guard hand-keyed actors as well as clip-driven ones. Separation cache v17.
 - `studio/raster_rig.py`: mouth `"fill": "beard"` (rebuild the erased mouth from the surrounding beard); eye gaze repaints the old pupil and rim with the eye's own sclera, clips the moved pupil to the eyeball and re-composites the outline; per-eye `gaze` factor; lids from inpainted skin limited to the eye; swap `"fit": "similarity"` (least squares, 2 to 8 points, no shear); face swaps clipped to the head silhouette; swap `speech` controls and `speaking_face()` (one mouth at a time); brow `clip` outline; body `under_soft_edge`. Separation cache v16.
 - Rigs: woodcutter (mouth erase and beard fill, refitted worry, shock and joy, far-eye gaze 0.4), Elisha (beard fill), young villager (brow clips, head soft edge).
 - `tools/face_board.py`: facial quality board and enlarged crop sheet at native resolution.

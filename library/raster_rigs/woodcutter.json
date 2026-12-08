@@ -1,6 +1,7 @@
 {
   "id": "woodcutter",
   "note": "Coordinates are pixels of the approved characters/woodcutter/full.png (282x676). Art is private and not in Git. The pack's gesture_arm mask includes part of the vest, so arms are cut by polygons. Headband tails are a separate layer on a two-bone chain (tail_a, tail_b).",
+  "defringe": true,
   "source": {
     "path": "characters/woodcutter/full.png",
     "sha256": "bed4818638e665efabb2b605b5c8231f5b9bd5b851f64d7e69e67852a7800ddd"

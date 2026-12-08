@@ -1,6 +1,7 @@
 {
  "id": "elisha",
  "note": "Coordinates are pixels of the approved characters/elisha/full.png (486x700). Art is private and not in Git. Shawl panels, hair locks and fingers are separate deformation bones; see chains.",
+ "defringe": true,
  "source": {"path": "characters/elisha/full.png", "sha256": "1b321900a3ff3032e4277bf73c64588421e2cddab9c8a2af158ec32f39c1d2f1"},
  "foot": [205, 688],
  "height_px": 679, "stature_px": 676,
