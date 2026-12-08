@@ -112,3 +112,6 @@
 
 ### v0.7C adaptive joint and drape continuation (experimental)
 - Smooth angle-dependent joint rounding with preserved cross-section widths and original shoulder cap. Add tilted single-surface drape with periodic angle optimization and narrower hem calibration. Two private visual comparisons, 18 local unit tests; no artistic acceptance or v0.7D completion.
+
+### v0.7C shoulder and wrist correction candidate
+- Add family-specific shoulder socket translation and calibrated wrist overlap, with opt-in painted comparison renderers and four new tests. Keep gait, original art and production paths unchanged; owner review pending.
