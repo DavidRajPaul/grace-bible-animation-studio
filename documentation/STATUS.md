@@ -129,3 +129,6 @@ No production deployment or publishing is connected. Engine evidence films are d
 ## World scale and cast diversity
 
 [WORLD_SCALE.md](WORLD_SCALE.md) and `library/world_scale.json` define canonical metric heights, age profiles, body builds, environment/prop dimensions, overrides and grounding. New ten-character adult/child lineup is private concept art. Renderer integration and scale-board validation are pending.
+
+## v0.7C connected garment slice (experimental, not accepted)
+Pure Python geometry and CPU texture warp implemented in the Godot motion lab. Local synthetic geometry fixture: 240 rendered frames across four gait profiles and two lengths; no waist flags, 2 brisk and 40 running frames flagged for excessive width (either silhouette). Five geometry tests pass. No approved painted render, native Godot render, second calibrated body family, or anatomical improvement is claimed. See the lab's `modular/painted/CONNECTED_GARMENT.md`.
