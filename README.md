@@ -152,3 +152,6 @@ An opt-in side-view row-mesh and premultiplied texture warp replaces the split t
 
 ### Recovered painted-art follow-up (unaccepted)
 The experimental v0.7C/D lab can render the recovered private adult woodcutter with continuous fabric and explicit axe-contact ownership, and export a private native Polygon2D mobile preview. See [reproduction and remaining blockers](experiments/godot_motion_lab/modular/painted/CONNECTED_GARMENT.md). No native painted quality or production approval is claimed.
+
+### Adaptive joint and drape study (experimental)
+The isolated lab adds angle-dependent joint rounding and a tilted connected garment surface. See [reproduction and limits](experiments/godot_motion_lab/modular/painted/CONNECTED_GARMENT.md). This is a private-art diagnostic, not an accepted animation engine milestone.
