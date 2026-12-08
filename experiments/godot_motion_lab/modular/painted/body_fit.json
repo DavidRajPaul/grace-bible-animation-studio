@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "asset_family": "woodcutter_side_adult_average_v1",
+  "age_family": "adult",
+  "body_build": "average",
+  "height_m": 1.78,
+  "fit": {
+    "torso_waist_px": [128, 261],
+    "torso_scale": [0.43, 0.49],
+    "shoulder_px": [83, 94],
+    "neck_px": [135, 22],
+    "sleeve_shoulder_px": [111, 66],
+    "sleeve_width": 1.0,
+    "forearm_width": 0.92,
+    "thigh_width": 0.80,
+    "shin_width": 0.82,
+    "hand_scale": [0.19, 0.19],
+    "panel_scale": [0.47, 0.48]
+  },
+  "wardrobe": {"hem_target": "knee_or_below_in_neutral_pose", "panel_reference_length_px": 270, "status": "experimental_rigid_panels"},
+  "compatible_parts": {"torso":"woodcutter_side_adult_average_v1", "head":"woodcutter_side_adult_average_v1", "arms":"woodcutter_side_adult_average_v1", "legs":"woodcutter_side_adult_average_v1", "hands":"woodcutter_side_adult_average_v1", "feet":"woodcutter_side_adult_average_v1", "wardrobe":"woodcutter_side_adult_average_v1"},
+  "note": "Nominal character identity height, not independently measured rendered stature. Other body families require their own authored art and socket calibration. Do not nonuniformly stretch this art to create children or fuller builds."
+}
