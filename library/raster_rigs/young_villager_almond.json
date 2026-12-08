@@ -1,0 +1,145 @@
+{
+ "id": "young_villager_almond",
+ "extends": "young_villager.json",
+ "note": "Facial variant of young_villager: the almond eyes, brows and nose drawn on the mature woman concept (same family, view and scale) replace hers, fitted at both eye centres and the nose tip. Same body, skeleton, mouth and calibration. A different person, so it is a separate actor, never a change inside a shot.",
+ "variant": {
+  "of": "young_villager",
+  "kind": "face",
+  "changes": "eye shape, brows and nose"
+ },
+ "swaps": {
+  "almond_eyes": {
+   "part": "head",
+   "slot": "feature",
+   "source": {
+    "path": "characters/mature_woman/full.png",
+    "sha256": "d7a2acc8828967e75041f2b1aec8442c9a441e0e5fd808b7acb45da79dd0d4ed"
+   },
+   "key": false,
+   "polygons": [
+    [
+     [
+      190,
+      40
+     ],
+     [
+      290,
+      40
+     ],
+     [
+      290,
+      120
+     ],
+     [
+      190,
+      120
+     ]
+    ]
+   ],
+   "src_points": [
+    [
+     219,
+     83
+    ],
+    [
+     260,
+     81
+    ],
+    [
+     248,
+     107
+    ]
+   ],
+   "dst_points": [
+    [
+     232,
+     136
+    ],
+    [
+     274,
+     134
+    ],
+    [
+     261,
+     160
+    ]
+   ],
+   "dst_polygons": [
+    [
+     [
+      206,
+      104
+     ],
+     [
+      252,
+      96
+     ],
+     [
+      286,
+      98
+     ],
+     [
+      288,
+      150
+     ],
+     [
+      276,
+      166
+     ],
+     [
+      250,
+      168
+     ],
+     [
+      214,
+      152
+     ]
+    ]
+   ],
+   "feather": 3.0
+  }
+ },
+ "features": [
+  "almond_eyes"
+ ],
+ "face": {
+  "eyes": [
+   {
+    "center": [
+     232,
+     136
+    ],
+    "r": [
+     14,
+     9
+    ],
+    "pupil": [
+     234,
+     136
+    ],
+    "pupil_r": [
+     6,
+     7
+    ]
+   },
+   {
+    "center": [
+     274,
+     134
+    ],
+    "r": [
+     8,
+     9
+    ],
+    "pupil": [
+     274,
+     134
+    ],
+    "pupil_r": [
+     5,
+     6
+    ]
+   }
+  ]
+ }
+}

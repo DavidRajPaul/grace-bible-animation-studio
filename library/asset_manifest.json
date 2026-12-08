@@ -29,6 +29,24 @@
    "follow": 0.3,
    "coupling": 0.3,
    "note": "Loose hair locks. Very small, so the head never looks like it wobbles."
+  },
+  "linen_veil": {
+   "freq_hz": 1.1,
+   "damping": 0.38,
+   "wind_deg": 5.0,
+   "inertia": 0.9,
+   "follow": 0.8,
+   "coupling": 0.5,
+   "note": "Head veil drape: woven linen, longer than a headband tail. Moderate lag, settles in about a second."
+  },
+  "hair_braid": {
+   "freq_hz": 1.2,
+   "damping": 0.5,
+   "wind_deg": 1.2,
+   "inertia": 0.9,
+   "follow": 0.7,
+   "coupling": 0.45,
+   "note": "A thick plaited braid: heavy, swings a little with the head and barely in the wind."
   }
  },
  "families": {
@@ -50,6 +68,17 @@
      "palette",
      "vest"
     ]
+   },
+   "woman_dress_3q_right_v1": {
+    "view": "three_quarter_right",
+    "facing": "screen right",
+    "locked": [
+     "proportions",
+     "palette",
+     "veil",
+     "braid"
+    ],
+    "note": "Female villager concept family (v0.6 concept sheet). Concept art, pending David's approval."
    }
   },
   "head": {
@@ -58,6 +87,9 @@
    },
    "woodcutter_curly_bearded_v1": {
     "body": "worker_tunic_3q_right_v1"
+   },
+   "woman_veiled_braid_v1": {
+    "body": "woman_dress_3q_right_v1"
    }
   }
  },
@@ -132,11 +164,16 @@
       "note": "a closed grip needs a drawn substitution; mesh bending cannot fold fingers around an object"
      },
      "point": {
-      "kind": "missing",
-      "note": "needs a drawn pointing hand"
+      "kind": "art",
+      "swap": "point_up_r",
+      "channels": {
+       "fingers_r.rot": 0
+      },
+      "note": "pointing hand drawn on the approved reference sheet (emphasis pose)"
      }
     }
-   }
+   },
+   "expressions": []
   },
   "woodcutter": {
    "rig": "library/raster_rigs/woodcutter.json",
@@ -161,7 +198,8 @@
     "eyes": "painted (pupil shift, lids)",
     "brows": "painted (lift, rotate)",
     "mouth": "procedural chart in the character's line style",
-    "nose": "painted into the head"
+    "nose": "painted into the head",
+    "expressions": "drawn substitutions from the approved reference sheet (worry, shock, joy)"
    },
    "sockets": [
     "palm_r",
@@ -184,7 +222,220 @@
       "channels": {}
      }
     }
-   }
+   },
+   "expressions": [
+    "worry",
+    "shock",
+    "joy"
+   ]
+  },
+  "young_villager": {
+   "rig": "library/raster_rigs/young_villager.json",
+   "body": "woman_dress_3q_right_v1",
+   "head": "woman_veiled_braid_v1",
+   "costume": {
+    "veil": {
+     "family": "woman_veiled_braid_v1",
+     "parts": [
+      "veil"
+     ],
+     "chains": [
+      "veil"
+     ],
+     "attach": "head",
+     "material": "linen_veil",
+     "source": "cut from the concept drawing"
+    },
+    "braid": {
+     "family": "woman_veiled_braid_v1",
+     "parts": [
+      "braid"
+     ],
+     "chains": [
+      "braid"
+     ],
+     "attach": "head",
+     "material": "hair_braid",
+     "source": "cut from the concept drawing"
+    }
+   },
+   "features": {
+    "eyes": "painted (pupil shift, lids)",
+    "brows": "painted (lift, rotate)",
+    "mouth": "procedural chart in the character's line style",
+    "nose": "painted into the head"
+   },
+   "sockets": [
+    "palm_r",
+    "palm_l"
+   ],
+   "hands": {
+    "r": {
+     "relaxed": {
+      "kind": "art",
+      "channels": {}
+     },
+     "point": {
+      "kind": "missing",
+      "note": "needs a drawn pointing hand"
+     },
+     "grip": {
+      "kind": "missing",
+      "note": "needs a drawn grip"
+     }
+    },
+    "l": {
+     "relaxed": {
+      "kind": "art",
+      "channels": {}
+     }
+    }
+   },
+   "status": "concept art, pending approval"
+  },
+  "young_villager_shawl": {
+   "rig": "library/raster_rigs/young_villager_shawl.json",
+   "body": "woman_dress_3q_right_v1",
+   "head": "woman_veiled_braid_v1",
+   "costume": {
+    "veil": {
+     "family": "woman_veiled_braid_v1",
+     "parts": [
+      "veil"
+     ],
+     "chains": [
+      "veil"
+     ],
+     "attach": "head",
+     "material": "linen_veil",
+     "source": "cut from the concept drawing"
+    },
+    "braid": {
+     "family": "woman_veiled_braid_v1",
+     "parts": [
+      "braid"
+     ],
+     "chains": [
+      "braid"
+     ],
+     "attach": "head",
+     "material": "hair_braid",
+     "source": "cut from the concept drawing"
+    },
+    "over_shawl": {
+     "family": "woman_dress_3q_right_v1",
+     "parts": [
+      "shawl_cape",
+      "shawl_panel"
+     ],
+     "chains": [
+      "shawl_cape",
+      "shawl_panel"
+     ],
+     "attach": "chest",
+     "material": "wool_heavy",
+     "source": "overlay from the village mother concept drawing"
+    }
+   },
+   "features": {
+    "eyes": "painted (pupil shift, lids)",
+    "brows": "painted (lift, rotate)",
+    "mouth": "procedural chart in the character's line style",
+    "nose": "painted into the head"
+   },
+   "sockets": [
+    "palm_r",
+    "palm_l"
+   ],
+   "hands": {
+    "r": {
+     "relaxed": {
+      "kind": "art",
+      "channels": {}
+     },
+     "point": {
+      "kind": "missing",
+      "note": "needs a drawn pointing hand"
+     },
+     "grip": {
+      "kind": "missing",
+      "note": "needs a drawn grip"
+     }
+    },
+    "l": {
+     "relaxed": {
+      "kind": "art",
+      "channels": {}
+     }
+    }
+   },
+   "status": "concept art, pending approval",
+   "variant_of": "young_villager"
+  },
+  "young_villager_almond": {
+   "rig": "library/raster_rigs/young_villager_almond.json",
+   "body": "woman_dress_3q_right_v1",
+   "head": "woman_veiled_braid_v1",
+   "costume": {
+    "veil": {
+     "family": "woman_veiled_braid_v1",
+     "parts": [
+      "veil"
+     ],
+     "chains": [
+      "veil"
+     ],
+     "attach": "head",
+     "material": "linen_veil",
+     "source": "cut from the concept drawing"
+    },
+    "braid": {
+     "family": "woman_veiled_braid_v1",
+     "parts": [
+      "braid"
+     ],
+     "chains": [
+      "braid"
+     ],
+     "attach": "head",
+     "material": "hair_braid",
+     "source": "cut from the concept drawing"
+    }
+   },
+   "features": {
+    "eyes": "almond eyes, brows and nose from the mature woman concept drawing (baked feature), painted lids and gaze",
+    "brows": "painted (lift, rotate)",
+    "mouth": "procedural chart in the character's line style",
+    "nose": "painted into the head"
+   },
+   "sockets": [
+    "palm_r",
+    "palm_l"
+   ],
+   "hands": {
+    "r": {
+     "relaxed": {
+      "kind": "art",
+      "channels": {}
+     },
+     "point": {
+      "kind": "missing",
+      "note": "needs a drawn pointing hand"
+     },
+     "grip": {
+      "kind": "missing",
+      "note": "needs a drawn grip"
+     }
+    },
+    "l": {
+     "relaxed": {
+      "kind": "art",
+      "channels": {}
+     }
+    }
+   },
+   "status": "concept art, pending approval",
+   "variant_of": "young_villager"
   }
  }
 }

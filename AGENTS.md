@@ -10,7 +10,10 @@
 - Do not claim automatic script-to-cartoon support, native HD, professional rigging, or release quality without evidence. No public publishing without owner approval.
 
 - Follow the animation production standard for every renderer. The other contributor reviews all substantial changes and media. Include a Claude/ChatGPT handoff with PR URL, commit, evidence and precise review questions. The owner approves film quality; GitHub CI is not artistic acceptance.
+- New painted characters, garments and faces come from real drawings, referenced by SHA-256 (cut-outs and overlays stay in the private pack). Recolouring one drawing is not a new garment. Mark concept art as pending approval in `library/asset_manifest.json` until David approves it. Clips must name their skeleton and `needs`; never fake a capability a rig does not have (e.g. walking without legs).
 
 - When resuming an interrupted contributor session, recover local changes before synchronizing with main and open PRs; do not force-push or discard work. Read documentation/V06_HANDOFF.md for the v0.6 milestones. Keep actual private art and videos outside Git; maintain checksummed asset indexes and reproducible diagnostic sources.
 
 - Apply documentation/WORLD_SCALE.md and library/world_scale.json for all character and environment artwork. Calibrate metric size and ground/depth, keep identities and body types fixed, allow explicit script overrides, and do not claim runtime scale validation until implemented.
+
+- For any face or rig change, attach before/after facial quality boards and crop sheets (`tools/face_board.py`) at native resolution on light and dark backgrounds, and bump the separation cache version in `studio/raster_rig.py` when layer cutting changes.

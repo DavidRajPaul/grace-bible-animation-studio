@@ -1,0 +1,49 @@
+{
+ "id": "talk_beat_r",
+ "skeleton": "painted_biped_v1",
+ "needs": [
+  "arm_r"
+ ],
+ "duration": 0.8,
+ "note": "One small forearm beat on a stressed word.",
+ "channels": {
+  "elbow_r.rot": [
+   [
+    0,
+    0
+   ],
+   [
+    0.2,
+    -8,
+    "in"
+   ],
+   [
+    0.45,
+    3,
+    "overshoot"
+   ],
+   [
+    0.8,
+    0
+   ]
+  ],
+  "wrist_r.rot": [
+   [
+    0,
+    0
+   ],
+   [
+    0.2,
+    -6
+   ],
+   [
+    0.45,
+    4
+   ],
+   [
+    0.8,
+    0
+   ]
+  ]
+ }
+}

@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.6.2 — 2026-12-07 (facial-defect pass)
+- `studio/cutout.py`: `defringe()` removes white matte and paper slivers at a cut-out's silhouette, keeping clean light paint, inked details and highlights; opt-in per rig (`"defringe": true` or `{"protect": [...]}`).
+- Review fixes: bounded, ordered validation for every curve and discrete track in clips and plans; the calibrated pose limits now guard hand-keyed actors as well as clip-driven ones. Separation cache v17.
+- `studio/raster_rig.py`: mouth `"fill": "beard"` (rebuild the erased mouth from the surrounding beard); eye gaze repaints the old pupil and rim with the eye's own sclera, clips the moved pupil to the eyeball and re-composites the outline; per-eye `gaze` factor; lids from inpainted skin limited to the eye; swap `"fit": "similarity"` (least squares, 2 to 8 points, no shear); face swaps clipped to the head silhouette; swap `speech` controls and `speaking_face()` (one mouth at a time); brow `clip` outline; body `under_soft_edge`. Separation cache v16.
+- Rigs: woodcutter (mouth erase and beard fill, refitted worry, shock and joy, far-eye gaze 0.4), Elisha (beard fill), young villager (brow clips, head soft edge).
+- `tools/face_board.py`: facial quality board and enlarged crop sheet at native resolution.
+- `tests/test_face_quality.py`: 16 tests (alpha and transparent edges, similarity alignment, silhouette overlap, gaze remnant, lid colour, mouth erase, duplicate mouths, speech validation, cache consistency, soft-edge opt-in). Total 153.
+
+## 0.6.0 — 2026-12-07 (character creator, first slice)
+- `studio/raster_rig.py`: drawing substitutions (`swaps`, slots `hand.<side>` and `face`) composited onto the base layer on the same mesh; garment `overlay` parts cut from another SHA-256-checked drawing and fitted by 2 or 3 points; `extends` rig variants; baked `features`; expression faces with per-face eye, brow and mouth calibration; per-eye lid colours sampled from the surrounding skin; `fill_color` with `always`. Separation cache version v11.
+- `studio/cutout.py` and `tools/extract_concept_character.py`: lift one character off a flat-paper concept sheet into a private, hashed cut-out with a provenance record.
+- `studio/painted_clips.py`, `library/skeletons/painted_biped_v1.json` and `library/painted_clips/`: a skeleton contract with capabilities and six additive clips retargeted per rig (gain and limits). Clips that need missing capabilities are refused (`walk_cycle`: no rig has legs).
+- Rigs: `young_villager` (veil and braid chains), `young_villager_shawl` (garment shape from the village mother drawing) and `young_villager_almond` (eyes, brows and nose from the mature woman drawing), all from concept art and pending approval. Elisha gets the drawn `point_up_r` hand; the woodcutter gets drawn `worry`, `shock` and `joy` faces.
+- Scenes: `face.expression` and drawn hand swaps in plans; `clips` per actor. `projects/v06_character_showcase` (13.5 s, 1920×1080) and `projects/v06_retarget_lineup` (8 s).
+- `tools/rig_preview.py`: calibration sheet with rest pose, rebuilt body and test poses.
+- Review hardening: sources are verified before the separation cache is used; textures are digested into the cache key; fits, features, `extends` and paths are validated; optional clip poses must be declared; gains and limits are validated and guard the final pose; there is a Git private-media guard (`tests/test_v06_review.py`, `tests/test_repo_hygiene.py`).
+- `tests/test_v06.py`: 14 tests. Total: 128.
+- Documentation: `documentation/CHARACTER_CREATOR.md` added. STATUS, AUDIT, ASSET_LIBRARY, RASTER_RIGS, SECONDARY_MOTION (current tail limits 24°/30° and re-rendered figures) and README updated.
+
 ### Unreleased — painted asset assembly and character concept handoff
 - Define shared metric scale and age/body diversity profiles in WORLD_SCALE.md and world_scale.json; add private adult/child concept lineup reference. Runtime integration remains pending.
 - Record Claude's independent palette-candidate render, mask defects and derived texture requirement; clarify sheet-specific preview CLI.

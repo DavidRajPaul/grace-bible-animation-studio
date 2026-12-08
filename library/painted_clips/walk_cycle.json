@@ -1,0 +1,40 @@
+{
+ "id": "walk_cycle",
+ "skeleton": "painted_biped_v1",
+ "needs": [
+  "torso",
+  "legs"
+ ],
+ "duration": 1.0,
+ "note": "Placeholder contract for a real walk: refused on every current painted rig, because none has drawn legs.",
+ "channels": {
+  "thigh_r.rot": [
+   [
+    0,
+    0
+   ],
+   [
+    0.5,
+    18
+   ],
+   [
+    1.0,
+    0
+   ]
+  ],
+  "thigh_l.rot": [
+   [
+    0,
+    0
+   ],
+   [
+    0.5,
+    -18
+   ],
+   [
+    1.0,
+    0
+   ]
+  ]
+ }
+}

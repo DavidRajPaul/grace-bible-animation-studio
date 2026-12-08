@@ -32,6 +32,7 @@ from .lipsync import energy_envelope
 from .motion import ease
 from .assets import AssetLibrary, default_library
 from .raster_rig import FaceState, RasterCharacter, affine, apply, compose, load_rig, mouth_for, sha256, VISEMES
+from .painted_clips import check_curve, check_retarget, check_step_track, clamp_to_limits, clip_channels, clip_face, merge_step_track, merged_clip_tracks, retarget_clips
 from .secondary import chains_from_manifest, simulate
 from .wind import Wind
 from .validation import ManifestError, require, number, pair
@@ -281,14 +282,36 @@ class Scene:
         for aid, a in self.actors.items():
             if self.lib is not None and a["rig"].id in self.lib.d.get("characters", {}):
                 self.lib.check_rig(a["rig"].id, a["rig"].m)
-        self.acting = p.get("acting", {})
+        self.acting = {aid: dict(ch) for aid, ch in p.get("acting", {}).items()}
+        self.clips: dict[str, list] = {}
+        self.limits: dict[str, dict] = {}   # calibrated range guarding every actor's final pose
+        self.limit_hits: dict[str, dict] = {}
         for aid, chans in self.acting.items():
             require(aid in self.actors, f"acting for unknown actor {aid}")
+            if "clips" in chans:
+                self.clips[aid] = retarget_clips(chans.pop("clips"), self.actors[aid]["rig"], self.root, self.duration)
+                rig_id = self.actors[aid]["rig"].id
+
+                def known(side, rig_id=rig_id):
+                    if self.lib is None or rig_id not in self.lib.d.get("characters", {}):
+                        return {}
+                    return self.lib.character(rig_id).get("hands", {}).get(side, {})
+                for track, keys in merged_clip_tracks(self.clips[aid], known).items():
+                    if keys:
+                        chans[track] = merge_step_track(chans.get(track), keys)
             for c, keys in chans.items():
+                if c == "face.expression":
+                    self._validate_expression(aid, keys)
+                    continue
                 if c == "look" or c.startswith("hand."):
                     self._validate_track(aid, c, keys)
                 else:
-                    validate_curve(keys, f"acting.{aid}.{c}")
+                    check_curve(keys, f"acting.{aid}.{c}", self.duration)
+        # Every actor whose rig is calibrated (retarget limits) has its final pose guarded, whether it is driven by
+        # clips, by hand-keyed acting or both: a manual key cannot bend a drawing past what still looks drawn.
+        for aid, a in self.actors.items():
+            if a["rig"].m.get("retarget", {}).get("limits"):
+                self.limits[aid] = check_retarget(a["rig"].m)[1]
         self.takes: list[Take] = []
         if voice_engine is not None:
             self.record(voice_engine)
@@ -304,11 +327,8 @@ class Scene:
 
     # ---------- discrete tracks (look targets, hand poses) ----------
     def _validate_track(self, aid, name, keys):
-        require(isinstance(keys, list) and keys, f"acting.{aid}.{name}: empty track")
-        last = -1e9
+        check_step_track(keys, f"acting.{aid}.{name}", self.duration, lambda v: True, "a value")
         for k in keys:
-            require(isinstance(k, list) and len(k) == 2 and number(k[0]) and k[0] > last, f"acting.{aid}.{name}: keys must be [time, value] in time order")
-            last = k[0]
             v = k[1]
             if name == "look":
                 if isinstance(v, list):
@@ -320,6 +340,36 @@ class Scene:
                 rig_id = self.actors[aid]["rig"].id
                 require(self.lib is not None, f"acting.{aid}.{name}: hand poses need library/asset_manifest.json")
                 self.lib.hand_pose(rig_id, name.split(".", 1)[1], v)   # raises for unknown or missing-art poses
+
+    def _validate_expression(self, aid, keys):
+        rig = self.actors[aid]["rig"]
+        faces = rig.slots().get("face", [])
+        check_step_track(keys, f"acting.{aid}.face.expression", self.duration, lambda v: v is None or isinstance(v, str), "a name or null")
+        for k in keys:
+            require(k[1] is None or k[1] in faces, f"acting.{aid}.face.expression: {rig.id} has no drawn expression {k[1]!r} "
+                                                   f"(drawn: {faces or 'none'})")
+
+    def expression(self, aid, t):
+        keys = self.acting.get(aid, {}).get("face.expression")
+        if not keys:
+            return None
+        prev, cur, u = self._track_at(keys, t, 1.0 / self.fps)
+        return cur
+
+    def hand_swaps(self, aid, t) -> dict:
+        """Drawing substitutions for hand poses that have art (switch half-way through the pose blend)."""
+        out = {}
+        rig_id = self.actors[aid]["rig"].id
+        if self.lib is None:
+            return out
+        for name, keys in self.acting.get(aid, {}).items():
+            if not name.startswith("hand."):
+                continue
+            side = name.split(".", 1)[1]
+            prev, cur, u = self._track_at(keys, t, 0.18)
+            pose = self.lib.character(rig_id)["hands"][side][cur if u >= 0.5 else prev]
+            out[f"hand.{side}"] = pose.get("swap")
+        return out
 
     @staticmethod
     def _track_at(keys, t, blend):
@@ -456,6 +506,8 @@ class Scene:
         a = self.actors[aid]
         keys = self.acting.get(aid, {})
         ch = {c: curve_at(k, t) for c, k in keys.items() if "." in c and not c.startswith(("face.", "gaze.", "hand."))}
+        for c, v in clip_channels(self.clips.get(aid, []), t).items():
+            ch[c] = ch.get(c, 0.0) + v
         for c, v in self.hand_channels(aid, t).items():
             ch[c] = ch.get(c, 0.0) + v
         if "weight" in keys:
@@ -476,6 +528,10 @@ class Scene:
         # speech accents: the head rides the syllable energy a little
         ch["head.rot"] += 1.4 * (energy - 0.35) * (1 if vis != "X" else 0)
         ch["jaw.y"] = ch.get("jaw.y", 0.0) + mouth["open"] * float(a.get("jaw_drop", 5.0))
+        if aid in self.limits:   # the combined pose (acting, clips, hands, weight) stays inside the calibrated range
+            ch, hit = clamp_to_limits(ch, self.limits[aid])
+            for c in hit:
+                self.limit_hits.setdefault(aid, {}).setdefault(c, set()).add(round(t * self.fps))
         blink = 0.0
         for b in self._blinks[aid]:
             d = t - b
@@ -492,8 +548,11 @@ class Scene:
             gaze=self.gaze(aid, t),
             worry=curve_at(keys.get("face.worry", []), t), raise_=curve_at(keys.get("face.raise", []), t),
             smile=curve_at(keys.get("face.smile", []), t), mouth=mouth,
-            art_mouth=vis == "X" and curve_at(keys.get("face.art_mouth", []), t) > 0.5,
-            squint=curve_at(keys.get("face.squint", []), t))
+            art_mouth=vis == "X" and (curve_at(keys.get("face.art_mouth", []), t) > 0.5 or
+                                      bool(a["rig"].swaps.get(self.expression(aid, t) or "", {}).get("own_mouth"))),
+            squint=curve_at(keys.get("face.squint", []), t), expression=self.expression(aid, t))
+        for c, v in clip_face(self.clips.get(aid, []), t).items():
+            setattr(face, c, getattr(face, c) + v)
         return ch, face, energy
 
     # ---------- props ----------
@@ -790,7 +849,7 @@ def render_frame(scene: Scene, i: int) -> np.ndarray:
         foot = apply(M, (a["x"], a["y"]))
         contact_shadow(frame, foot + (0, 0.5 * s), a["height"] * 0.24 * s, a["height"] * 0.035 * s, a.get("shadow", 0.3))
         tint = np.asarray(a.get("tint", [1.0, 0.985, 0.95]), np.float32)
-        rig.draw(frame, compose(M, place), ch, face, tint=tint)
+        rig.draw(frame, compose(M, place), ch, face, tint=tint, swaps=scene.hand_swaps(key, t))
     draw_water_fx(frame, [f for f in fx if f.get("layer") == "front"], t, M, s)
     scene.loc.render(inv, scene.size, t, blur=shot.get("fg_dof", shot.get("dof", 0.0)), layer_cam=lcam, front=True, frame=frame)
     frame = grade(frame)
@@ -930,6 +989,7 @@ def qc(scene: Scene, out: Path) -> dict:
         "lip_sync": lips,
         "max_root_motion_art_px": feet,
         "secondary_motion": scene.secondary_stats,
+        "pose_limit_frames": {aid: {c: len(fr) for c, fr in hits.items()} for aid, hits in scene.limit_hits.items()},
         "wind": scene.p.get("wind"),
         "props": props,
         "note": "Automated plumbing checks only. Artistic quality, lip accuracy and audibility need human review.",

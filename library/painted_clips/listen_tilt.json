@@ -1,0 +1,78 @@
+{
+ "id": "listen_tilt",
+ "skeleton": "painted_biped_v1",
+ "needs": [
+  "torso",
+  "head"
+ ],
+ "duration": 2.4,
+ "note": "Listener leans in and tilts toward the speaker on screen right; brows lift with interest.",
+ "channels": {
+  "head.rot": [
+   [
+    0,
+    0
+   ],
+   [
+    0.5,
+    3.5
+   ],
+   [
+    1.2,
+    2.5
+   ],
+   [
+    1.6,
+    4
+   ],
+   [
+    2.4,
+    0
+   ]
+  ],
+  "neck.rot": [
+   [
+    0,
+    0
+   ],
+   [
+    0.6,
+    1.5
+   ],
+   [
+    2.4,
+    0
+   ]
+  ],
+  "chest.rot": [
+   [
+    0,
+    0
+   ],
+   [
+    0.8,
+    1.0
+   ],
+   [
+    2.4,
+    0
+   ]
+  ]
+ },
+ "face": {
+  "face.raise": [
+   [
+    0,
+    0
+   ],
+   [
+    0.4,
+    0.25
+   ],
+   [
+    2.4,
+    0
+   ]
+  ]
+ }
+}

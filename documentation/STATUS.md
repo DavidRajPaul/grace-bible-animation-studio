@@ -1,4 +1,23 @@
-# Capability matrix — 0.5.0
+# Capability matrix — 0.6.0
+
+## 0.6 character creator (concept art, pending approval)
+
+The 0.6 evidence is `v06_showcase_1920x1080.mp4` (13.5 s, 405 frames, 1920×1080 at 30 fps, from `projects/v06_character_showcase/scene.json`) and `v06_lineup_1920x1080.mp4` (8 s, `projects/v06_retarget_lineup/scene.json`: one set of clips on four rigs). Both are private review evidence and are not published.
+
+Showcase QC: decode passed; −16.2 LUFS, −1.9 dBTP; lip cues 70/70 (villager), 89/89 (Elisha) and 76/76 (woodcutter), with 0 non-rest visemes while silent. Secondary maxima: villager veil 5.5°, braid 3.4°, shawl cape and panel 3.5°; render 260 s on 4 cores.
+
+| Capability (0.6) | State | Evidence / limits |
+|---|---|---|
+| Female rig from concept art (young villager): veil and braid chains, painted face acting | **Implemented, rendered** | Concept art, not approved. No legs. Screen-left arm limited |
+| Garment shape substitution (shawl from another drawing, own layers and chains) | **Implemented, rendered** | Affine 3-point fit. Lower shawl panel omitted |
+| Facial variation (almond eyes, brows, nose baked from another drawing) | **Implemented, rendered (lineup)** | Modest change. Slight hair smudge above one brow |
+| Drawing substitutions: Elisha pointing hand; woodcutter worry, shock and joy faces | **Implemented, rendered** | Drawn mouths only while silent; speaking switches to the base face with matching controls (one mouth). Grip and stick contact unchanged |
+| Facial quality pass: no white fringes, clean beard mouth, gaze and lids without remnants, unsheared laughs | **Implemented, tested, rendered** | `tools/face_board.py` boards and crops; 16 regression tests. Far-eye gaze limited; drawn faces slightly lighter skin |
+| Skeleton contract `painted_biped_v1` and retargeted additive clips | **Implemented, rendered** | Six clips. `walk_cycle` refused on every rig (no legs) |
+| World-scale-correct vegetation and foreground occlusion on the riverbank plate | Open | Plants read oversized in wide shots (PR 7 review) |
+| Script-to-recipe integration | Not started | P2 |
+
+**Not passed yet:** human audio and visual approval. See [CHARACTER_CREATOR.md](CHARACTER_CREATOR.md).
 
 ## 0.5 secondary motion and coverage
 
@@ -12,12 +31,12 @@ QC results:
 - root motion 0;
 - stick release jump 0.018 and landing error 0.011.
 
-Secondary motion maxima:
+Secondary motion maxima (re-rendered on main with the current tail limits, 24° soft and 30° hard; tail B rests against its stop for most of the gust):
 
 | Piece | Max angle | Frames at a limit |
 |---|---|---|
-| Woodcutter tail A | 34.7° | 10 |
-| Woodcutter tail B | 47.7° (soft limit 40°, hard guard 50°) | 88 |
+| Woodcutter tail A | 25.7° | 10 |
+| Woodcutter tail B | 29.6° (soft limit 24°, hard guard 30°) | 88 |
 | Elisha's shawl panels | 5.3° and 5.5° | 0 |
 | Hair locks | under 2.9° | — |
 

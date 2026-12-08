@@ -117,4 +117,41 @@ The supplied mobile copy decoded all 420 frames (14.0 s, 30 fps, 512×910); meas
 ## Found while building 0.5 (secondary motion)
 - The pack's `head.png` mask contains the woodcutter's headband tails, and its `gesture_arm.png` for Elisha covers the top of the shawl. Moving cloth therefore has to be lifted out (`cut_from`, `subtract`), and the paint under it has to be rebuilt.
 - The 0.4 under-body inpaint used the pixels of the removed part (and white transparent background) as sources. A swinging shawl then revealed red or white smears. Fixed for rigs with moving cloth (`hide_source`, `fill_color`). Existing 0.4 rigs without cloth layers keep their previous separation.
-- Open: the tails show faint ink remnants beyond about 30°. Tail B exceeded its 40° soft limit in the gust (max 47.7°, inside the hard guard). Angle limits are not true collision.
+- Open: the tails show faint ink remnants beyond about 30°. With the current limits (24° soft, 30° hard) tail B reaches 29.6° and rests against its stop for 88 frames of the gust. Angle limits are not true collision.
+
+## ChatGPT review of v0.6 (PR #7)
+
+The merge-blocking correctness findings are fixed in PR 7:
+- The separation cache now verifies every source before it is used, and the selected textures are part of the cache key.
+- Clip hand poses that a character lacks are refused unless the clip declares them optional.
+- Gains and limits are validated, and the combined pose is guarded by the rig's limits.
+- Conflicting features, degenerate fits, loose `extends` manifests and unsafe paths are refused.
+- A CI test now fails if private media is tracked.
+
+Visual notes from the review:
+- Fixed: the reaction framing in 1.6–4 s is now a villager close shot followed by a woodcutter close-up, cut clear of Elisha's staff. The 7.7–10.7 s two-shot no longer clips Elisha. The offer gesture plays 1.35× faster. The joy face returns to neutral at 12.2 s.
+- Still open:
+  - Vegetation world scale and foreground occlusion of feet on the riverbank plate.
+  - True facing art and eye lines.
+  - Complete layered veil and braid artwork, and a fuller wardrobe swap.
+  - Native-resolution inspection of cuff seams (lids are covered by the facial-defect pass below).
+  - Emotional continuity across the change from a drawn mouth to visemes (now a cut to the base face with matching smile/brow controls; still a substitution).
+  - Leg-articulated rigs.
+
+## Facial defects found by David (v0.6 consolidated handoff)
+
+Four P0 defects, reproduced at native resolution on our own frames (the screenshots were not attached) and fixed in PR 7 (details in CHARACTER_CREATOR.md, "Facial quality"):
+- **A. White outlines** round ears, hair and face: white matte and paper slivers left by the cut-out. Fixed by `defringe()` on every rig texture.
+- **B. Brown smudge over the woodcutter's mouth**: flat beard fill plus a light chin patch outside the erase polygon. Fixed by the beard fill and a corrected polygon.
+- **C. White lines round eyes and lids**: pupil mask missed the anti-aliased rim and moved lash pixels; lids were flat discs wider than the eye. Fixed.
+- **D. Elongated laugh, duplicate mouths**: sheared affine fit, clipped face region, visemes painted over an erased drawn mouth. Fixed by a similarity fit, a silhouette clip and the speech mode.
+
+Found and fixed during the same pass: the villager's brows dragged hair, and her head cut left a line across the neck. A first, generic fix for the neck line rebuilt thin strips under limb edges (dark threads by Elisha's sleeve in the re-render); it is now opt-in per part.
+
+Still open: the far (three-quarter) eye of the woodcutter is a small drawing and its gaze is limited to 0.4; drawn expression faces have a slightly lighter skin tone than the base drawing; tiny stair-steps can remain on the outline where matte was peeled (sub-pixel at screen scale).
+
+## ChatGPT review of the facial pass (PR #7)
+
+- Merge blocker fixed: `defringe` was on by default and classified by brightness, connectivity and area alone, so a clean white veil edge, pale hair or a small white detail could be erased. It is now opt-in per rig (with `protect` polygons), requires paper to be backed by darker paint, removes only thin or elongated enclosed islands, and keeps inked beads, catch-lights and skin-ringed highlights. Tests cover clean light art, decorations, derived 4x textures, protect masks and the opt-in.
+- Validation gaps fixed: clip face curves and hand keys are now bounded and ordered; plan curves, hand, look and expression tracks are bounded to the scene; pose limits guard hand-keyed actors too.
+- Open: the one-frame swap from a drawn expression to the speaking base face needs a close-up check for skin tone; facial acting is not final.

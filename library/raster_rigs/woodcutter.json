@@ -1,6 +1,7 @@
 {
   "id": "woodcutter",
   "note": "Coordinates are pixels of the approved characters/woodcutter/full.png (282x676). Art is private and not in Git. The pack's gesture_arm mask includes part of the vest, so arms are cut by polygons. Headband tails are a separate layer on a two-bone chain (tail_a, tail_b).",
+  "defringe": true,
   "source": {
     "path": "characters/woodcutter/full.png",
     "sha256": "bed4818638e665efabb2b605b5c8231f5b9bd5b851f64d7e69e67852a7800ddd"
@@ -770,7 +771,8 @@
         "pupil_r": [
           5,
           8
-        ]
+        ],
+        "gaze": 0.4
       }
     ],
     "brows": [
@@ -818,32 +820,36 @@
       "erase": [
         [
           [
-            156,
-            136
+            150,
+            135
           ],
           [
             180,
-            138
+            137
           ],
           [
-            203,
-            134
+            199,
+            133
           ],
           [
-            207,
+            201,
             142
           ],
           [
             197,
-            155
-          ],
-          [
-            178,
             158
           ],
           [
-            160,
-            153
+            181,
+            165
+          ],
+          [
+            161,
+            161
+          ],
+          [
+            150,
+            149
           ]
         ]
       ],
@@ -857,12 +863,8 @@
         28,
         30
       ],
-      "fill": [
-        70,
-        40,
-        21
-      ],
-      "texture": 8
+      "fill": "beard",
+      "texture": 5
     }
   },
   "chains": [
@@ -907,5 +909,383 @@
       ],
       "freq_scale": 0.85
     }
-  ]
+  ],
+  "swaps": {
+    "worry": {
+      "part": "head",
+      "slot": "face",
+      "source": {
+        "path": "reference_sheet.png",
+        "sha256": "3f9a275489862e09e6727b35e6ac9c674ba545903ac0347b2e9054844e597bd7"
+      },
+      "key": true,
+      "polygons": [
+        [
+          [
+            1130,
+            400
+          ],
+          [
+            1240,
+            400
+          ],
+          [
+            1240,
+            540
+          ],
+          [
+            1130,
+            540
+          ]
+        ]
+      ],
+      "src_points": [
+        [
+          1179,
+          455
+        ],
+        [
+          1206,
+          452
+        ],
+        [
+          1199,
+          474
+        ]
+      ],
+      "dst_points": [
+        [
+          149,
+          102
+        ],
+        [
+          187,
+          100
+        ],
+        [
+          172,
+          128
+        ]
+      ],
+      "dst_polygons": [
+        [
+          [
+            118,
+            64
+          ],
+          [
+            160,
+            60
+          ],
+          [
+            204,
+            58
+          ],
+          [
+            212,
+            95
+          ],
+          [
+            214,
+            140
+          ],
+          [
+            208,
+            172
+          ],
+          [
+            190,
+            188
+          ],
+          [
+            160,
+            192
+          ],
+          [
+            130,
+            186
+          ],
+          [
+            112,
+            160
+          ],
+          [
+            110,
+            120
+          ],
+          [
+            114,
+            88
+          ]
+        ]
+      ],
+      "feather": 2.0,
+      "own_mouth": true,
+      "face": {
+        "eyes": [],
+        "brows": []
+      },
+      "fit": "similarity",
+      "speech": {
+        "worry": 1.0
+      }
+    },
+    "shock": {
+      "part": "head",
+      "slot": "face",
+      "source": {
+        "path": "reference_sheet.png",
+        "sha256": "3f9a275489862e09e6727b35e6ac9c674ba545903ac0347b2e9054844e597bd7"
+      },
+      "key": true,
+      "polygons": [
+        [
+          [
+            1320,
+            400
+          ],
+          [
+            1430,
+            400
+          ],
+          [
+            1430,
+            530
+          ],
+          [
+            1320,
+            530
+          ]
+        ]
+      ],
+      "src_points": [
+        [
+          1371,
+          447
+        ],
+        [
+          1397,
+          443
+        ],
+        [
+          1392,
+          466
+        ]
+      ],
+      "dst_points": [
+        [
+          149,
+          102
+        ],
+        [
+          187,
+          100
+        ],
+        [
+          172,
+          128
+        ]
+      ],
+      "dst_polygons": [
+        [
+          [
+            118,
+            64
+          ],
+          [
+            160,
+            60
+          ],
+          [
+            204,
+            58
+          ],
+          [
+            212,
+            95
+          ],
+          [
+            214,
+            140
+          ],
+          [
+            208,
+            172
+          ],
+          [
+            190,
+            188
+          ],
+          [
+            160,
+            192
+          ],
+          [
+            130,
+            186
+          ],
+          [
+            112,
+            160
+          ],
+          [
+            110,
+            120
+          ],
+          [
+            114,
+            88
+          ]
+        ]
+      ],
+      "feather": 2.0,
+      "own_mouth": true,
+      "face": {
+        "eyes": [],
+        "brows": []
+      },
+      "fit": "similarity",
+      "speech": {
+        "raise_": 1.0
+      }
+    },
+    "joy": {
+      "part": "head",
+      "slot": "face",
+      "source": {
+        "path": "reference_sheet.png",
+        "sha256": "3f9a275489862e09e6727b35e6ac9c674ba545903ac0347b2e9054844e597bd7"
+      },
+      "key": true,
+      "polygons": [
+        [
+          [
+            1130,
+            560
+          ],
+          [
+            1240,
+            560
+          ],
+          [
+            1240,
+            690
+          ],
+          [
+            1130,
+            690
+          ]
+        ]
+      ],
+      "src_points": [
+        [
+          1181,
+          611
+        ],
+        [
+          1212,
+          607
+        ],
+        [
+          1204,
+          628
+        ]
+      ],
+      "dst_points": [
+        [
+          149,
+          102
+        ],
+        [
+          187,
+          100
+        ],
+        [
+          172,
+          128
+        ]
+      ],
+      "dst_polygons": [
+        [
+          [
+            118,
+            64
+          ],
+          [
+            160,
+            60
+          ],
+          [
+            204,
+            58
+          ],
+          [
+            212,
+            95
+          ],
+          [
+            214,
+            140
+          ],
+          [
+            208,
+            172
+          ],
+          [
+            190,
+            188
+          ],
+          [
+            160,
+            192
+          ],
+          [
+            130,
+            186
+          ],
+          [
+            112,
+            160
+          ],
+          [
+            110,
+            120
+          ],
+          [
+            114,
+            88
+          ]
+        ]
+      ],
+      "feather": 2.0,
+      "own_mouth": true,
+      "face": {
+        "eyes": [],
+        "brows": []
+      },
+      "fit": "similarity",
+      "speech": {
+        "smile": 0.8,
+        "squint": 0.5
+      }
+    }
+  },
+  "skeleton": "painted_biped_v1",
+  "retarget": {
+    "gain": {},
+    "limits": {
+      "shoulder_r.rot": [
+        -55,
+        25
+      ],
+      "elbow_r.rot": [
+        -45,
+        70
+      ],
+      "head.rot": [
+        -8,
+        8
+      ]
+    }
+  }
 }

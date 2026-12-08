@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 
 from studio.assets import AssetLibrary
-from studio.raster_rig import apply, load_rig
+from studio.raster_rig import apply, load_rig, resolve_extends
 from studio.raster_scene import Scene, render_frame
 from studio.secondary import Material, chains_from_manifest, simulate
 from studio.validation import ManifestError
@@ -162,8 +162,9 @@ class AssetLibraryTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         lib = AssetLibrary.load(root / "library" / "asset_manifest.json")
         for cid, c in lib.d["characters"].items():
-            lib.check_rig(cid, json.loads((root / c["rig"]).read_text()))
-            chains_from_manifest(json.loads((root / c["rig"]).read_text()), lib.materials)
+            rp = root / c["rig"]
+            lib.check_rig(cid, resolve_extends(json.loads(rp.read_text()), rp))   # costume variants extend a base rig
+            chains_from_manifest(resolve_extends(json.loads(rp.read_text()), rp), lib.materials)
 
 
 class WindySceneTests(unittest.TestCase):

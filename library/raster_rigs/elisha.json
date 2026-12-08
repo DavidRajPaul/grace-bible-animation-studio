@@ -1,6 +1,7 @@
 {
  "id": "elisha",
  "note": "Coordinates are pixels of the approved characters/elisha/full.png (486x700). Art is private and not in Git. Shawl panels, hair locks and fingers are separate deformation bones; see chains.",
+ "defringe": true,
  "source": {"path": "characters/elisha/full.png", "sha256": "1b321900a3ff3032e4277bf73c64588421e2cddab9c8a2af158ec32f39c1d2f1"},
  "foot": [205, 688],
  "height_px": 679,
@@ -138,8 +139,8 @@
                     "erase": [[[178, 127], [200, 133], [228, 133], [250, 126], [252, 137], [233, 150], [214, 153], [196, 150], [176, 138]]],
                     "lip": [226, 140, 120],
                     "inside": [88, 30, 34],
-                    "fill": [176, 165, 162],
-                    "texture": 9
+                    "fill": "beard",
+                    "texture": 6
                    }
          },
  "chains": [
@@ -161,5 +162,106 @@
             },
             {"name": "hair_l", "bones": ["hair_l"], "tip": [96, 150], "material": "hair_soft", "limits": [-2.5, 2.5]},
             {"name": "hair_r", "bones": ["hair_r"], "tip": [292, 135], "material": "hair_soft", "limits": [-2.5, 2.5]}
-           ]
+           ],
+ "skeleton": "painted_biped_v1",
+ "swaps": {
+  "point_up_r": {
+   "part": "arm_r",
+   "slot": "hand.r",
+   "source": {
+    "path": "reference_sheet.png",
+    "sha256": "3f9a275489862e09e6727b35e6ac9c674ba545903ac0347b2e9054844e597bd7"
+   },
+   "key": true,
+   "polygons": [
+    [
+     [
+      1456,
+      324
+     ],
+     [
+      1459,
+      296
+     ],
+     [
+      1464,
+      262
+     ],
+     [
+      1476,
+      240
+     ],
+     [
+      1492,
+      229
+     ],
+     [
+      1507,
+      235
+     ],
+     [
+      1511,
+      262
+     ],
+     [
+      1505,
+      284
+     ],
+     [
+      1515,
+      300
+     ],
+     [
+      1513,
+      324
+     ]
+    ]
+   ],
+   "src_points": [
+    [
+     1485,
+     316
+    ],
+    [
+     1487,
+     356
+    ]
+   ],
+   "dst_points": [
+    [
+     386,
+     304
+    ],
+    [
+     342,
+     328
+    ]
+   ],
+   "erase": [
+    [
+     [
+      390,
+      242
+     ],
+     [
+      484,
+      238
+     ],
+     [
+      484,
+      336
+     ],
+     [
+      394,
+      336
+     ],
+     [
+      388,
+      300
+     ]
+    ]
+   ],
+   "note": "Pointing (emphasis) hand drawn on the approved reference sheet, placed at the wrist along the forearm."
+  }
+ }
 }
