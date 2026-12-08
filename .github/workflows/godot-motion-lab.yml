@@ -70,3 +70,6 @@ jobs:
         run: |
           python -m pip install numpy
           python experiments/godot_motion_lab/modular/painted/test_adaptive_joint.py
+
+      - name: Check calibrated shoulder and wrist sockets
+        run: python experiments/godot_motion_lab/modular/painted/test_socket_fit.py
