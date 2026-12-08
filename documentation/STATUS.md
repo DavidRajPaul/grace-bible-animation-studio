@@ -147,3 +147,6 @@ Owner requires common fixes for all character families. Shared solver interfaces
 
 ## Shared calibration implementation (not accepted)
 Metric Family/chain plus shared socket and concealed overlap functions; six synthetic fixtures, 732 fixed-length pose samples, 37 smooth-grid rejection flags (25 broader-radius candidates; 12 unresolved). 27 tests locally pass. Real painted ankle comparison with shoulder/wrist correction: 48 decoded frames, prior connected cloth. One painted family only; shared production assembly, independent artwork, age-specific gait and native combined render pending.
+
+## Shared family system v0.7C (review candidate)
+Common fillet, view/family registry, family-specific locomotion and closed garment solver. Six independently designed private vector side-view candidates (not approved painted artwork); 22 gait modes, 1,452 signed joint and 2,640 gait samples without sampled geometry flags; 35 local tests. Three CPU comparison videos decoded; original painted pilot also tested. No native combined rendering or production acceptance. See the lab's `SHARED_FAMILY_SYSTEM.md`.
