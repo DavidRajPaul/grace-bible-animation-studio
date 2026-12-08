@@ -30,7 +30,7 @@ import numpy as np
 from PIL import Image
 
 from .meshwarp import Mesh, draw_mesh, grid_mesh, segment_weights, skin
-from .validation import ManifestError, require
+from .validation import number, ManifestError, require
 
 # Rhubarb shapes -> mouth parameters (open, wide, round, top teeth, bottom teeth, tongue, press)
 VISEMES = {
@@ -219,6 +219,19 @@ class RasterCharacter:
             pm = lambda shape, kk: _poly_mask(shape, prot, kk) > 0.5 if prot else None
             base, _ = defringe(base, 1, protect=pm(base.shape[:2], 1))
             tex, self.defringe_stats = defringe(tex, k, protect=pm(tex.shape[:2], k))
+        gs = manifest.get("ground_shadow")
+        if gs is not None:
+            # Opt-in: drawings cut from a sheet can carry the sheet's soft ground shadow under the feet. Scenes draw their
+            # own contact shadows, so pale, desaturated pixels below row ``below`` (art px) are dropped before layers are cut.
+            require(isinstance(gs, dict) and number(gs.get("below")), f"{self.id}: ground_shadow needs {{\"below\": row}}")
+            def drop(img, kk):
+                img = img.copy()
+                y0 = int(round(float(gs["below"]) * kk))
+                reg = img[y0:, :, :3].astype(int)
+                pale = (reg.min(2) > int(gs.get("min", 150))) & ((reg.max(2) - reg.min(2)) < int(gs.get("chroma", 60)))
+                img[y0:, :, 3][pale] = 0
+                return img
+            base, tex = drop(base, 1), drop(tex, k)
         self.k = k
         self.size = np.array([base.shape[1], base.shape[0]], np.float32)
         self.bones: dict[str, Bone] = {}
@@ -235,7 +248,7 @@ class RasterCharacter:
         # warm cache can never stand in for missing, changed or differently upscaled art.
         self._sources: dict[str, tuple] = {}
         deps = [self._dependency(d, w) for d, w in self._dependency_list()]
-        key = hashlib.sha256((json.dumps(manifest, sort_keys=True) + digest + texture_digest + str(k) + "v17"
+        key = hashlib.sha256((json.dumps(manifest, sort_keys=True) + digest + texture_digest + str(k) + "v18"
                               + "".join(deps)).encode()).hexdigest()[:16]
         cache = Path(cache_dir) / f"{self.id}-{key}.npz" if cache_dir else None
         layers = None
@@ -413,6 +426,14 @@ class RasterCharacter:
             soft = (masks[pn] > 0.02) & (masks[pn] < 0.98)
             soft = cv2.dilate(soft.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
             fill = np.maximum(fill, (soft & cut & inside & (removed < 0.98)).astype(np.float32))
+        # Opt-in per part ("no_sliver"): a part cut off the bottom of the drawing (feet below a hem) must not get a
+        # rebuilt strip of body along the cut: the hem already has its own outline.
+        ns = np.zeros((H, W), np.float32)
+        for spec in self.m["parts"]:
+            if spec.get("no_sliver") and spec["name"] in masks:
+                ns = np.maximum(ns, masks[spec["name"]])
+        if ns.any():
+            fill = fill * (1 - (cv2.dilate((ns > 0.02).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0))
         hole = cut & (fill > 0.5)
         body_a = np.maximum(body_a, fill * cut)
         rgb = tex[:, :, :3].copy()
@@ -481,7 +502,23 @@ class RasterCharacter:
                     prgb = prgb.copy()
                     prgb[region] = filled[region]
                     m = np.where(region, 1.0, m)
-            out[n] = np.dstack([prgb, np.uint8(np.round(m * 255))])
+            layer = np.dstack([prgb, np.uint8(np.round(m * 255))])
+            for pt in spec.get("paint", []):
+                # Hidden continuation drawn behind this layer's own paint and never cut from the body: the leg
+                # that runs up under a hem, so a lifted foot stays attached to the dress. Colour is sampled
+                # from the drawing (``rgb_from`` [x, y] in art px) or given (``rgb``).
+                pm = _poly_mask((H, W), [pt["polygon"]], k)
+                if "rgb_from" in pt:
+                    fx_, fy_ = (int(round(v * k)) for v in pt["rgb_from"])
+                    r_ = int(2 * k)
+                    col = tex[max(fy_ - r_, 0):fy_ + r_ + 1, max(fx_ - r_, 0):fx_ + r_ + 1, :3].reshape(-1, 3).mean(0)
+                else:
+                    col = np.asarray(pt["rgb"], np.float32)
+                a0 = layer[:, :, 3].astype(np.float32) / 255
+                add = pm * (1 - a0)
+                layer[:, :, :3] = np.where(add[:, :, None] > 0.001, np.clip(col, 0, 255)[None, None, :], layer[:, :, :3])
+                layer[:, :, 3] = np.uint8(np.round(np.clip(a0 + add, 0, 1) * 255))
+            out[n] = layer
         return out
 
     def _warp_drawing(self, sw: dict, derived: Path | None, H: int, W: int, what: str):

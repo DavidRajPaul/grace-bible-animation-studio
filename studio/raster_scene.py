@@ -35,6 +35,7 @@ from .raster_rig import FaceState, RasterCharacter, affine, apply, compose, load
 from .painted_clips import check_curve, check_retarget, check_step_track, clamp_to_limits, clip_channels, clip_face, merge_step_track, merged_clip_tracks, retarget_clips
 from .secondary import chains_from_manifest, simulate
 from .wind import Wind
+from .locomotion import FEET, LegGeometry, gait_at, plan_walk, position_at, walk_channels
 from .world_scale import GroundScale, check_character, load_profile
 from .validation import ManifestError, require, number, pair
 
@@ -284,6 +285,7 @@ class Scene:
             if self.lib is not None and a["rig"].id in self.lib.d.get("characters", {}):
                 self.lib.check_rig(a["rig"].id, a["rig"].m)
         self._apply_world_scale()
+        self._plan_walks()
         self.acting = {aid: dict(ch) for aid, ch in p.get("acting", {}).items()}
         self.clips: dict[str, list] = {}
         self.limits: dict[str, dict] = {}   # calibrated range guarding every actor's final pose
@@ -391,13 +393,13 @@ class Scene:
         if target in self.actors:
             b = self.actors[target]
             rig = b["rig"]
-            return apply(rig.placement(b["x"], b["y"], b["height"]), self._eyes[target])
+            return apply(rig.placement(*self.pos(target, t), b["height"]), self._eyes[target])
         st = self.prop_state(target, t)
         return None if st is None else np.asarray(st["pos"], np.float32)
 
     def _gaze_to(self, aid, target, t):
         a = self.actors[aid]
-        eye = apply(a["rig"].placement(a["x"], a["y"], a["height"]), self._eyes[aid])
+        eye = apply(a["rig"].placement(*self.pos(aid, t), a["height"]), self._eyes[aid])
         p = self._look_point(target, t)
         if p is None:
             return 0.0, 0.0
@@ -504,6 +506,49 @@ class Scene:
         extra = self.p["actors"][aid].get("blinks", [])
         return sorted(out + list(extra))
 
+    def _plan_walks(self):
+        """Walks (``actors.<id>.walks``) move an actor along the ground on planted feet: the root follows the feet
+        (see studio/locomotion.py) and the leg bones are solved by IK. Needs a rig with legs; y stays constant."""
+        self.walks: dict[str, list] = {}
+        self._leg_geo: dict[str, dict] = {}
+        for aid, a in self.actors.items():
+            specs = a.get("walks")
+            if specs is None:
+                continue
+            rig = a["rig"]
+            require(isinstance(specs, list) and specs, f"actor {aid}: walks must be a non-empty list")
+            bones = rig.m["bones"]
+            need = [f"{j}_{f}" for j in ("thigh", "knee", "ankle") for f in FEET]
+            missing = [n for n in need if n not in bones]
+            require(not missing, f"actor {aid}: {rig.id} has no articulated legs (missing bones {missing}); "
+                                 f"a standing drawing is never slid along the ground as a walk")
+            self._leg_geo[aid] = {f: LegGeometry(*(tuple(map(float, bones[f"{j}_{f}"]["pivot"])) for j in ("thigh", "knee", "ankle")))
+                                  for f in FEET}
+            hm = float(a.get("height_m", 1.6))
+            ppm = self.ground.px_per_m(float(a["y"])) if getattr(self, "ground", None) is not None else None
+            walks, x = [], float(a["x"])
+            for i, sp in enumerate(specs):
+                where = f"actor {aid}.walks[{i}]"
+                require(isinstance(sp, dict), f"{where} must be an object")
+                step_m = float(sp.get("step_m", 0.34 * hm))
+                if ppm is None:
+                    require(number(sp.get("step_px")), f"{where}: give step_px (or a calibrated location.scale and step_m)")
+                    step_px = float(sp["step_px"])
+                else:
+                    step_px = step_m * ppm
+                w = plan_walk(dict(sp, x0=sp.get("x0", x)), step_px, where)
+                require(not walks or w.t0 >= walks[-1].end - 1e-6, f"{where}: starts before the previous walk ends")
+                require(w.end <= self.duration + 1e-6, f"{where}: the last footfall ({w.end:.2f}s) is after the scene ends")
+                walks.append(w)
+                x = w.x1
+            self.walks[aid] = walks
+
+    def pos(self, aid: str, t: float) -> tuple[float, float]:
+        """Where the actor's feet are at time t (world px); constant unless it has walks."""
+        a = self.actors[aid]
+        walks = self.walks.get(aid)
+        return (position_at(walks, float(a["x"]), t) if walks else float(a["x"]), float(a["y"]))
+
     def _apply_world_scale(self):
         """Metric actors on a calibrated plate: screen height follows from height_m and where the feet stand.
         A plan either calibrates its location (``location.scale``) and gives physical heights, or uses the legacy
@@ -553,6 +598,13 @@ class Scene:
             ch[c] = ch.get(c, 0.0) + v
         for c, v in self.hand_channels(aid, t).items():
             ch[c] = ch.get(c, 0.0) + v
+        if aid in self.walks:
+            a_ = self.actors[aid]
+            s_ = a_["height"] / a_["rig"].height_px
+            hp = tuple(map(float, a_["rig"].m["bones"]["hips"]["pivot"]))
+            for w in self.walks[aid]:
+                for c, v in walk_channels(w, t, self._leg_geo[aid], hp, s_, skirt="skirt_l" in a_["rig"].m["bones"]).items():
+                    ch[c] = ch.get(c, 0.0) + v
         if "weight" in keys:
             # weight onto the leading (+) or back (-) leg: hips travel, chest and head counter-balance; feet stay planted
             w = curve_at(keys["weight"], t)
@@ -652,7 +704,7 @@ class Scene:
             a = self.actors[e["actor"]]
             ch, _, _ = self.channels(e["actor"], t, face=False)
             G = a["rig"].pose(ch)
-            place = a["rig"].placement(a["x"], a["y"], a["height"])
+            place = a["rig"].placement(*self.pos(e["actor"], t), a["height"])
             p, ang = a["rig"].socket(e["socket"], G, place)
             return dict(pos=p, angle=ang + e.get("angle", 0.0), under=None)
         if kind == "throw":
@@ -888,8 +940,9 @@ def render_frame(scene: Scene, i: int) -> np.ndarray:
         a = scene.actors[key]
         rig: RasterCharacter = a["rig"]
         ch, face, _ = scene.channels(key, t)
-        place = rig.placement(a["x"], a["y"], a["height"])
-        foot = apply(M, (a["x"], a["y"]))
+        ax, ay = scene.pos(key, t)
+        place = rig.placement(ax, ay, a["height"])
+        foot = apply(M, (ax, ay))
         contact_shadow(frame, foot + (0, 0.5 * s), a["height"] * 0.24 * s, a["height"] * 0.035 * s, a.get("shadow", 0.3))
         tint = np.asarray(a.get("tint", [1.0, 0.985, 0.95]), np.float32)
         rig.draw(frame, compose(M, place), ch, face, tint=tint, swaps=scene.hand_swaps(key, t))
@@ -985,6 +1038,49 @@ def make_srt(scene: Scene) -> str:
     return "\n".join(out)
 
 
+def locomotion_report(scene: Scene) -> dict:
+    """Measured from the posed rig, not from the plan: how far each planted foot slides on the ground, and how far it
+    sinks into or floats above the ground line (world px and metres). A walk that slides its feet fails here."""
+    rep = {}
+    for aid, walks in scene.walks.items():
+        a = scene.actors[aid]
+        rig = a["rig"]
+        ppm = scene.ground.px_per_m(float(a["y"])) if getattr(scene, "ground", None) is not None else None
+        slip, height_err, steps, runs_n = 0.0, 0.0, 0, 0
+        for w in walks:
+            steps += w.n
+            runs = {f: [[]] for f in FEET}
+            for i in range(int(w.t0 * scene.fps), int(w.end * scene.fps) + 1):
+                t = i / scene.fps
+                g = gait_at(w, t)
+                ch, _, _ = scene.channels(aid, t, secondary=False, face=False)
+                G = rig.pose(ch)
+                place = rig.placement(*scene.pos(aid, t), a["height"])
+                for f in FEET:
+                    piv = np.asarray(rig.m["bones"][f"ankle_{f}"]["pivot"], np.float32)
+                    pt = apply(compose(place, G[f"ankle_{f}"]), piv)
+                    rest = apply(place, piv)
+                    if g["swinging"] == f or not (w.t0 <= t <= w.end):
+                        if runs[f][-1]:
+                            runs[f].append([])
+                    else:
+                        runs[f][-1].append((float(pt[0]), float(pt[1] - rest[1])))
+            for f in FEET:
+                for r in runs[f]:
+                    if len(r) > 1:
+                        runs_n += 1
+                        xs = [q[0] for q in r]
+                        slip = max(slip, max(xs) - min(xs))
+                        height_err = max(height_err, max(abs(q[1]) for q in r))
+        rec = {"walks": len(walks), "steps": steps, "planted_intervals": runs_n,
+               "max_stance_slip_world_px": round(slip, 3), "max_stance_height_error_world_px": round(height_err, 3)}
+        if ppm:
+            rec["max_stance_slip_m"] = round(slip / ppm, 4)
+            rec["step_length_m"] = [round(w.step_px / ppm, 3) for w in walks]
+        rep[aid] = rec
+    return rep
+
+
 def qc(scene: Scene, out: Path) -> dict:
     """Frame-by-frame plumbing checks plus stream probes. Not artistic acceptance."""
     probe = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(out)],
@@ -1033,6 +1129,7 @@ def qc(scene: Scene, out: Path) -> dict:
         "max_root_motion_art_px": feet,
         "secondary_motion": scene.secondary_stats,
         "world_scale": scene.scale_report,
+        "locomotion": locomotion_report(scene),
         "pose_limit_frames": {aid: {c: len(fr) for c, fr in hits.items()} for aid, hits in scene.limit_hits.items()},
         "wind": scene.p.get("wind"),
         "props": props,

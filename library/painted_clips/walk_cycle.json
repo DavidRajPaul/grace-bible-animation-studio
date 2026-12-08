@@ -3,10 +3,11 @@
  "skeleton": "painted_biped_v1",
  "needs": [
   "torso",
-  "legs"
+  "legs",
+  "planted_gait"
  ],
  "duration": 1.0,
- "note": "Placeholder contract for a real walk: refused on every current painted rig, because none has drawn legs.",
+ "note": "Refusal marker, never playable: an additive FK walk cycle slides the feet. Walking is planned from the feet (actors.<id>.walks, studio/locomotion.py, documentation/LOCOMOTION.md) so planted feet stay planted.",
  "channels": {
   "thigh_r.rot": [
    [
