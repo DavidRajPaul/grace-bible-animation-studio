@@ -220,7 +220,13 @@ class TrackValidationTests(V06Base):
                  "face_unordered": {"face": {"face.smile": [[0.5, 0], [0.2, 0.5]]}},
                  "hand_unordered": {"hand.r": [[0.5, "relaxed"], [0.1, "open"]]},
                  "hand_past_end": {"hand.r": [[0, "relaxed"], [good["duration"] + 2, "open"]]},
-                 "hand_not_a_name": {"hand.r": [[0, 5]]}}
+                 "hand_not_a_name": {"hand.r": [[0, 5]]},
+                 "expr_unordered": {"face.expression": [[0.5, "joy"], [0.2, None]]},
+                 "expr_duplicate": {"face.expression": [[0.2, "joy"], [0.2, "worry"]]},
+                 "expr_negative": {"face.expression": [[-0.3, "joy"]]},
+                 "expr_past_end": {"face.expression": [[0, "joy"], [good["duration"] + 1, None]]},
+                 "expr_not_a_name": {"face.expression": [[0, ""]]},
+                 "expr_not_a_list": {"face.expression": "joy"}}
         for name, extra in cases.items():
             c = dict(good, id=f"bad_{name}", **extra)
             (clip_dir / f"bad_{name}.json").write_text(json.dumps(c))
@@ -229,6 +235,17 @@ class TrackValidationTests(V06Base):
                     retarget_clips([{"clip": f"bad_{name}", "at": 0}], self.rig, self.root, 5.0)
             finally:
                 (clip_dir / f"bad_{name}.json").unlink()
+
+    def test_clip_expression_track_with_null_reset_is_accepted(self):
+        clip_dir = self.root / "library" / "painted_clips"
+        good = json.loads((clip_dir / "nod_small.json").read_text())
+        c = dict(good, id="expr_ok", **{"face.expression": [[0, "joy"], [good["duration"] / 2, None]]})
+        (clip_dir / "expr_ok.json").write_text(json.dumps(c))
+        try:
+            uses = retarget_clips([{"clip": "expr_ok", "at": 1.0}], self.rig, self.root, 5.0)
+            self.assertEqual([k[1] for k in uses[0]["tracks"]["face.expression"]], ["joy", None])
+        finally:
+            (clip_dir / "expr_ok.json").unlink()
 
 
 if __name__ == "__main__":
