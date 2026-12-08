@@ -19,3 +19,6 @@ python review_wrist.py --assets /private/mobile/assets --out /tmp/shoulder
 python -m unittest test_socket_fit test_adaptive_joint test_body_fit test_continuous_garment test_grip_contact
 ```
 Local 22 tests pass. Shoulder comparison is 960x640 at 15 fps, 60 decoded frames; one complete cycle per gait normalized to one second, NOT a real-speed gait test. First 30fps render interrupted; discarded. Wrist comparison is still-image evidence only. These are opt-in private-art diagnostics, not integrated into the production renderer or mobile preview. No new source artwork or grip/turn support. The corrected shoulder reveals more of the far arm in certain poses; evaluate silhouette on motion, not just the metric. No artistic acceptance or publishing.
+
+## P0 shared-character acceptance (owner requirement)
+All remaining work must use shared family-independent solvers and calibrated data. Cross-character verification is a P0 gate across all rows, not a deferred P1 feature. The six reference families and wardrobe evidence gates are defined in [CROSS_CHARACTER_ACCEPTANCE.md](CROSS_CHARACTER_ACCEPTANCE.md). The existing woodcutter-only candidate remains experimental; no universal support claim.
