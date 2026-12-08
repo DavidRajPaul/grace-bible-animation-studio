@@ -171,6 +171,9 @@ def load_clip(root: Path, cid: str) -> dict:
     for ch, keys in c.get("face", {}).items():
         require(ch in FACE_KEYS, f"clip {cid}: unknown face channel {ch}")
         check_curve(keys, f"clip {cid}.{ch}", c["duration"])
+    if "face.expression" in c:   # drawn-expression track; null returns to the base face
+        check_step_track(c["face.expression"], f"clip {cid}.face.expression", c["duration"],
+                         lambda v: v is None or (isinstance(v, str) and bool(v)), "an expression name or null")
     return c
 
 
