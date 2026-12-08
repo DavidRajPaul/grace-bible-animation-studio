@@ -1,7 +1,7 @@
 """Shared closed-garment solver in local cloth coordinates. Proxy checks only."""
 import math
 from continuous_garment import Garment,envelope
-from stance_gait import rot
+from family_gait import rot
 
 def cloth_pose(r,p,mode):
     f=r.family;anchor=p['hip'];cfg=r.wardrobe['sway'][mode];angle=math.radians(cfg['bias_deg']+cfg['amplitude_deg']*math.sin(p['phase']-.7))
