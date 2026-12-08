@@ -153,3 +153,6 @@ Common fillet, view/family registry, family-specific locomotion and closed garme
 
 ## Native textured family review (not accepted)
 Actual Godot 4.5.2 multi-character indexed rendering verified on six viewport captures with synthetic fixtures (run 48097626936). New private hybrid cast has six painted heads, previous vector body/limb/garment textures and a self-contained Godot project. 48 CPU frames decoded, 35 local regression tests pass. Body art, natural cloth silhouettes and joint continuity remain below target; no private native device validation or final approval. See `experiments/godot_motion_lab/modular/painted/NATIVE_FAMILY_REVIEW.md`.
+
+## Painted material review (not accepted)
+Shared palette-aware material transfer upgrades all six hybrid rigs (42 textures), retains exact alpha, heads and mesh JSON. Four new tests pass; actual CPU walking/run evidence, exact capture manifest and sampled overlap audit. No change to geometry, no private native render or final artistic acceptance. See painted lab PAINTED_MATERIAL_REVIEW.md.
