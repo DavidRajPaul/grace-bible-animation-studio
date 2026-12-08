@@ -1,0 +1,3 @@
+# Xogot mobile preview
+
+Clone the repository with branch `mobile-preview`, not `main`. `project.godot` is at the repository root. The code-only scene displays instructions until the private payload is installed. Extract the private payload ZIP supplied by ChatGPT into the cloned root so `assets/` and `poses.json` sit beside `project.godot`. Reopen the project and run. Alternatively import the complete standalone mobile ZIP. Never commit the private art or pose data. This is an experimental branch, not a production or publishing workflow. Future preview updates require synchronizing both the branch and its matching private payload.
