@@ -149,3 +149,6 @@ See [Godot motion lab](experiments/godot_motion_lab/README.md) for the isolated 
 
 ### Connected garment experiment (v0.7C, unaccepted)
 An opt-in side-view row-mesh and premultiplied texture warp replaces the split tunic panels in a diagnostic painted adapter. See [connected garment study](experiments/godot_motion_lab/modular/painted/CONNECTED_GARMENT.md). This is not the production renderer; artwork review and joint continuity remain outstanding.
+
+### Recovered painted-art follow-up (unaccepted)
+The experimental v0.7C/D lab can render the recovered private adult woodcutter with continuous fabric and explicit axe-contact ownership, and export a private native Polygon2D mobile preview. See [reproduction and remaining blockers](experiments/godot_motion_lab/modular/painted/CONNECTED_GARMENT.md). No native painted quality or production approval is claimed.
