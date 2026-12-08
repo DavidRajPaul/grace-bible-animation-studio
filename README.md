@@ -142,3 +142,7 @@ Read [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md). Use focused 
 ## License and assets
 
 Project code is offered under the MIT license in [LICENSE](LICENSE). User-supplied reference illustrations, derived art, voice/media files, logos and model weights are excluded from that grant until their rights are verified. See [asset policy](assets/README.md). Content in `library/` and `projects/riverside_demo/` is original work released under MIT. Third-party software keeps its own licenses: Kokoro code and weights (Apache-2.0), Rhubarb Lip Sync (MIT, with bundled PocketSphinx under BSD), FFmpeg (LGPL/GPL depending on the build), and Pillow, NumPy, SciPy and OpenCV (permissive). The private working asset package is not automatically cleared for public redistribution.
+
+## Experimental Godot motion laboratory
+
+See [Godot motion lab](experiments/godot_motion_lab/README.md) for the isolated v0.7 anatomical motion experiment: deterministic continuous-root gait profiles and connected finger chains, with a native Godot Bone2D playback adapter and smoke workflow. The existing painted renderer remains unchanged. The SVG diagnostic is locally verified; native Godot runtime and artist-grade skinning are not yet verified.
