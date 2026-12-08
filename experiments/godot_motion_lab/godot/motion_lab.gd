@@ -9,6 +9,7 @@ var elapsed: float = 0.0
 var caption: String = ""
 var is_hand: bool = false
 var body_hip: Vector2
+var body_pose: Dictionary
 var contacts: Array = []
 var failed: bool = false
 var current_mode: int = -1
@@ -28,10 +29,10 @@ func _ready() -> void:
     poses = parsed
     skel = Skeleton2D.new()
     add_child(skel)
-    for i in range(5):
+    for i in range(6):
         var chain: Array[Bone2D] = []
         var parent: Node2D = skel
-        for j in range(4):
+        for j in range(5):
             var bone = Bone2D.new()
             bone.name = "chain_%s_bone_%s" % [i,j]
             parent.add_child(bone)
@@ -112,6 +113,8 @@ func apply_sample(i: int) -> void:
         for p in h.thumb:
             thumb.append(Vector2(680,260)+pt(p)*2.0)
         set_chain(4,thumb)
+        var empty_body: Array[Vector2] = []
+        set_chain(5,empty_body)
     else:
         var group: int = floori(float(i-135)/120.0)
         var g: Dictionary = poses.gaits[group]
@@ -119,6 +122,11 @@ func apply_sample(i: int) -> void:
         caption = "%s — %.2f m/s" % [g.profile.name,float(g.profile.speed)]
         var root: float = float(p.root)
         body_hip = Vector2(465,470)+(pt(p.hip)-Vector2(root,0))*217.0
+        body_pose = p.body
+        var spine: Array[Vector2] = []
+        for v in body_pose.points:
+            spine.append(Vector2(465,470)+(pt(v)-Vector2(root,0))*217.0)
+        set_chain(5,spine)
         contacts.clear()
         for j in range(4):
             var data: Dictionary = p.legs[j] if j<2 else p.arms[j-2]
@@ -176,8 +184,19 @@ func _draw() -> void:
             if contacts.size()>j and contacts[j]:
                 draw_line(ankle+Vector2(-10,18),ankle+Vector2(26,18),Color("4c8165"),3.0)
         paint_chain(2,19.0,Color("bc845d"))
-        draw_rect(Rect2(body_hip+Vector2(-26,-95),Vector2(52,140)),LINEN)
-        draw_rect(Rect2(body_hip+Vector2(-26,-95),Vector2(20,75)),CLOTH)
-        draw_circle(body_hip+Vector2(7,-126),32.0,SKIN)
-        draw_circle(body_hip+Vector2(19,-133),4.0,INK)
+        var hip: Vector2 = chains[5][0].global_position
+        var waist: Vector2 = chains[5][1].global_position
+        var chest: Vector2 = chains[5][2].global_position
+        var neck: Vector2 = chains[5][3].global_position
+        var head: Vector2 = chains[5][4].global_position
+        var hem: float = float(body_pose.hem_sway)
+        var garment := PackedVector2Array([chest+Vector2(-26,-9),chest+Vector2(25,-9),waist+Vector2(22,0),hip+Vector2(31+hem,42),hip+Vector2(-32+hem,42),waist+Vector2(-23,0)])
+        draw_colored_polygon(garment,LINEN)
+        draw_colored_polygon(PackedVector2Array([chest+Vector2(-26,-9),chest+Vector2(4,-9),waist+Vector2(1,0),hip+Vector2(-1,-10),hip+Vector2(-25,-10)]),CLOTH)
+        draw_line(chest,neck,SKIN,18.0,true)
+        draw_circle(head,32.0,SKIN)
+        var angle: float = deg_to_rad(float(body_pose.head_pitch))
+        draw_circle(head+Vector2(16,-8).rotated(angle),4.0,INK)
+        for j in range(4):
+            draw_line(chains[5][j].global_position,chains[5][j+1].global_position,Color("56896f"),2.0,true)
         paint_chain(3,21.0,SKIN)
