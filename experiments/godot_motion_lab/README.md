@@ -38,3 +38,7 @@ References: https://www.animationmentor.com/blog/tutorial-animating-human-walk-c
 ## Extended stance and clothed transfer
 
 See [STANCE_AND_CLOTHING.md](STANCE_AND_CLOTHING.md). The active gait sampler now uses heel/flat/toe support and a reach-constrained pelvis rather than the previous low pelvis. Native smoke includes sole-contact checks. The private six-character raster diagnostic is reproducible from the existing handoff artwork, but is not production skinning or complete character articulation.
+
+## Modular character construction
+
+See [modular/README.md](modular/README.md) for the first independent, original SVG component and compatible-recipe prototype. No extracted reference art; native attachment smoke pending fresh CI, local diagnostic verified. This does not replace artist-grade painted artwork or establish production acceptance.
