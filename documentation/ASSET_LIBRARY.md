@@ -71,3 +71,6 @@ Use [WORLD_SCALE.md](WORLD_SCALE.md) and `library/world_scale.json` for metric d
 
 ## Connected garment contract (experimental)
 Closed side-view garments can use the lab's single indexed row mesh and unsplit premultiplied RGBA texture. Calibration includes waist width, projected length, hem width, clearance, proxy radii and width limit. A source with internal transparency is rejected rather than silently filled. This contract is not yet calibrated for another body family, open robes, sleeves, trousers or other views. Preserve original art and private provenance; use authored corrections for demanding poses.
+
+## Recovered painted garment and grip diagnostic
+The side-view adult sheet contains a slit-front tunic, intact rear fabric, relaxed and fist hands, but no intermediate grip or directional views. The pilot's reconstructed closed garment uses the existing rear texture plus the front patch; crop coordinates are asset-family-specific. The alternate length uses the same art, not a second independent wardrobe family. Private art, derived textures, sampled poses and videos stay out of Git.
