@@ -161,3 +161,6 @@ The painted pilot splits the front illustration and rotates the halves independe
 
 ## Recovered private artwork review
 The front tunic illustration has an intentional slit and fails the generic closed-source contract. Use the intact rear garment plus the front patch as a private reconstructed drawing, preserving the hem. Revised waist/hem calibration passes sampled geometry, not artistic acceptance; running cloth stiffness, exposed ankle cuffs and wrist/shoulder seam quality remain. The joint ribbon experiment can invert at tight bends and deliberately falls back. The grip diagnostic uses an existing fist and explicit contact transforms, not physically articulated fingers or collision-safe grip.
+
+## Adaptive joint / drape audit
+The new mesh resolves sampled inversions by increasing bend radius, not thinning limbs; rounding still changes the illustrated joint silhouette and is not corrective art. The tilted garment rotates its waist edge around the fixed center and still stretches locally. A lower row-width peak does not establish material length conservation along every edge or actual painted-leg clearance. Ankle overlap and combined native rendering remain open; no grip artwork or directional turns added in this pass.
