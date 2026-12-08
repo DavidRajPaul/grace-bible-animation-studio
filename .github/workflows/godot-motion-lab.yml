@@ -32,3 +32,12 @@ jobs:
           timeout 90 /tmp/grace-godot/Godot_v4.5.2-stable_linux.x86_64 --headless --path experiments/godot_motion_lab/godot res://joint_skin.tscn -- --skin-smoke 2>&1 | tee /tmp/godot-skin.log
           grep -F 'Godot weighted skin smoke: binding and 91 bends passed = true' /tmp/godot-skin.log
           ! grep -E 'SCRIPT ERROR|Parse Error' /tmp/godot-skin.log
+
+      - name: Test modular character assembly
+        run: |
+          python experiments/godot_motion_lab/modular/test_components.py
+          python experiments/godot_motion_lab/modular/components.py experiments/godot_motion_lab/godot/modular_poses.json
+          set -o pipefail
+          timeout 90 /tmp/grace-godot/Godot_v4.5.2-stable_linux.x86_64 --headless --path experiments/godot_motion_lab/godot res://modular.tscn -- --modular-smoke 2>&1 | tee /tmp/godot-modular.log
+          grep -F 'Modular sprite smoke: 720 actor poses; checks passed = true' /tmp/godot-modular.log
+          ! grep -E 'SCRIPT ERROR|Parse Error' /tmp/godot-modular.log
