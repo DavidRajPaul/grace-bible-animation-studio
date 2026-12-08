@@ -1,5 +1,6 @@
 """Independent illustrated asset-sheet assembly. Experimental side-view rig."""
 import math,json,subprocess,argparse
+from body_fit import load_profile, point, validate_profile
 from pathlib import Path
 import cv2,numpy as np
 from PIL import Image,ImageDraw,ImageFont
@@ -9,6 +10,7 @@ if not (Path(__file__).parent / "motion.py").exists():
 import motion
 CELLS={'head':(15,0,340,360),'torso':(415,10,685,360),'sleeve':(792,10,1010,355),'forearm':(1178,10,1355,355),'relaxed':(75,400,283,715),'fist':(445,425,649,675),'thigh':(794,390,1002,725),'shin':(1170,390,1336,735),'foot':(17,790,346,1042),'front':(383,743,723,1070),'rear':(741,748,1061,1070)}
 W,H,S,FLOOR=960,640,245,570
+PROFILE=load_profile(Path(__file__).with_name('body_fit.json'))
 
 def prep(sheet,d):
  im=np.asarray(Image.open(sheet).convert('RGB'));assert im.shape[:2]==(1086,1448)
@@ -34,16 +36,21 @@ def seg(a,b,sa,sb,width=1):
  d=math.dist(a,b)/math.dist(sa,sb);ang=math.atan2(b[1]-a[1],b[0]-a[0])-math.atan2(sb[1]-sa[1],sb[0]-sa[0]);return mat(a,sa,ang,d*width,d)
 def frame(g,t):
  p=motion.gait_pose(g,t);q=lambda v:(480+S*(v[0]-p['root']),FLOOR+S*v[1]);hip,waist,chest,neck,head=map(q,p['body']['points']);lean=math.radians(p['body']['lean']);pitch=math.radians(p['body']['head_pitch']);ls=[]
+ fit=PROFILE['fit'];torso=mat((hip[0],hip[1]+4),fit['torso_waist_px'],lean,*fit['torso_scale']);shoulder=point(torso,fit['shoulder_px']);neck_socket=point(torso,fit['neck_px']);
  def add(name,asset,m,far=False):ls.append(dict(name=name,asset=asset,m=m,far=far))
  def leg(i):
   a,k,b=map(q,p['legs'][i]['points']);far=i==0
-  add('foot'+str(i),'foot',mat(b,(68,154),math.radians(p['legs'][i]['pitch']),.22,.22),far);add('shin'+str(i),'shin',seg(k,b,(68,52),(61,310),.70),far);add('thigh'+str(i),'thigh',seg(a,k,(85,36),(82,281),.72),far)
+  add('foot'+str(i),'foot',mat(b,(68,154),math.radians(p['legs'][i]['pitch']),.22,.22),far);add('shin'+str(i),'shin',seg(k,b,(68,52),(61,310),fit['shin_width']),far);add('thigh'+str(i),'thigh',seg(a,k,(85,36),(82,281),fit['thigh_width']),far)
  def arm(i):
-  a,k,b=map(q,p['arms'][i]['points']);far=i==0;hand='fist' if g.name=='Run' else 'relaxed';pa=(65,29) if hand=='fist' else (88,35);theta=math.atan2(b[1]-k[1],b[0]-k[0])-math.pi/2
-  add('hand'+str(i),hand,mat(b,pa,theta,.19,.19),far);add('forearm'+str(i),'forearm',seg(k,b,(79,85),(67,302),.78),far);add('sleeve'+str(i),'sleeve',seg(a,k,(111,47),(85,294)),far)
+  old,k,b=map(q,p['arms'][i]['points']);far=i==0
+  # Anchor the upper arm to the illustrated armhole rather than the generic chest point.
+  # Keep elbow/wrist chain lengths unchanged when relocating the shoulder.
+  a=(shoulder[0]+old[0]-chest[0],shoulder[1]+old[1]-chest[1]);dx,dy=a[0]-old[0],a[1]-old[1];k=(k[0]+dx,k[1]+dy);b=(b[0]+dx,b[1]+dy)
+  hand='fist' if g.name=='Run' else 'relaxed';pa=(65,29) if hand=='fist' else (88,35);theta=math.atan2(b[1]-k[1],b[0]-k[0])-math.pi/2
+  add('hand'+str(i),hand,mat(b,pa,theta,*fit['hand_scale']),far);add('forearm'+str(i),'forearm',seg(k,b,(79,85),(67,302),fit['forearm_width']),far);add('sleeve'+str(i),'sleeve',seg(a,k,fit['sleeve_shoulder_px'],(85,294),fit['sleeve_width']),far)
  def panel(i,asset,anchor):
-  a,k,_=map(q,p['legs'][i]['points']);phase=2*math.pi*t*g.speed/g.stride;tilt=math.atan2(-(k[0]-a[0]),k[1]-a[1])*.50+.05*math.sin(phase-.7+i*math.pi);tilt=max(-.44,min(.44,tilt));add(asset,asset,mat((hip[0]+(-8 if i==0 else 7),hip[1]-9),anchor,tilt,.30,.30),i==0)
- arm(0);add('rear','rear',mat((hip[0],hip[1]-8),(155,44),lean*.32,.30,.30),True);leg(0);panel(0,'panel_back',(120,43));leg(1);panel(1,'panel_front',(210,43));add('torso','torso',mat((hip[0],hip[1]+4),(128,261),lean,.43,.49));add('head','head',mat((neck[0]+2,neck[1]+13),(164,310),pitch,.38,.38));arm(1);return ls
+  a,k,_=map(q,p['legs'][i]['points']);phase=2*math.pi*t*g.speed/g.stride;tilt=math.atan2(-(k[0]-a[0]),k[1]-a[1])*.96+.035*math.sin(phase-.7+i*math.pi);tilt=max(-1.18,min(1.18,tilt));add(asset,asset,mat((a[0]+(-4 if i==0 else 4),hip[1]-9),anchor,tilt,*fit['panel_scale']),i==0)
+ arm(0);add('rear','rear',mat((hip[0],hip[1]-13),(155,44),lean*.24,*fit['panel_scale']),True);leg(0);panel(0,'panel_back',(86,43));leg(1);panel(1,'panel_front',(241,43));add('torso','torso',torso);add('head','head',mat((neck_socket[0]+1,neck_socket[1]+7),(164,310),pitch,.38,.38));arm(1);return ls
 
 def render(ls,assets):
  bg=np.empty((H,W,3),np.uint8);bg[:]=[244,235,216];bg[FLOOR:]=[221,206,175];cv2.line(bg,(0,FLOOR),(W,FLOOR),(174,150,115),2);cv2.ellipse(bg,(480,FLOOR+3),(58,7),0,0,360,(185,168,136),-1)
@@ -61,7 +68,7 @@ def main():
  proc=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r','30','-i','-','-an','-c:v','libx264','-pix_fmt','yuv420p','-movflags','+faststart',str(o/'preview/painted_motion.mp4')],stdin=subprocess.PIPE)
  for j,g in enumerate(motion.GAITS):
   for i in range(45):
-   ls=frame(g,i/30);poses.append(dict(gait=g.name,layers=ls));im=Image.fromarray(render(ls,assets));draw=ImageDraw.Draw(im);draw.text((24,20),'Grace Studio — painted modular study',font=big,fill='#4c3527');draw.text((24,55),g.name+' | independent limbs and garment panels',font=font,fill='#6b5140');draw.text((24,605),'Experimental side-view assembly · not final character art',font=font,fill='#6b5140');proc.stdin.write(im.tobytes())
+   ls=frame(g,i/30);poses.append(dict(gait=g.name,layers=ls));im=Image.fromarray(render(ls,assets));draw=ImageDraw.Draw(im);draw.text((24,20),'Grace Studio — anatomical fit study',font=big,fill='#4c3527');draw.text((24,55),g.name+' | calibrated shoulder and knee-length tunic',font=font,fill='#6b5140');draw.text((24,605),'Adult average-build pilot · experimental artwork',font=font,fill='#6b5140');proc.stdin.write(im.tobytes())
    if i==22:im.save(o/'preview'/f'pose_{j}.png')
  proc.stdin.close();assert proc.wait()==0;(o/'mobile/poses.json').write_text(json.dumps(dict(fps=30,width=W,height=H,frames=poses),separators=(',',':')));print('frames:',len(poses),'assets:',len(assets))
 if __name__=='__main__':main()
