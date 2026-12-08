@@ -161,3 +161,7 @@ Still open: the far (three-quarter) eye of the woodcutter is a small drawing and
 - Fixed: `GroundScale` read `.get` on non-object records and accepted non-finite explicit heights. All reference and check records are now validated (finite positive sizes, known kind or explicit `custom`, finite base below the horizon), the fitted horizon and projection must be finite, and references that disagree with the shared fit by more than 15% are refused. Tests cover malformed, NaN, infinite, negative, zero, above-horizon, unknown-kind and contradictory records.
 - Fixed: QC states the anchor heights every measurement depends on.
 - Fixed: the scale board shows art approval and rig capability as separate tags; the young villager is labelled an experimental, not full-body, rig.
+
+
+# v0.7 self-review (Claude)
+- Verified: walking slip, handoff gap and lip-sync match are measured in QC. Known limits: mirrored turn flips costume asymmetry, no closed-grip hand art, one 3/4 drawing for the villager, basket is concept art. ChatGPT should review independently.

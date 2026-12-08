@@ -78,6 +78,10 @@ python -m studio.raster_scene projects/v06_character_showcase/scene.json --pack 
 
 Facial quality: `python -m tools.face_board RIG --pack PACK --derived X4 --scale 2 --out board.png --crops crops.png` renders every facial state and enlarged crops at native resolution (see documentation/CHARACTER_CREATOR.md, "Facial quality").
 
+### Acting (0.7)
+
+Planted-foot walking, arm reach, prop handoff and labelled mirrored turns: [documentation/LOCOMOTION.md](documentation/LOCOMOTION.md). Scene: `projects/v07_basket_handoff` (build with `python tools/build_v07_scene.py`).
+
 ## Legacy pilot renderer (v0.2)
 
 Requires Python 3.11+ (local audit used 3.13), FFmpeg/FFprobe and DejaVu Sans fonts. Linux is the verified environment. The visual renderer also needs the separately supplied pilot asset pack extracted at `assets/`. No API keys or publishing credentials are needed.

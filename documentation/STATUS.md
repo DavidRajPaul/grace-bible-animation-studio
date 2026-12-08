@@ -1,4 +1,10 @@
-# Capability matrix — 0.6.0
+# Capability matrix — 0.7.0
+
+## 0.7 acting (walking, reach, handoff, facing)
+- Planted-foot walking on the young villager and woodcutter (articulated legs); measured stance slip under 0.3 px.
+- Arm reach IK and basket handoff between two actors; palm gap under 1 px at the exchange.
+- Facing turns via labelled mirrored art (interim); no drawn left-facing views, no closed-grip hand, villager has one 3/4 drawing.
+- The basket prop is concept-sheet art pending approval. See documentation/LOCOMOTION.md.
 
 ## 0.6 character creator (concept art, pending approval)
 

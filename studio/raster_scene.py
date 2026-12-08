@@ -664,10 +664,13 @@ class Scene:
             ch[c] = ch.get(c, 0.0) + v
         for c, v in self.hand_channels(aid, t).items():
             ch[c] = ch.get(c, 0.0) + v
+        reached: set = set()     # channels solved by reach IK: contact outranks the calibrated pose range
         for side in ("r", "l"):
             rk = self.acting.get(aid, {}).get(f"reach.{side}")
             if rk:
-                ch.update(self._reach(aid, side, ch, t, rk))
+                got = self._reach(aid, side, ch, t, rk)
+                ch.update(got)
+                reached.update(got)
         if aid in self.walks:
             a_ = self.actors[aid]
             s_ = a_["height"] / a_["rig"].height_px
@@ -694,7 +697,7 @@ class Scene:
         ch["head.rot"] += 1.4 * (energy - 0.35) * (1 if vis != "X" else 0)
         ch["jaw.y"] = ch.get("jaw.y", 0.0) + mouth["open"] * float(a.get("jaw_drop", 5.0))
         if aid in self.limits:   # the combined pose (acting, clips, hands, weight) stays inside the calibrated range
-            ch, hit = clamp_to_limits(ch, self.limits[aid])
+            ch, hit = clamp_to_limits(ch, {c: v for c, v in self.limits[aid].items() if c not in reached})
             for c in hit:
                 self.limit_hits.setdefault(aid, {}).setdefault(c, set()).add(round(t * self.fps))
         blink = 0.0

@@ -1,0 +1,1204 @@
+{
+ "id": "v07_basket_handoff_vertical",
+ "title": "Grace Animation Studio v0.7: walk, turn, speak and hand over a basket",
+ "note": "Invented technical acceptance scene (not Scripture, not an episode). Planted-foot walking, a labelled mirrored turn, arm reach IK and a prop handover. Needs the private pack and its 4x copy.",
+ "fps": 30,
+ "resolution": [
+  1080,
+  1920
+ ],
+ "duration": 15.0,
+ "location": {
+  "image": "environments/river_detail.png",
+  "sha256": "dfc89e5ced733fe71115f1b2a5a4a4ad2517961d43a0d8c22c6fa6eaebc9337e",
+  "water": [
+   [
+    [
+     214,
+     222
+    ],
+    [
+     260,
+     214
+    ],
+    [
+     405,
+     217
+    ],
+    [
+     478,
+     238
+    ],
+    [
+     545,
+     245
+    ],
+    [
+     660,
+     255
+    ],
+    [
+     778,
+     266
+    ],
+    [
+     778,
+     390
+    ],
+    [
+     600,
+     390
+    ],
+    [
+     566,
+     366
+    ],
+    [
+     492,
+     353
+    ],
+    [
+     455,
+     327
+    ],
+    [
+     420,
+     313
+    ],
+    [
+     366,
+     310
+    ],
+    [
+     338,
+     296
+    ],
+    [
+     292,
+     288
+    ],
+    [
+     266,
+     270
+    ],
+    [
+     240,
+     262
+    ],
+    [
+     218,
+     244
+    ]
+   ]
+  ],
+  "reeds": [
+   [
+    [
+     168,
+     252
+    ],
+    [
+     190,
+     232
+    ],
+    [
+     222,
+     236
+    ],
+    [
+     244,
+     246
+    ],
+    [
+     268,
+     240
+    ],
+    [
+     295,
+     250
+    ],
+    [
+     320,
+     268
+    ],
+    [
+     334,
+     300
+    ],
+    [
+     315,
+     332
+    ],
+    [
+     280,
+     336
+    ],
+    [
+     236,
+     330
+    ],
+    [
+     192,
+     318
+    ]
+   ]
+  ],
+  "reeds_base_y": 336,
+  "canopy": [
+   [
+    [
+     0,
+     0
+    ],
+    [
+     578,
+     0
+    ],
+    [
+     562,
+     30
+    ],
+    [
+     480,
+     42
+    ],
+    [
+     405,
+     50
+    ],
+    [
+     348,
+     54
+    ],
+    [
+     304,
+     68
+    ],
+    [
+     255,
+     70
+    ],
+    [
+     226,
+     48
+    ],
+    [
+     185,
+     42
+    ],
+    [
+     118,
+     56
+    ],
+    [
+     70,
+     45
+    ],
+    [
+     0,
+     52
+    ]
+   ],
+   [
+    [
+     668,
+     30
+    ],
+    [
+     778,
+     22
+    ],
+    [
+     778,
+     200
+    ],
+    [
+     700,
+     190
+    ],
+    [
+     676,
+     120
+    ]
+   ]
+  ],
+  "grass": [
+   [
+    [
+     0,
+     220
+    ],
+    [
+     70,
+     220
+    ],
+    [
+     130,
+     300
+    ],
+    [
+     150,
+     390
+    ],
+    [
+     0,
+     390
+    ]
+   ],
+   [
+    [
+     560,
+     330
+    ],
+    [
+     640,
+     350
+    ],
+    [
+     690,
+     390
+    ],
+    [
+     560,
+     390
+    ]
+   ]
+  ],
+  "ambience": {
+   "wind": 0.35,
+   "water": 0.85,
+   "birds": 0.55
+  },
+  "layers": [
+   {
+    "name": "sky_hills_town",
+    "depth": 0.6,
+    "polygons": [
+     [
+      [
+       0,
+       0
+      ],
+      [
+       778,
+       0
+      ],
+      [
+       778,
+       150
+      ],
+      [
+       0,
+       150
+      ]
+     ]
+    ],
+    "exclude": [
+     [
+      [
+       0,
+       0
+      ],
+      [
+       578,
+       0
+      ],
+      [
+       565,
+       30
+      ],
+      [
+       480,
+       45
+      ],
+      [
+       405,
+       55
+      ],
+      [
+       350,
+       62
+      ],
+      [
+       300,
+       76
+      ],
+      [
+       255,
+       76
+      ],
+      [
+       225,
+       56
+      ],
+      [
+       185,
+       50
+      ],
+      [
+       152,
+       90
+      ],
+      [
+       132,
+       140
+      ],
+      [
+       118,
+       200
+      ],
+      [
+       106,
+       262
+      ],
+      [
+       82,
+       312
+      ],
+      [
+       0,
+       322
+      ]
+     ],
+     [
+      [
+       598,
+       228
+      ],
+      [
+       612,
+       186
+      ],
+      [
+       660,
+       126
+      ],
+      [
+       705,
+       106
+      ],
+      [
+       760,
+       94
+      ],
+      [
+       778,
+       94
+      ],
+      [
+       778,
+       228
+      ]
+     ]
+    ]
+   },
+   {
+    "name": "far_bank",
+    "depth": 0.82,
+    "polygons": [
+     [
+      [
+       0,
+       150
+      ],
+      [
+       778,
+       150
+      ],
+      [
+       778,
+       266
+      ],
+      [
+       660,
+       255
+      ],
+      [
+       545,
+       245
+      ],
+      [
+       478,
+       238
+      ],
+      [
+       405,
+       217
+      ],
+      [
+       260,
+       214
+      ],
+      [
+       214,
+       222
+      ],
+      [
+       150,
+       222
+      ],
+      [
+       120,
+       215
+      ],
+      [
+       0,
+       215
+      ]
+     ],
+     [
+      [
+       598,
+       228
+      ],
+      [
+       612,
+       186
+      ],
+      [
+       660,
+       126
+      ],
+      [
+       705,
+       106
+      ],
+      [
+       760,
+       94
+      ],
+      [
+       778,
+       94
+      ],
+      [
+       778,
+       228
+      ]
+     ]
+    ],
+    "exclude": [
+     [
+      [
+       0,
+       0
+      ],
+      [
+       578,
+       0
+      ],
+      [
+       565,
+       30
+      ],
+      [
+       480,
+       45
+      ],
+      [
+       405,
+       55
+      ],
+      [
+       350,
+       62
+      ],
+      [
+       300,
+       76
+      ],
+      [
+       255,
+       76
+      ],
+      [
+       225,
+       56
+      ],
+      [
+       185,
+       50
+      ],
+      [
+       152,
+       90
+      ],
+      [
+       132,
+       140
+      ],
+      [
+       118,
+       200
+      ],
+      [
+       106,
+       262
+      ],
+      [
+       82,
+       312
+      ],
+      [
+       0,
+       322
+      ]
+     ]
+    ]
+   },
+   {
+    "name": "water",
+    "depth": 0.93,
+    "polygons": [
+     [
+      [
+       214,
+       222
+      ],
+      [
+       260,
+       214
+      ],
+      [
+       405,
+       217
+      ],
+      [
+       478,
+       238
+      ],
+      [
+       545,
+       245
+      ],
+      [
+       660,
+       255
+      ],
+      [
+       778,
+       266
+      ],
+      [
+       778,
+       390
+      ],
+      [
+       600,
+       390
+      ],
+      [
+       566,
+       366
+      ],
+      [
+       492,
+       353
+      ],
+      [
+       455,
+       327
+      ],
+      [
+       420,
+       313
+      ],
+      [
+       366,
+       310
+      ],
+      [
+       338,
+       296
+      ],
+      [
+       292,
+       288
+      ],
+      [
+       266,
+       270
+      ],
+      [
+       240,
+       262
+      ],
+      [
+       218,
+       244
+      ]
+     ]
+    ]
+   },
+   {
+    "name": "foreground_rocks",
+    "depth": 1.1,
+    "polygons": [
+     [
+      [
+       0,
+       322
+      ],
+      [
+       60,
+       312
+      ],
+      [
+       140,
+       330
+      ],
+      [
+       196,
+       352
+      ],
+      [
+       236,
+       378
+      ],
+      [
+       246,
+       390
+      ],
+      [
+       0,
+       390
+      ]
+     ],
+     [
+      [
+       522,
+       368
+      ],
+      [
+       556,
+       350
+      ],
+      [
+       604,
+       352
+      ],
+      [
+       628,
+       374
+      ],
+      [
+       630,
+       390
+      ],
+      [
+       522,
+       390
+      ]
+     ]
+    ]
+   }
+  ],
+  "scale": {
+   "note": "Ground-plane calibration of river_detail.png (plate px). Eye-level camera: the horizon sits at standing eye height. Fitted from the tent and the storage jar; the other items are checks.",
+   "horizon_y": 140,
+   "references": [
+    {
+     "name": "canvas tent",
+     "kind": "tent",
+     "base": [
+      725,
+      222
+     ],
+     "height_px": 118
+    },
+    {
+     "name": "storage jar",
+     "height_m": 0.6,
+     "base": [
+      680,
+      220
+     ],
+     "height_px": 30
+    }
+   ],
+   "checks": [
+    {
+     "name": "cattail clump",
+     "kind": "reeds",
+     "base": [
+      290,
+      318
+     ],
+     "height_px": 82
+    },
+    {
+     "name": "near boulder",
+     "kind": "rock",
+     "base": [
+      430,
+      358
+     ],
+     "height_px": 52
+    },
+    {
+     "name": "leafy plant, left",
+     "kind": "shrub",
+     "base": [
+      45,
+      335
+     ],
+     "height_px": 105
+    },
+    {
+     "name": "far tree",
+     "kind": "small_tree",
+     "base": [
+      380,
+      190
+     ],
+     "height_px": 88
+    },
+    {
+     "name": "river rock by tent",
+     "kind": "rock",
+     "base": [
+      680,
+      262
+     ],
+     "height_px": 22
+    },
+    {
+     "name": "foreground grass",
+     "kind": "tall_grass",
+     "base": [
+      220,
+      390
+     ],
+     "height_px": 40
+    }
+   ]
+  }
+ },
+ "wind": {
+  "direction": -1,
+  "base": 0.14,
+  "front_speed": 180,
+  "origin_x": 778,
+  "turbulence": 0.3,
+  "seed": "v06-riverbank",
+  "gusts": [
+   {
+    "t": 0.4,
+    "peak": 0.9,
+    "attack": 0.9,
+    "hold": 0.9,
+    "release": 1.8
+   },
+   {
+    "t": 9.6,
+    "peak": 0.85,
+    "attack": 0.8,
+    "hold": 1.0,
+    "release": 2.0
+   }
+  ]
+ },
+ "actors": {
+  "villager": {
+   "rig": "library/raster_rigs/young_villager_shawl.json",
+   "x": 10,
+   "y": 374,
+   "height_m": 1.6,
+   "voice": {
+    "voice": "af_heart",
+    "speed": 1.0
+   },
+   "jaw_drop": 3.0,
+   "blinks": [
+    2.2,
+    6.1,
+    10.4
+   ],
+   "look_reach": 24,
+   "walks": [
+    {
+     "t0": 0.3,
+     "t1": 3.9,
+     "x1": 262,
+     "lead": "r",
+     "step_m": 0.36,
+     "arm_swing": 3
+    }
+   ]
+  },
+  "woodcutter": {
+   "rig": "library/raster_rigs/woodcutter.json",
+   "x": 350,
+   "y": 366,
+   "height_m": 1.72,
+   "voice": {
+    "voice": "am_michael",
+    "speed": 1.0
+   },
+   "jaw_drop": 4.0,
+   "blinks": [
+    1.4,
+    5.2,
+    9.7
+   ],
+   "mirror": {
+    "reason": "interim: faces left toward the villager until a left-facing drawing exists"
+   }
+  },
+  "elisha": {
+   "rig": "library/raster_rigs/elisha.json",
+   "x": 470,
+   "y": 362,
+   "height_m": 1.68,
+   "voice": {
+    "voice": "bm_george",
+    "speed": 0.88
+   },
+   "jaw_drop": 5.0,
+   "blinks": [
+    3.3,
+    8.6,
+    12.9
+   ],
+   "mirror": {
+    "reason": "interim: faces left toward the others until a left-facing drawing exists"
+   }
+  }
+ },
+ "dialogue": [
+  {
+   "id": "v07_villager",
+   "actor": "villager",
+   "start": 4.3,
+   "text": "Peace to you both. I brought this for the workers."
+  },
+  {
+   "id": "v07_woodcutter",
+   "actor": "woodcutter",
+   "start": 8.9,
+   "text": "Bless you. We have not eaten since dawn."
+  },
+  {
+   "id": "v07_elisha",
+   "actor": "elisha",
+   "start": 11.5,
+   "text": "The Lord sees every kind deed."
+  }
+ ],
+ "shots": [
+  {
+   "start": 0.0,
+   "end": 3.9,
+   "type": "vertical, follows the villager walking in",
+   "from": [
+    60,
+    262,
+    250
+   ],
+   "to": [
+    228,
+    262,
+    250
+   ],
+   "dof": 0.0
+  },
+  {
+   "start": 3.9,
+   "end": 7.4,
+   "type": "vertical two-shot, she speaks",
+   "from": [
+    300,
+    262,
+    250
+   ],
+   "to": [
+    306,
+    262,
+    244
+   ],
+   "dof": 0.0
+  },
+  {
+   "start": 7.4,
+   "end": 11.2,
+   "type": "vertical handover",
+   "from": [
+    308,
+    258,
+    220
+   ],
+   "to": [
+    314,
+    258,
+    214
+   ],
+   "dof": 0.0
+  },
+  {
+   "start": 11.2,
+   "end": 15.0,
+   "type": "vertical, woodcutter holds the basket; Elisha answers",
+   "from": [
+    372,
+    262,
+    262
+   ],
+   "to": [
+    402,
+    262,
+    262
+   ],
+   "dof": 0.0
+  }
+ ],
+ "acting": {
+  "villager": {
+   "look": [
+    [
+     0,
+     [
+      330,
+      190
+     ]
+    ],
+    [
+     3.7,
+     "woodcutter"
+    ],
+    [
+     8.2,
+     "elisha"
+    ],
+    [
+     9.4,
+     "woodcutter"
+    ]
+   ],
+   "reach.r": [
+    [
+     0,
+     null
+    ],
+    [
+     6.5,
+     [
+      306,
+      252
+     ]
+    ],
+    [
+     8.8,
+     null
+    ]
+   ],
+   "face.smile": [
+    [
+     0,
+     0.15
+    ],
+    [
+     3.9,
+     0.4
+    ],
+    [
+     4.4,
+     0.6
+    ],
+    [
+     8.8,
+     0.7
+    ],
+    [
+     15,
+     0.7
+    ]
+   ],
+   "face.raise": [
+    [
+     0,
+     0.0
+    ],
+    [
+     4.2,
+     0.25
+    ],
+    [
+     6.0,
+     0.1
+    ],
+    [
+     15,
+     0.1
+    ]
+   ]
+  },
+  "woodcutter": {
+   "facing": [
+    [
+     0,
+     "right"
+    ],
+    [
+     4.0,
+     "left"
+    ]
+   ],
+   "look": [
+    [
+     0,
+     "elisha"
+    ],
+    [
+     3.6,
+     "villager"
+    ],
+    [
+     11.0,
+     "elisha"
+    ]
+   ],
+   "reach.r": [
+    [
+     0,
+     null
+    ],
+    [
+     6.9,
+     [
+      306,
+      252
+     ]
+    ],
+    [
+     8.8,
+     [
+      329,
+      236
+     ]
+    ],
+    [
+     10.6,
+     null
+    ]
+   ],
+   "face.smile": [
+    [
+     0,
+     0.1
+    ],
+    [
+     4.0,
+     0.2
+    ],
+    [
+     8.3,
+     0.65
+    ],
+    [
+     15,
+     0.7
+    ]
+   ],
+   "face.raise": [
+    [
+     0,
+     0.0
+    ],
+    [
+     3.9,
+     0.3
+    ],
+    [
+     5.0,
+     0.0
+    ],
+    [
+     15,
+     0.0
+    ]
+   ]
+  },
+  "elisha": {
+   "facing": [
+    [
+     0,
+     "left"
+    ]
+   ],
+   "look": [
+    [
+     0,
+     "woodcutter"
+    ],
+    [
+     3.7,
+     "villager"
+    ],
+    [
+     8.4,
+     "woodcutter"
+    ],
+    [
+     11.0,
+     "villager"
+    ]
+   ],
+   "face.smile": [
+    [
+     0,
+     0.1
+    ],
+    [
+     10.8,
+     0.2
+    ],
+    [
+     11.8,
+     0.6
+    ],
+    [
+     15,
+     0.65
+    ]
+   ]
+  }
+ },
+ "props": {
+  "basket": {
+   "source": "props/basket.png",
+   "sha256": "08966c8433afde794ef04d285a676b4b8ad927c81b8efa6a24cfc3f134f45948",
+   "length": 34,
+   "anchor": [
+    0.5,
+    0.07
+   ],
+   "events": [
+    {
+     "t": 0.0,
+     "type": "attach",
+     "actor": "villager",
+     "socket": "palm_r",
+     "upright": true,
+     "angle": 0
+    },
+    {
+     "t": 7.7,
+     "type": "handoff",
+     "from": {
+      "actor": "villager",
+      "socket": "palm_r"
+     },
+     "to": {
+      "actor": "woodcutter",
+      "socket": "palm_r"
+     },
+     "duration": 0.9,
+     "upright": true,
+     "angle": 0
+    }
+   ]
+  }
+ },
+ "effects": [],
+ "sounds": []
+}

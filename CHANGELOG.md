@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0 - 2026-12-08 (acting: walking, reach, handoff, facing)
+- `studio/locomotion.py`: planted-foot walk plans, two-bone leg IK, hip dip from reach, hem follow, stance-slip QC.
+- `studio/reach.py`: arm IK to a world target; scene `reach.*` tracks, prop `attach`/`handoff` events, handoff QC.
+- Facing tracks with labelled mirrored interim art (`mirror.reason`), turn squash about the feet.
+- Rigs: young villager and woodcutter gain articulated legs (thigh, knee, ankle, hem bones; foot parts with painted continuation). Rig options `paint`, `no_sliver`, `ground_shadow`. Separation cache v18.
+- Removed `walk_cycle` clip (FK walk slides feet). Added private concept-cut basket prop (not committed).
+- Scene `projects/v07_basket_handoff` (builder `tools/build_v07_scene.py`), landscape and vertical.
+- Tests: locomotion, reach, acting.
+
 ## 0.6.3 — 2026-12-08 (review fixes, PR #7 and #8)
 - `defringe` is opt-in per rig (`true` or `{"protect": [...]}`) and only removes paper backed by darker paint or thin/elongated enclosed slivers; clean light art, inked details and highlights stay.
 - Bounded, ordered validation for all clip and plan tracks; pose limits apply to hand-keyed actors too.
