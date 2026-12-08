@@ -29,22 +29,35 @@ def foot(g,t,offset):
     return anchor+g.stride*smooth(v),g.lift*math.sin(PI*v)**1.5,False,math.sin(2*PI*v)*11
 
 def gait_pose(g,t):
-    root=g.speed*t; phase=t*g.speed/g.stride
-    # Smooth, continuous body translation independent of swinging feet.
-    # Walk bob is small; run has aerial phase and higher, intentional rise.
-    hip_h=g.hip-g.bob*math.cos(4*PI*(phase-(.16 if g.name=='Run' else .06)))
+    root=g.speed*t; phase=t*g.speed/g.stride; theta=2*PI*phase
+    running=g.name=='Run'
+    # One stride phase drives the complete body, with delayed secondary channels.
+    hip_h=g.hip-g.bob*math.cos(2*theta-(1.2 if running else .55))
     hip=(root,-hip_h)
+    pelvis_roll=(5.5 if running else 3.5)*math.cos(theta)
+    lean=(13 if running else 3+g.speed*2)+(5 if running else 2.2)*math.sin(2*theta-.4)
+    spine_flex=(5 if running else 2.5)*math.sin(2*theta-1.1)
+    waist=add(hip,vec(.18,-90+lean*.62))
+    chest=add(waist,vec(.25,-90+lean+spine_flex))
+    neck=add(chest,vec(.095,-90+lean*.45))
+    # Head partially counteracts torso pitch; it is attached at the neck.
+    head_pitch=(3 if running else 1.2)+ (3.8 if running else 1.5)*math.sin(2*theta-1.8)-spine_flex*.35
+    head_center=add(neck,vec(.105,-90+head_pitch))
+    hip_twist=(.032 if running else .021)*math.cos(theta)
+    shoulder_twist=-(.036 if running else .022)*math.cos(theta-.2)
+    # These are projected fore/aft offsets in a side view, not 3D axial rotation.
     legs=[]; arms=[]
     for j,offset in enumerate((.5,0.)):
+        sign=1 if j else -1
         x,lift,contact,pitch=foot(g,t,offset)
-        # ankle baseline is 7 cm; shoe shape has its sole there.
-        ankle=(x,-.07-lift); h=(hip[0]+(.018 if j else -.018),hip[1]); chain=ik(h,ankle,L1,L2)
+        ankle=(x,-.07-lift); h=add(hip,(sign*hip_twist,sign*.009*math.sin(theta)))
+        chain=ik(h,ankle,L1,L2)
         legs.append({'points':chain,'contact':contact,'pitch':pitch,'far':j==0})
-        shoulder=(root+(.045 if g.name=='Run' else .018),hip[1]-.43)
-        swing=g.swing*math.cos(2*PI*(phase+offset)); upper=90+swing
-        elbow=add(shoulder,vec(.255,upper)); fore=upper-(65 if g.name=='Run' else 12)-max(0,-swing)*.30
+        shoulder=add(chest,(sign*shoulder_twist,sign*.008*math.sin(theta-.2)))
+        swing=g.swing*math.cos(2*PI*(phase+offset)-.16); upper=90+swing+lean*.4
+        elbow=add(shoulder,vec(.255,upper)); fore=upper-(65 if running else 12)-max(0,-swing)*.30
         wrist=add(elbow,vec(.23,fore));arms.append({'points':(shoulder,elbow,wrist),'far':j==0})
-    return {'root':root,'hip':hip,'legs':legs,'arms':arms,'flight':not any(l['contact'] for l in legs)}
+    return {'root':root,'hip':hip,'body':{'points':(hip,waist,chest,neck,head_center),'pelvis_roll':pelvis_roll,'lean':lean,'spine_flex':spine_flex,'head_pitch':head_pitch,'hip_twist':hip_twist,'shoulder_twist':shoulder_twist,'hem_sway':(7 if running else 3)*math.sin(theta-.7),'hair_sway':(9 if running else 4)*math.sin(2*theta-1.6)},'legs':legs,'arms':arms,'flight':not any(l['contact'] for l in legs)}
 
 def hand_pose(u):
     u=max(0,min(1,u));e=smooth(u)
@@ -71,9 +84,13 @@ def samples():
 def self_test():
     checks={};
     for g in GAITS:
-        flight=0;slip=0;last=[None,None]; n=600
+        flight=0;slip=0;last=[None,None]; n=600; leans=[]; heads=[]
         for i in range(n):
-            p=gait_pose(g,i/120); flight+=p['flight'];
+            p=gait_pose(g,i/120); flight+=p['flight']; body=p['body']; leans.append(body['lean']); heads.append(body['head_pitch'])
+            for a,b,L in zip(body['points'],body['points'][1:],(.18,.25,.095,.105)): assert abs(math.dist(a,b)-L)<1e-8
+            assert body['hip_twist']*body['shoulder_twist']<=.00006
+            for arm in p['arms']:
+                a,e,w=arm['points']; assert abs(math.dist(a,e)-.255)<1e-8 and abs(math.dist(e,w)-.23)<1e-8;
             for j,l in enumerate(p['legs']):
                 a,k,b=l['points']; assert abs(math.dist(a,k)-L1)<1e-8 and abs(math.dist(k,b)-L2)<1e-8
                 if l['contact']:
@@ -83,7 +100,7 @@ def self_test():
                 else:last[j]=None
             if g.name!='Run': assert not p['flight']
         assert slip<1e-8 and (flight>0 if g.name=='Run' else flight==0)
-        checks[g.name]={'stance_slip_m':slip,'flight_samples':flight,'sample_count':n,'speed_m_s':g.speed}
+        checks[g.name]={'stance_slip_m':slip,'flight_samples':flight,'sample_count':n,'speed_m_s':g.speed,'torso_pitch_range_deg':[min(leans),max(leans)],'head_pitch_range_deg':[min(heads),max(heads)]}
     for i in range(101):
         h=hand_pose(i/100)
         for f in h['fingers']:
