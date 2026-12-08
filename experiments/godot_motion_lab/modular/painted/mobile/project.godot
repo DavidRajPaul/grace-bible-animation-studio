@@ -1,6 +1,6 @@
 config_version=5
 [application]
-config/name="Grace Painted Motion Study"
+config/name="Grace Anatomical Fit Study"
 run/main_scene="res://painted.tscn"
 [display]
 window/size/viewport_width=960
