@@ -109,3 +109,6 @@
 
 ### v0.7C/D painted-art follow-up (unreleased)
 - Recovered the matching private art; use the intact cloth illustration and front patch, revise waist fit, and render all four gaits and an alternate projected length. Add experimental continuous joint ribbons with explicit fallback, validated prop socket ownership, carry/release review, and private native Polygon2D mobile export. Both milestones remain unaccepted.
+
+### v0.7C adaptive joint and drape continuation (experimental)
+- Smooth angle-dependent joint rounding with preserved cross-section widths and original shoulder cap. Add tilted single-surface drape with periodic angle optimization and narrower hem calibration. Two private visual comparisons, 18 local unit tests; no artistic acceptance or v0.7D completion.
