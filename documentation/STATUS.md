@@ -141,3 +141,6 @@ Two 240-frame private CPU comparison clips decode successfully. Adaptive radius:
 
 ## Shoulder / wrist correction candidate
 See `experiments/godot_motion_lab/modular/painted/IMPLEMENTATION_MATRIX.md`. Shoulder torso-local socket moved rearward/upward; all arm-chain transforms translated together. Four-gait private CPU comparison, 60 frames at 15fps with time-normalized cycles, no sampled flags. Wrist alignment and concealed overlap improved in three still crops. 22 local tests pass. Neither candidate is owner accepted, mobile integrated, or production ready.
+
+## Cross-character acceptance gate
+Owner requires common fixes for all character families. Shared solver interfaces and independent calibrated male/female, child and older-adult visual evidence are mandatory before acceptance. Only one adult-average side-view painted family is currently calibrated in this lab; other families remain unverified. See the cross-character acceptance contract and implementation matrix.
