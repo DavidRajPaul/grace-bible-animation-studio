@@ -34,3 +34,7 @@ Connected finger chains and an anchored thumb with fixed lengths are retained. H
 Keep existing painted engine and Claude's PRs untouched. No private media in Git, paid services or publishing. Code and asset rights are distinct; verify licenses before distributing art or models.
 
 References: https://www.animationmentor.com/blog/tutorial-animating-human-walk-cycle/ ; https://www.animationmentor.com/blog/new-2d-animation-workshop-walk-cycles-character-movement/ ; https://docs.godotengine.org/en/4.5/classes/class_polygon2d.html ; https://docs.godotengine.org/en/4.5/classes/class_bone2d.html
+
+## Extended stance and clothed transfer
+
+See [STANCE_AND_CLOTHING.md](STANCE_AND_CLOTHING.md). The active gait sampler now uses heel/flat/toe support and a reach-constrained pelvis rather than the previous low pelvis. Native smoke includes sole-contact checks. The private six-character raster diagnostic is reproducible from the existing handoff artwork, but is not production skinning or complete character articulation.
