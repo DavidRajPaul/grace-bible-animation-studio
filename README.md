@@ -146,3 +146,6 @@ Project code is offered under the MIT license in [LICENSE](LICENSE). User-suppli
 ## Experimental Godot motion laboratory
 
 See [Godot motion lab](experiments/godot_motion_lab/README.md) for the isolated v0.7 anatomical motion experiment: deterministic continuous-root gait profiles and connected finger chains, with a native Godot Bone2D playback adapter and smoke workflow. The existing painted renderer remains unchanged. The initial native Godot hierarchy smoke passed. The follow-up adds linked pelvis, spine, chest, neck, head and arm motion, plus a constrained weighted joint experiment. Local diagnostic and numerical tests do not establish native rendered skin quality; check the latest CI. Artist-grade skinning and grip/contact remain pending.
+
+### Connected garment experiment (v0.7C, unaccepted)
+An opt-in side-view row-mesh and premultiplied texture warp replaces the split tunic panels in a diagnostic painted adapter. See [connected garment study](experiments/godot_motion_lab/modular/painted/CONNECTED_GARMENT.md). This is not the production renderer; artwork review and joint continuity remain outstanding.
