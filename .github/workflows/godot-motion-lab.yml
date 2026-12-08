@@ -1,0 +1,25 @@
+name: Godot motion lab
+on:
+  pull_request:
+    paths: ['experiments/godot_motion_lab/**', '.github/workflows/godot-motion-lab.yml']
+permissions:
+  contents: read
+jobs:
+  bone-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate and validate motion data
+        run: python experiments/godot_motion_lab/motion.py --out experiments/godot_motion_lab/godot/poses.json
+      - name: Download pinned official Godot release
+        run: |
+          curl -fL --retry 2 -o /tmp/godot.zip https://github.com/godotengine/godot-builds/releases/download/4.5.2-stable/Godot_v4.5.2-stable_linux.x86_64.zip
+          unzip -q /tmp/godot.zip -d /tmp/grace-godot
+          chmod +x /tmp/grace-godot/Godot_v4.5.2-stable_linux.x86_64
+      - name: Test native hierarchy
+        run: |
+          set -o pipefail
+          timeout 90 /tmp/grace-godot/Godot_v4.5.2-stable_linux.x86_64 --headless --path experiments/godot_motion_lab/godot -- --smoke 2>&1 | tee /tmp/godot-smoke.log
+          grep -F 'Godot motion smoke: 615 samples; transform checks failed = false' /tmp/godot-smoke.log
+          ! grep -E 'SCRIPT ERROR|Parse Error' /tmp/godot-smoke.log
