@@ -3,28 +3,45 @@ from drawing import *
 import io, subprocess
 ROOT=pathlib.Path(__file__).parent
 
-def gait_frame(g,t):
+def connected_limb(points,widths,co,sh):
+ a,k,b=[np.array(p,dtype=float) for p in points]
+ u=(k-a)/np.linalg.norm(k-a); v=(b-k)/np.linalg.norm(b-k)
+ n=lambda z:np.array([-z[1],z[0]])
+ n1,n2=n(u),n(v); w1,w2,w3=widths
+ A=a+n1*w1; B=k+n1*w2; C=k+n2*w2; D=b+n2*w3
+ E=b-n2*w3; F=k-n2*w2; G=k-n1*w2; H=a-n1*w1
+ return path(f'M {P(A)} L {P(B)} Q {P(k+(n1+n2)*w2*.64)} {P(C)} L {P(D)} Q {P(b+v*w3)} {P(E)} L {P(F)} Q {P(k-(n1+n2)*w2*.64)} {P(G)} L {P(H)} Q {P(a-u*w1)} {P(A)} Z',co)+path(f'M {P(a+n1*w1*.42)} L {P(a*.15+k*.85+n1*w2*.42)} M {P(k*.85+b*.15+n2*w2*.42)} L {P(b+n2*w3*.42)}','none',sh,2.4)
+
+def gait_frame(g,t,overlay=False):
  p=gait_pose(g,t);scale=217;ground=470;root=p['root'];center=465
  def pos(a):return (center+(a[0]-root)*scale,ground+a[1]*scale)
- s=bg(g.name+'  /  '+str(g.speed)+' m/s','Continuous root motion • fixed bone lengths • independent foot placement')
+ s=bg(g.name+'  /  '+str(g.speed)+' m/s','Full-body phase • spine flex • hip/shoulder counter-motion • stabilized head')
  s+=path('M 58 470 H 902','none','#ac9d81',2)
  for n in range(math.floor(root-2),math.ceil(root+2)+1):
   x=center+(n-root)*scale
   if 58<x<902:s+=path(f'M {x} 470 v8','none','#b29f7c',2)+txt(x,490,str(n)+' m',11,anchor='middle')
- x,y=pos(p['hip']);s+=ellipse(x,ground+2,43,5,'#d9ccb3')
+ body=p['body']; hp,wa,ch,ne,he=map(pos,body['points']); x,y=hp
+ s+=ellipse(x,ground+2,43,5,'#d9ccb3')
  for l in p['legs']:
   a,k,b=map(pos,l['points']);co='#c4895d' if l['far'] else SKIN;sh='#a46c49' if l['far'] else SHADE
-  s+=limb(a,k,15,10,co,sh)+limb(k,b,10,7,co,sh)+group(sandal((0,0),0,l['far']),f'translate({b[0]} {b[1]}) scale(.83)')
+  s+=connected_limb((a,k,b),(15,10,7),co,sh)+group(sandal((0,0),0,l['far']),f'translate({b[0]} {b[1]}) scale(.83)')
   if l['contact']:s+=path(f'M {b[0]-13} 477 h38','none','#487d63',3)
- a,e,w=map(pos,p['arms'][0]['points']);s+=limb(a,e,13,9,'#be835b','#996141')+limb(e,w,9,7,'#be835b','#996141')+circle(*w,8,'#be835b',INK)
- lean=12 if g.name=='Run' else 4
- s+=path(f'M {x-25+lean} {y-94} Q {x+4+lean} {y-106} {x+27+lean} {y-94} L {x+24} {y-17} L {x+31} {y+42} Q {x} {y+53} {x-32} {y+42} L {x-25} {y-20}Z',LINEN)
- s+=path(f'M {x-26+lean} {y-94} Q {x-7+lean} {y-105} {x+5+lean} {y-91} L {x+1} {y-20} L {x-29} {y-14}Z',CLOTH)+path(f'M {x-27} {y-22} Q {x} {y-16} {x+25} {y-23} L {x+27} {y-13} Q {x} {y-7} {x-28} {y-13}Z','#815b3e')
- a,e,w=map(pos,p['arms'][1]['points']);s+=limb(a,e,16,12,LINEN,'#c2a67d')+limb(e,w,10,7,SKIN,SHADE)+circle(*w,8,SKIN,INK)
- s+=path(f'M {x+lean-7} {y-111} h16 l4 17 h-24Z',SKIN)+group(head(2),f'translate({x+lean+3} {y-119}) scale(.78)')
+ a,e,w=map(pos,p['arms'][0]['points']);s+=connected_limb((a,e,w),(13,9,7),'#be835b','#996141')+circle(*w,8,'#be835b',INK)
+ wx,wy=wa;cx,cy=ch;nx,ny=ne
+ sway=body['hem_sway']; roll=body['pelvis_roll']
+ s+=path(f'M {cx-26} {cy+3} Q {cx} {cy-17} {cx+25} {cy+3} Q {wx+25} {wy-3} {wx+23} {wy+6} L {x+24} {y-9} L {x+31+sway} {y+42+roll*.4} Q {x+sway} {y+53} {x-32+sway} {y+42-roll*.4} L {x-25} {y-9} Q {wx-29} {wy} {cx-26} {cy+3}Z',LINEN)
+ s+=path(f'M {cx-26} {cy+3} Q {cx-7} {cy-16} {cx+5} {cy+1} Q {wx+2} {wy-2} {x+1} {y-14} L {x-29} {y-9} Q {wx-28} {wy} {cx-26} {cy+3}Z',CLOTH)
+ s+=group(path('M -27 -17 Q 0 -12 25 -18 L 27 -8 Q 0 -2 -28 -8Z','#815b3e'),f'translate({x} {y}) rotate({roll})')
+ a,e,w=map(pos,p['arms'][1]['points']);s+=connected_limb((a,e,w),(15,10,7),SKIN,SHADE)+limb(a,tuple(np.array(a)*.35+np.array(e)*.65),16,12,LINEN,'#c2a67d')+circle(*w,8,SKIN,INK)
+ s+=limb(ch,ne,9,8,SKIN,SHADE)
+ s+=group(head(2),f'translate({nx} {ny}) rotate({body["head_pitch"]}) translate(0 -23) scale(.76)')
+ s+=group(path('M -21 -25 Q -31 -16 -26 -2 Q -22 4 -18 9 Q -24 -5 -15 -18Z','#63432c'),f'translate({nx-8} {ny-16}) rotate({body["head_pitch"]+body["hair_sway"]})')
+ if overlay:
+  s+=path('M '+' L '.join(P(q) for q in (hp,wa,ch,ne,he)),'none','#458569',2.5)
+  for q in (hp,wa,ch,ne,he):s+=circle(*q,4,'#458569','#fff',1)
  s+=txt(62,139,'Support',15,'#776858','bold')+txt(62,166,'Flight (run only)' if p['flight'] else ('Double support' if all(l['contact'] for l in p['legs']) else 'Single support'),17,'#426d55')
  s+=txt(62,190,f'Stride: {g.stride:.2f} m',15)+txt(62,214,f'Cadence: {120*g.speed/g.stride:.0f} steps/min',15)
- s+=txt(650,139,'Tracking camera',15,'#776858','bold')+txt(650,165,'Ground marks show travel',14)+txt(650,190,'Green = planted foot',14,'#426d55')
+ s+=txt(650,139,'Body motion',15,'#776858','bold')+txt(650,166,f'Torso lean {body["lean"]:.1f}°',14)+txt(650,190,f'Head pitch {body["head_pitch"]:.1f}°',14)+txt(650,214,'Green = planted foot',14,'#426d55')
  return svg(s)
 
 def hand_frame2(t):
@@ -52,6 +69,5 @@ def render2(name,fn,n):
  for i in range(n):proc.stdin.write(Image.open(io.BytesIO(cairosvg.svg2png(bytestring=fn(i/30).encode()))).convert('RGB').tobytes())
  proc.stdin.close();assert proc.wait()==0;print(p,flush=True)
 if __name__=='__main__':
- render2('connected_fingers',hand_frame2,135)
  for i,g in enumerate(GAITS):render2('gait_'+str(i),lambda t:gait_frame(g,t),120)
- for name,fn,t in [('hand_still',hand_frame2,.8),('walk_still',lambda t:gait_frame(GAITS[1],t),.3)]:cairosvg.svg2png(bytestring=fn(t).encode(),write_to=str(ROOT/(name+'.png')))
+ for name,fn,t in [('walk_still',lambda t:gait_frame(GAITS[1],t,True),.3),('run_still',lambda t:gait_frame(GAITS[3],t,True),.25)]:cairosvg.svg2png(bytestring=fn(t).encode(),write_to=str(ROOT/(name+'.png')))
