@@ -1,0 +1,201 @@
+{
+  "adult_m_average_illustrated_v1": {
+    "cell": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "neck": [
+      337,
+      62
+    ],
+    "belt": [
+      322,
+      378
+    ],
+    "belt_width": 246,
+    "shoulder": [
+      222,
+      147
+    ],
+    "cut": 421,
+    "sample": [
+      201,
+      305
+    ],
+    "armhole_fill": [
+      228,
+      166,
+      48,
+      77
+    ]
+  },
+  "adult_f_slender_illustrated_v1": {
+    "cell": [
+      512,
+      0,
+      1024,
+      512
+    ],
+    "neck": [
+      789,
+      75
+    ],
+    "belt": [
+      798,
+      361
+    ],
+    "belt_width": 174,
+    "shoulder": [
+      695,
+      143
+    ],
+    "cut": 407,
+    "sample": [
+      776,
+      277
+    ],
+    "armhole_fill": [
+      695,
+      160,
+      43,
+      69
+    ]
+  },
+  "boy_athletic_illustrated_v1": {
+    "cell": [
+      1024,
+      0,
+      1536,
+      512
+    ],
+    "neck": [
+      1253,
+      86
+    ],
+    "belt": [
+      1255,
+      368
+    ],
+    "belt_width": 193,
+    "shoulder": [
+      1179,
+      155
+    ],
+    "cut": 415,
+    "sample": [
+      1276,
+      281
+    ],
+    "armhole_fill": [
+      1173,
+      163,
+      37,
+      69
+    ]
+  },
+  "girl_average_illustrated_v1": {
+    "cell": [
+      0,
+      512,
+      512,
+      1024
+    ],
+    "neck": [
+      311,
+      594
+    ],
+    "belt": [
+      312,
+      855
+    ],
+    "belt_width": 176,
+    "shoulder": [
+      227,
+      650
+    ],
+    "cut": 902,
+    "sample": [
+      322,
+      778
+    ],
+    "armhole_fill": [
+      226,
+      678,
+      39,
+      65
+    ],
+    "child_chest_correction": {
+      "strength": 32,
+      "center_y": 730,
+      "spread_y": 70,
+      "start_x": 270,
+      "end_x": 410
+    }
+  },
+  "older_m_stocky_illustrated_v1": {
+    "cell": [
+      512,
+      512,
+      1024,
+      1024
+    ],
+    "neck": [
+      773,
+      572
+    ],
+    "belt": [
+      782,
+      885
+    ],
+    "belt_width": 298,
+    "shoulder": [
+      650,
+      663
+    ],
+    "cut": 934,
+    "sample": [
+      847,
+      797
+    ],
+    "armhole_fill": [
+      651,
+      700,
+      49,
+      80
+    ]
+  },
+  "older_f_fuller_illustrated_v1": {
+    "cell": [
+      1024,
+      512,
+      1536,
+      1024
+    ],
+    "neck": [
+      1284,
+      589
+    ],
+    "belt": [
+      1254,
+      844
+    ],
+    "belt_width": 256,
+    "shoulder": [
+      1186,
+      662
+    ],
+    "cut": 895,
+    "sample": [
+      1301,
+      766
+    ],
+    "armhole_fill": [
+      1162,
+      689,
+      48,
+      79
+    ]
+  }
+}
