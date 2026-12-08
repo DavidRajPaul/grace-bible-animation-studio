@@ -43,3 +43,11 @@ Six separate upper-costume drawings now integrated with calibrated neck/belt/sho
 
 ## Sewn lower garment experiment
 See [SEWN_DRAPE_REVIEW.md](SEWN_DRAPE_REVIEW.md). Two actual welded panels, gravity/distance constraints and capsule contact; six-family walking preview and 144 saved geometry samples. All fail provisional maximum strain limit; nine fail 1 mm sampled penetration. Five new tests, no new generated assets. Production and artistic acceptance rejected. v0.7D held.
+
+## Owner ordered correction gates
+1. Garment-leg separation — shared opt-in polygon coverage candidate, 2,640 sampled poses pass; actual visual review required.
+2. Pointy hems — rounded quadratic corners candidate, two actual six-family clips; rear running dress contour remains stiff.
+3. Proportional head/body/hands — next, pending.
+4. Reusable complete procedural costume drafting — partial, pending sleeves/actual sewn drape.
+5. Klaus-inspired artist-controlled light, texture and depth — held until structure/pattern gates.
+See [COVERED_GARMENT_REVIEW.md](COVERED_GARMENT_REVIEW.md). Rejected 3D sewn solver unchanged. No final acceptance, no merge.
