@@ -68,3 +68,6 @@ The private handoff includes four female concepts with distinct garment silhouet
 ## Physical size and character families
 
 Use [WORLD_SCALE.md](WORLD_SCALE.md) and `library/world_scale.json` for metric dimensions, ground/depth anchors, adult and age-specific child defaults, all-gender body-build variation and environment/prop scale. New private lineup is concept art; no newly calibrated rigs are claimed. Add metric manifests and validation incrementally.
+
+## Connected garment contract (experimental)
+Closed side-view garments can use the lab's single indexed row mesh and unsplit premultiplied RGBA texture. Calibration includes waist width, projected length, hem width, clearance, proxy radii and width limit. A source with internal transparency is rejected rather than silently filled. This contract is not yet calibrated for another body family, open robes, sleeves, trousers or other views. Preserve original art and private provenance; use authored corrections for demanding poses.
