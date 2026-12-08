@@ -103,3 +103,6 @@
 
 ## 0.1.0
 - Initial limited cutout rig, artwork separation, speech phoneme diagnostic and acceptance preview.
+
+### v0.7C experimental follow-up (unreleased)
+- Add shared-row garment geometry, capsule-based sampled clearance, anchored waist, outward drape, and explicit excessive-width failure reporting; add an opt-in CPU texture warp and painted-pilot adapter. Synthetic evidence only; private painted assets and native visual rendering are not verified. Brisk/run corrective art and anatomy are outstanding.
