@@ -28,3 +28,6 @@ Added metric Family/chain and reusable socket alignment, chain translation and c
 
 ## Shared family system checkpoint
 See [SHARED_FAMILY_SYSTEM.md](SHARED_FAMILY_SYSTEM.md). Tangent-arc solver, data-driven view/family registry, 22 calibrated gait modes and one closed-garment solver exercised across six independently designed vector review families. 1,452 signed joint samples and 2,640 gait samples pass numeric checks; 35 local tests; three playable CPU clips. Original painted woodcutter also uses fillet as opt-in. Private vector assets below target style; not six approved painted families. Native runtime and final visual acceptance remain P0. V0.7D stays on hold.
+
+## Native textured family review (v0.7C)
+See [NATIVE_FAMILY_REVIEW.md](NATIVE_FAMILY_REVIEW.md). Native Godot indexed multi-family rendering passes six real viewport captures with synthetic fixtures. Private hybrid cast: six new painted head/neck components, prior SVG body/limb/cloth textures, recalibrated sockets and 48 total CPU-rendered frames (two clips). No private native playback verification. Body art, natural folds and seamless anatomy still require work; no final artistic acceptance. V0.7D held.
