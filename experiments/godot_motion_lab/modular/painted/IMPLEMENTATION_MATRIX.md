@@ -31,3 +31,6 @@ See [SHARED_FAMILY_SYSTEM.md](SHARED_FAMILY_SYSTEM.md). Tangent-arc solver, data
 
 ## Native textured family review (v0.7C)
 See [NATIVE_FAMILY_REVIEW.md](NATIVE_FAMILY_REVIEW.md). Native Godot indexed multi-family rendering passes six real viewport captures with synthetic fixtures. Private hybrid cast: six new painted head/neck components, prior SVG body/limb/cloth textures, recalibrated sockets and 48 total CPU-rendered frames (two clips). No private native playback verification. Body art, natural folds and seamless anatomy still require work; no final artistic acceptance. V0.7D held.
+
+## Painted material retargeting
+See [PAINTED_MATERIAL_REVIEW.md](PAINTED_MATERIAL_REVIEW.md). 42 private textures upgraded from authorized painted donor; exact existing alpha/head/mesh preserved. Four new local tests; six actual screenshots, 36 crops, 288 sampled overlap checks, two decoded one-second CPU clips (run sampled at 8fps). No new native private verification, independent art or final acceptance. Cloth geometry and visible joint seams remain open.
