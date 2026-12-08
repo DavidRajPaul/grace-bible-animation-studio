@@ -115,3 +115,6 @@
 
 ### v0.7C shoulder and wrist correction candidate
 - Add family-specific shoulder socket translation and calibrated wrist overlap, with opt-in painted comparison renderers and four new tests. Keep gait, original art and production paths unchanged; owner review pending.
+
+### v0.7C shared attachment slice
+- Extract family-independent metric limb pose and attachment functions; route shoulder and wrist wrappers through shared functions and add ankle overlap candidate. Add six metric fixture profiles, regression tests, high-bend audit and private painted review renderer. No cross-family artistic acceptance.
