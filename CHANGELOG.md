@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.3 — 2026-12-08 (review fixes, PR #7 and #8)
+- `defringe` is opt-in per rig (`true` or `{"protect": [...]}`) and only removes paper backed by darker paint or thin/elongated enclosed slivers; clean light art, inked details and highlights stay.
+- Bounded, ordered validation for all clip and plan tracks; pose limits apply to hand-keyed actors too.
+- `GroundScale` validates every calibration record, refuses contradictory references beyond a 15% residual tolerance, and reports the anchor heights its metres depend on.
+- Scale board: art approval and rig capability are separate tags.
+
 ## 0.6.2 — 2026-12-07 (facial-defect pass)
 - `studio/cutout.py`: `defringe()` removes white matte and paper slivers at a cut-out's silhouette, keeping clean light paint, inked details and highlights; opt-in per rig (`"defringe": true` or `{"protect": [...]}`).
 - Review fixes: bounded, ordered validation for every curve and discrete track in clips and plans; the calibrated pose limits now guard hand-keyed actors as well as clip-driven ones. Separation cache v17.

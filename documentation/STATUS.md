@@ -132,9 +132,9 @@ No production deployment or publishing is connected. Engine evidence films are d
 
 | Capability (world scale) | State | Evidence / limits |
 |---|---|---|
-| Ground-plane calibration of painted plates (`location.scale`), QC report in metres with range warnings | **Implemented, rendered** | 2D projection model (level camera); references placed by eye |
+| Ground-plane calibration of painted plates (`location.scale`), QC report in metres with range warnings | **Implemented, rendered** | 2D projection model (level camera); references placed by eye. Records validated; contradictory anchors refused (15% residual); metres are conditional on the stated anchor heights |
 | Metric actors (`height_m`, `stature_px`), identity height locked, story overrides need `height_reason` | **Implemented, rendered** | Raster renderer only; legacy pixel scenes still render unchanged |
 | Riverbank scene at true scale (`projects/v06_world_scale_riverbank`) | **Rendered** | Actors were about 0.6× their physical size before; cattails now read about 0.75 m |
-| Character scale board and environment comparison (`tools/scale_board.py`) | **Implemented** | 15 figures incl. four children from the concept lineup; the doorway is an outline (no art yet) |
+| Character scale board and environment comparison (`tools/scale_board.py`) | **Implemented** | 17 figures with separate art and rig tags; children and adults from the lineup are concepts without rigs; the doorway, house and P1 rigs are planned outlines |
 | Occlusion of critical action, reach and prop-size preflight | Not implemented | |
 | Child rigs, articulated legs and walking, facing art | Not implemented | Need new drawings; the lineup is concept art |

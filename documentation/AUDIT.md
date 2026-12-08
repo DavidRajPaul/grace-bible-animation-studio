@@ -155,3 +155,9 @@ Still open: the far (three-quarter) eye of the woodcutter is a small drawing and
 - Merge blocker fixed: `defringe` was on by default and classified by brightness, connectivity and area alone, so a clean white veil edge, pale hair or a small white detail could be erased. It is now opt-in per rig (with `protect` polygons), requires paper to be backed by darker paint, removes only thin or elongated enclosed islands, and keeps inked beads, catch-lights and skin-ringed highlights. Tests cover clean light art, decorations, derived 4x textures, protect masks and the opt-in.
 - Validation gaps fixed: clip face curves and hand keys are now bounded and ordered; plan curves, hand, look and expression tracks are bounded to the scene; pose limits guard hand-keyed actors too.
 - Open: the one-frame swap from a drawn expression to the speaking base face needs a close-up check for skin tone; facial acting is not final.
+
+## ChatGPT review of world scale (PR #8)
+
+- Fixed: `GroundScale` read `.get` on non-object records and accepted non-finite explicit heights. All reference and check records are now validated (finite positive sizes, known kind or explicit `custom`, finite base below the horizon), the fitted horizon and projection must be finite, and references that disagree with the shared fit by more than 15% are refused. Tests cover malformed, NaN, infinite, negative, zero, above-horizon, unknown-kind and contradictory records.
+- Fixed: QC states the anchor heights every measurement depends on.
+- Fixed: the scale board shows art approval and rig capability as separate tags; the young villager is labelled an experimental, not full-body, rig.
