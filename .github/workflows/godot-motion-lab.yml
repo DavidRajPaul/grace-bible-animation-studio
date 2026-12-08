@@ -73,3 +73,8 @@ jobs:
 
       - name: Check calibrated shoulder and wrist sockets
         run: python experiments/godot_motion_lab/modular/painted/test_socket_fit.py
+
+      - name: Check shared family attachment primitives
+        run: |
+          python experiments/godot_motion_lab/modular/painted/test_shared_fit.py
+          python experiments/godot_motion_lab/modular/painted/audit_family_mesh.py
