@@ -1,0 +1,12 @@
+config_version=5
+[application]
+config/name="Grace Anatomical Fit Study"
+run/main_scene="res://painted.tscn"
+[display]
+window/size/viewport_width=960
+window/size/viewport_height=640
+window/stretch/mode="canvas_items"
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.957, 0.922, 0.847, 1)
