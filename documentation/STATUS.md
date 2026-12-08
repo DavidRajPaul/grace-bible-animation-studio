@@ -156,3 +156,6 @@ Actual Godot 4.5.2 multi-character indexed rendering verified on six viewport ca
 
 ## Painted material review (not accepted)
 Shared palette-aware material transfer upgrades all six hybrid rigs (42 textures), retains exact alpha, heads and mesh JSON. Four new tests pass; actual CPU walking/run evidence, exact capture manifest and sampled overlap audit. No change to geometry, no private native render or final artistic acceptance. See painted lab PAINTED_MATERIAL_REVIEW.md.
+
+## Painted torso atlas review
+Six new independently painted upper costumes integrated into registered rigs via data-driven landmarks, with concealed sleeve underlay and child contour correction. Original heads, legs, feet and garment geometry unchanged. Actual six-family CPU evidence and four local tests; no private native verification or final artistic acceptance. See painted lab PAINTED_TORSO_REVIEW.md.
