@@ -114,3 +114,6 @@ jobs:
 
       - name: Check sewn garment topology and solver primitives
         run: python experiments/godot_motion_lab/modular/painted/test_sewn_drape.py
+
+      - name: Check actual leg silhouette coverage and curved hems
+        run: python experiments/godot_motion_lab/modular/painted/test_covered_garment.py
