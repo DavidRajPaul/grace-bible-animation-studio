@@ -28,14 +28,28 @@ from studio.world_scale import load_profile  # noqa: E402
 
 PAPER = (247, 240, 226)
 INK = (60, 40, 30)
-# Asset status, shown on every figure so the board is never read as approval of concept art
-STATUS = {
-    "approved": ("APPROVED ART", (46, 120, 60)),
-    "rig": ("CALIBRATED, ANIMATED RIG", (40, 90, 160)),
-    "experimental": ("EXPERIMENTAL RIG", (190, 110, 20)),
-    "concept": ("CONCEPT, PENDING APPROVAL", (120, 110, 100)),
-    "planned": ("PLANNED (NO ART YET)", (130, 70, 150)),
+# Two independent status axes, shown on every figure so the board is never read as approval of concept art,
+# and approved art is never read as an animated rig (or the reverse)
+ART = {
+    "approved": ("ART: APPROVED", (46, 120, 60)),
+    "concept": ("ART: CONCEPT, PENDING APPROVAL", (120, 110, 100)),
+    "planned": ("ART: PLANNED (NONE YET)", (130, 70, 150)),
 }
+RIG = {
+    "full_body": ("RIG: CALIBRATED FULL-BODY", (40, 90, 160)),
+    "experimental": ("RIG: EXPERIMENTAL, NOT FULL-BODY", (190, 110, 20)),
+    "none": ("RIG: NONE", (150, 140, 130)),
+    "planned": ("RIG: PLANNED", (130, 70, 150)),
+}
+PLANNED = ART["planned"][1]
+
+
+def status_tags(f):
+    """The figure's (art, rig) tags; both axes are required and validated separately."""
+    a, r = f.get("art"), f.get("rig")
+    require(a in ART, f"{f['label']}: art must be one of {sorted(ART)}, not {a!r}")
+    require(r in RIG, f"{f['label']}: rig must be one of {sorted(RIG)}, not {r!r}")
+    return [ART[a], RIG[r]]
 
 
 def font(size):
@@ -87,7 +101,7 @@ def planned_art(height_m: float, ppm: float) -> tuple[np.ndarray, float, float]:
     w = max(20, int(h * 0.3))
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    col = STATUS["planned"][1] + (255,)
+    col = PLANNED + (255,)
     head = w * 0.42
     d.ellipse([w / 2 - head / 2, 2, w / 2 + head / 2, 2 + head], outline=col, width=3)
     for y in range(int(head + 6), h - 2, 14):
@@ -97,7 +111,7 @@ def planned_art(height_m: float, ppm: float) -> tuple[np.ndarray, float, float]:
 
 
 def figure_art(cfg, f, pack, sheets):
-    if f.get("status") == "planned":
+    if f.get("art") == "planned":
         return planned_art(f["height_m"], float(cfg["px_per_m"]))
     if "source" in f:
         img = load(pack, f["source"])
@@ -131,7 +145,7 @@ def board(cfg: dict, pack: Path, root: Path) -> Image.Image:
         s = f["height_m"] * ppm / stature            # one uniform scale per figure
         figs.append((f, scaled(art, s), sole_in_art * s))
     gap, left = 26, 170
-    slot = lambda f, im: max(im.width, 190)      # room for the label and status tags under narrow figures
+    slot = lambda f, im: max(im.width, 250)      # room for the label and status tags under narrow figures
     W = left + sum(slot(f, im) for f, im, _ in figs) + gap * (len(figs) + 1)
     top_m = 2.1
     ground = int(110 + top_m * ppm)
@@ -159,9 +173,7 @@ def board(cfg: dict, pack: Path, root: Path) -> Image.Image:
         d.text((x + im.width / 2, ground + 14), f["label"], fill=INK, font=fs, anchor="mt")
         d.text((x + im.width / 2, ground + 40), f"{f['height_m']:.2f} m", fill=(150, 50, 40), font=font(18), anchor="mt")
         d.text((x + im.width / 2, ground + 64), f["detail"], fill=(110, 90, 70), font=font(14), anchor="mt")
-        for i, st in enumerate(f.get("status", "concept").split("+")):
-            require(st in STATUS, f"{f['label']}: unknown status {st!r} (one of {sorted(STATUS)})")
-            name, col = STATUS[st]
+        for i, (name, col) in enumerate(status_tags(f)):
             ty = ground + 86 + i * 22
             tw = d.textlength(name, font=font(12)) + 10
             d.rectangle([x + im.width / 2 - tw / 2, ty, x + im.width / 2 + tw / 2, ty + 18], fill=col)
@@ -185,7 +197,7 @@ def board(cfg: dict, pack: Path, root: Path) -> Image.Image:
             h_m = float(it.get("height_m", h_m))
             if it.get("outline"):
                 w = int(float(it.get("width_m", 0.9)) * eppm)
-                col = STATUS["planned"][1]
+                col = PLANNED
                 top = eground - h_m * eppm
                 if it.get("roof"):   # a house: walls plus a low roof line inside the overall height
                     wall = top + h_m * eppm * 0.3

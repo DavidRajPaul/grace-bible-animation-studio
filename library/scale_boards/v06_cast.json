@@ -1,7 +1,7 @@
 {
  "id": "v06_cast",
  "note": "Character scale board and environment comparison. Coordinates and hashes only; the drawings stay in the private pack. Crown = top of the skull (sole to crown, excluding hair volume, veils and hats), placed by eye. Heights come from library/world_scale.json defaults and ranges, not from the concept sheet's illustrative ruler.",
- "status": "Status tags on every figure: approved art, calibrated animated rig, experimental rig, concept (pending approval) or planned (no art). Diagnostic, not artistic approval.",
+ "status": "Two independent tags on every figure. ART: approved, concept (pending approval) or planned (no art yet). RIG: calibrated full-body rig, experimental (not a full-body rig), none, or planned. Approved art does not imply a rig, and a rig does not imply approved art. Diagnostic, not artistic approval.",
  "px_per_m": 300,
  "figures": [
   {
@@ -14,7 +14,8 @@
    },
    "crown_y": 12,
    "sole_y": 688,
-   "status": "approved+rig"
+   "art": "approved",
+   "rig": "full_body"
   },
   {
    "label": "Woodcutter (approved)",
@@ -26,7 +27,8 @@
    },
    "crown_y": 25,
    "sole_y": 656,
-   "status": "approved+rig"
+   "art": "approved",
+   "rig": "full_body"
   },
   {
    "label": "Young villager",
@@ -38,7 +40,8 @@
    },
    "crown_y": 65,
    "sole_y": 920,
-   "status": "experimental"
+   "art": "concept",
+   "rig": "experimental"
   },
   {
    "label": "Village mother",
@@ -50,7 +53,8 @@
    },
    "crown_y": 20,
    "sole_y": 882,
-   "status": "concept"
+   "art": "concept",
+   "rig": "none"
   },
   {
    "label": "Mature woman",
@@ -62,7 +66,8 @@
    },
    "crown_y": 18,
    "sole_y": 888,
-   "status": "concept"
+   "art": "concept",
+   "rig": "none"
   },
   {
    "label": "Young man",
@@ -77,7 +82,8 @@
    ],
    "crown_y": 118,
    "sole_y": 580,
-   "status": "concept"
+   "art": "concept",
+   "rig": "none"
   },
   {
    "label": "Middle-aged man",
@@ -92,7 +98,8 @@
    ],
    "crown_y": 170,
    "sole_y": 580,
-   "status": "concept"
+   "art": "concept",
+   "rig": "none"
   },
   {
    "label": "Elderly man",
@@ -107,7 +114,8 @@
    ],
    "crown_y": 196,
    "sole_y": 580,
-   "status": "concept"
+   "art": "concept",
+   "rig": "none"
   },
   {
    "label": "Young woman",
@@ -122,7 +130,8 @@
    ],
    "crown_y": 165,
    "sole_y": 580,
-   "status": "concept"
+   "art": "concept",
+   "rig": "none"
   },
   {
    "label": "Adult woman",
@@ -137,7 +146,8 @@
    ],
    "crown_y": 190,
    "sole_y": 580,
-   "status": "concept"
+   "art": "concept",
+   "rig": "none"
   },
   {
    "label": "Elderly woman",
@@ -152,7 +162,8 @@
    ],
    "crown_y": 228,
    "sole_y": 580,
-   "status": "concept"
+   "art": "concept",
+   "rig": "none"
   },
   {
    "label": "Boy, 10",
@@ -167,7 +178,8 @@
    ],
    "crown_y": 242,
    "sole_y": 580,
-   "status": "concept"
+   "art": "concept",
+   "rig": "none"
   },
   {
    "label": "Girl, 10",
@@ -182,7 +194,8 @@
    ],
    "crown_y": 246,
    "sole_y": 580,
-   "status": "concept"
+   "art": "concept",
+   "rig": "none"
   },
   {
    "label": "Boy, 5",
@@ -197,7 +210,8 @@
    ],
    "crown_y": 318,
    "sole_y": 580,
-   "status": "concept"
+   "art": "concept",
+   "rig": "none"
   },
   {
    "label": "Girl, 5",
@@ -212,19 +226,22 @@
    ],
    "crown_y": 318,
    "sole_y": 580,
-   "status": "concept"
+   "art": "concept",
+   "rig": "none"
   },
   {
    "label": "Child rig (P1)",
    "height_m": 1.1,
-   "status": "planned",
-   "detail": "5-year-old, from the child concept"
+   "detail": "5-year-old, from the child concept",
+   "art": "planned",
+   "rig": "planned"
   },
   {
    "label": "Female rig (P1)",
    "height_m": 1.6,
-   "status": "planned",
-   "detail": "articulated adult woman"
+   "detail": "articulated adult woman",
+   "art": "planned",
+   "rig": "planned"
   }
  ],
  "sheets": {

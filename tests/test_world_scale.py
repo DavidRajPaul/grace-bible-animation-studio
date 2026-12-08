@@ -46,6 +46,73 @@ class GroundScaleTests(unittest.TestCase):
                 GroundScale({"horizon_y": 100, "references": [r]}, PROF)
 
 
+class GroundScaleGuardTests(unittest.TestCase):
+    """Malformed, non-finite, negative, above-horizon, unknown and contradictory calibration records are refused."""
+    DOOR = {"kind": "door", "base": [0, 200], "height_px": 190}
+    NAN, INF = float("nan"), float("inf")
+
+    def refuses(self, spec):
+        with self.assertRaises(ManifestError):
+            GroundScale(spec, PROF)
+
+    def test_malformed_records(self):
+        for bad in ("door", 7, None, ["door"]):
+            with self.subTest(reference=bad):
+                self.refuses({"horizon_y": 100, "references": [bad]})
+            with self.subTest(check=bad):
+                self.refuses({"horizon_y": 100, "references": [self.DOOR], "checks": [bad]})
+        self.refuses({"horizon_y": 100, "references": [self.DOOR], "checks": {"kind": "rock"}})
+        self.refuses({"horizon_y": 100, "references": [dict(self.DOOR, base=[0])]})
+        self.refuses({"horizon_y": 100, "references": [dict(self.DOOR, base=[0, "200"])]})
+        self.refuses({"horizon_y": 100, "references": [dict(self.DOOR, name=5)]})
+        self.refuses({"horizon_y": 100, "references": [self.DOOR], "residual_tolerance": 2})
+
+    def test_non_finite_and_negative_values(self):
+        for k, v in (("height_px", self.NAN), ("height_px", self.INF), ("height_px", 0), ("height_px", -190),
+                     ("height_m", self.NAN), ("height_m", self.INF), ("height_m", -1.9), ("height_m", 0),
+                     ("base", [0, self.NAN]), ("base", [self.INF, 200])):
+            with self.subTest(field=k, value=v):
+                self.refuses({"horizon_y": 100, "references": [dict(self.DOOR, **{k: v})]})
+                self.refuses({"horizon_y": 100, "references": [self.DOOR], "checks": [{"kind": "rock", "base": [0, 300],
+                                                                                       "height_px": 20, k: v}]})
+        for h in (self.NAN, self.INF, "100"):
+            with self.subTest(horizon=h):
+                self.refuses({"horizon_y": h, "references": [self.DOOR]})
+
+    def test_points_above_the_horizon(self):
+        self.refuses({"horizon_y": 100, "references": [self.DOOR, {"kind": "rock", "base": [0, 90], "height_px": 5}]})
+        self.refuses({"horizon_y": 100, "references": [self.DOOR], "checks": [{"kind": "rock", "base": [0, 60], "height_px": 5}]})
+        with self.assertRaises(ManifestError):
+            GroundScale({"horizon_y": 100, "references": [self.DOOR]}, PROF).px_per_m(self.NAN)
+
+    def test_unknown_kinds_and_explicit_custom(self):
+        self.refuses({"horizon_y": 100, "references": [self.DOOR], "checks": [{"kind": "spaceship", "base": [0, 300], "height_px": 20}]})
+        self.refuses({"horizon_y": 100, "references": [{"kind": "spaceship", "height_m": 3, "base": [0, 200], "height_px": 300}]})
+        self.refuses({"horizon_y": 100, "references": [{"kind": "custom", "base": [0, 200], "height_px": 60}]})   # custom needs height_m
+        self.refuses({"horizon_y": 100, "references": [self.DOOR], "checks": [{"base": [0, 300], "height_px": 20}]})  # say custom
+        g = GroundScale({"horizon_y": 100, "references": [self.DOOR, {"name": "jar", "kind": "custom", "height_m": 0.6, "base": [0, 200], "height_px": 60}],
+                         "checks": [{"name": "statue", "kind": "custom", "base": [0, 300], "height_px": 400}]}, PROF)
+        statue = [i for i in g.report()["items"] if i["name"] == "statue"][0]
+        self.assertTrue(statue["unprofiled"])
+        self.assertIsNone(statue["range"])
+        self.assertAlmostEqual(statue["metres"], 2.0)
+
+    def test_contradictory_references(self):
+        jar = {"name": "jar", "height_m": 0.6, "base": [0, 200], "height_px": 60}
+        GroundScale({"horizon_y": 100, "references": [self.DOOR, jar]}, PROF)                  # consistent: 100 px/m
+        self.refuses({"horizon_y": 100, "references": [self.DOOR, dict(jar, height_px=120)]})  # jar says 200 px/m
+        GroundScale({"horizon_y": 100, "residual_tolerance": 0.5, "references": [self.DOOR, dict(jar, height_px=75)]}, PROF)
+        refs = [{"height_m": 1.0, "base": [0, 200], "height_px": 50}, {"height_m": 1.0, "base": [0, 300], "height_px": 100},
+                {"height_m": 1.0, "base": [0, 250], "height_px": 140}]                             # third breaks the line
+        self.refuses({"references": refs})
+
+    def test_report_states_its_anchors(self):
+        rep = GroundScale({"horizon_y": 100, "references": [self.DOOR]}, PROF).report()
+        self.assertEqual(rep["anchors"], ["door = 1.9 m (door default)"])
+        self.assertIn("assume", rep["conditional"])
+        self.assertAlmostEqual(rep["items"][0]["residual"], 0.0)
+
+
 class ProfileTests(unittest.TestCase):
     def test_child_heights_interpolate_the_anchors(self):
         self.assertAlmostEqual(child_height(PROF, 5, "boy"), 1.10)
@@ -120,11 +187,12 @@ class MetricSceneTests(unittest.TestCase):
         rep = GroundScale(spec, PROF).report()
         self.assertEqual(rep["warnings"], [])
         board = json.loads((REPO / "library" / "scale_boards" / "v06_cast.json").read_text())
-        from tools.scale_board import STATUS
+        from tools.scale_board import status_tags
         for f in board["figures"]:
-            for st in f.get("status", "concept").split("+"):
-                self.assertIn(st, STATUS, f["label"])
-            if f.get("status") != "planned":   # planned assets have no art yet, only a height
+            self.assertEqual(len(status_tags(f)), 2, f["label"])     # art and rig are separate axes
+            if f["rig"] == "full_body":
+                self.assertEqual(f["art"], "approved", f["label"])
+            if f["art"] != "planned":   # planned assets have no art yet, only a height
                 self.assertGreater(f["sole_y"], f["crown_y"], f["label"])
             self.assertGreater(f["height_m"], 0.5)
 

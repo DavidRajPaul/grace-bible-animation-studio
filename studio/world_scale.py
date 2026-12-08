@@ -82,29 +82,62 @@ def check_character(profile: dict, cid: str, character: dict) -> list[str]:
     return []
 
 
+RESIDUAL_TOLERANCE = 0.15   # default: a reference may disagree with the fit by at most 15% of its assumed height
+
+
+def _finite(v) -> bool:
+    return number(v) and math.isfinite(float(v))
+
+
+def _record(r, w: str, env: dict, role: str) -> dict:
+    """Validate one reference or check record. Known kinds take their profile default; anything else is
+    ``"kind": "custom"`` (or no kind) with an explicit ``height_m`` for a reference, or an explicit
+    ``"kind": "custom"`` for an unprofiled check (reported without a range, never silently)."""
+    require(isinstance(r, dict), f"{w} must be an object")
+    kind = r.get("kind", "custom")
+    require(isinstance(kind, str) and (kind in env or kind == "custom"),
+            f"{w}: kind {kind!r} is not a world_scale environment class; use \"custom\" for an unprofiled item")
+    if "height_m" in r or (role == "reference" and kind == "custom"):
+        require(_pos(r.get("height_m")), f"{w}: height_m must be a finite positive number of metres")
+    if role == "check" and kind == "custom":
+        require("kind" in r, f"{w}: an unprofiled check must say \"kind\": \"custom\"")
+    b = r.get("base")
+    require(isinstance(b, list) and len(b) == 2 and all(_finite(v) for v in b), f"{w}: base must be [x, y] finite numbers")
+    require(_pos(r.get("height_px")), f"{w}: height_px must be a finite positive number")
+    require(r.get("name") is None or isinstance(r["name"], str), f"{w}: name must be a string")
+    return r
+
+
 class GroundScale:
-    """px_per_m(y) = k * (y - horizon_y) on a calibrated painted plate (plate pixels)."""
+    """px_per_m(y) = k * (y - horizon_y) on a calibrated painted plate (plate pixels).
+
+    Every measurement is conditional on the references' assumed heights (profile defaults or explicit
+    ``height_m``): ``report()`` lists them under ``anchors``. References that contradict each other by more than
+    ``residual_tolerance`` (default 15% of the assumed height) are refused rather than averaged away."""
 
     def __init__(self, spec: dict, profile: dict, where: str = "location.scale"):
         require(isinstance(spec, dict), f"{where} must be an object")
         refs = spec.get("references", [])
         require(isinstance(refs, list) and refs, f"{where}: at least one reference object of known kind is required")
+        checks = spec.get("checks", [])
+        require(isinstance(checks, list), f"{where}: checks must be a list")
+        tol = spec.get("residual_tolerance", RESIDUAL_TOLERANCE)
+        require(_pos(tol) and float(tol) <= 0.5, f"{where}: residual_tolerance must be in (0, 0.5]")
+        self.tolerance = float(tol)
         self.profile = profile
         env = profile["environment"]
         pts = []
         self.refs = []
         for i, r in enumerate(refs):
             w = f"{where}.references[{i}]"
-            require(isinstance(r, dict) and r.get("kind") in env or _pos(r.get("height_m")),
-                    f"{w}: kind must be a world_scale environment class or give height_m")
-            require(isinstance(r.get("base"), list) and len(r["base"]) == 2 and all(number(v) for v in r["base"]), f"{w}: base [x, y] required")
-            require(_pos(r.get("height_px")), f"{w}: height_px must be positive")
-            h = float(r.get("height_m", env.get(r.get("kind"), {}).get("default", 0)))
-            require(h > 0, f"{w}: no physical height")
+            _record(r, w, env, "reference")
+            kind = r.get("kind", "custom")
+            h = float(r["height_m"]) if "height_m" in r else float(env[kind]["default"])
             pts.append((float(r["base"][1]), float(r["height_px"]) / h))
             self.refs.append(dict(r, assumed_m=h))
+        self.checks = [_record(c, f"{where}.checks[{i}]", env, "check") for i, c in enumerate(checks)]
         if "horizon_y" in spec:
-            require(number(spec["horizon_y"]), f"{where}: horizon_y must be a number")
+            require(_finite(spec["horizon_y"]), f"{where}: horizon_y must be a finite number")
             self.horizon = float(spec["horizon_y"])
             num = sum(p * (y - self.horizon) for y, p in pts)
             den = sum((y - self.horizon) ** 2 for y, _ in pts)
@@ -117,12 +150,24 @@ class GroundScale:
             my, mp = sum(y for y, _ in pts) / n, sum(p for _, p in pts) / n
             sxx = sum((y - my) ** 2 for y, _ in pts)
             self.k = sum((y - my) * (p - mp) for y, p in pts) / sxx
-            require(self.k > 0, f"{where}: references imply a camera looking up; check their sizes")
+            require(math.isfinite(self.k) and self.k > 0, f"{where}: references imply a camera looking up; check their sizes")
             self.horizon = my - mp / self.k
-        require(self.k > 0 and math.isfinite(self.k), f"{where}: calibration failed (k={self.k})")
-        self.checks = spec.get("checks", [])
+        require(math.isfinite(self.k) and self.k > 0 and math.isfinite(self.horizon), f"{where}: calibration failed (k={self.k}, horizon={self.horizon})")
+        for role, lst in (("references", self.refs), ("checks", self.checks)):
+            for i, r in enumerate(lst):
+                require(float(r["base"][1]) - self.horizon > 1,
+                        f"{where}.{role}[{i}] ({r.get('name', r.get('kind'))}): ground point y={r['base'][1]} is at or above "
+                        f"the horizon ({self.horizon:.1f})")
+        for r in self.refs:   # contradictory anchors: each must agree with the shared fit
+            r["fitted_m"] = self.metres(r["base"][1], r["height_px"])
+            r["residual"] = r["fitted_m"] / r["assumed_m"] - 1
+            require(abs(r["residual"]) <= self.tolerance,
+                    f"{where}: reference {r.get('name', r.get('kind'))!r} measures {r['fitted_m']:.2f} m against its assumed "
+                    f"{r['assumed_m']:.2f} m ({r['residual']:+.0%}); the references contradict each other beyond the "
+                    f"{self.tolerance:.0%} residual tolerance. Check their sizes and bases, or drop one")
 
     def px_per_m(self, y: float) -> float:
+        require(_finite(y), f"ground point y={y!r} must be a finite number")
         d = y - self.horizon
         require(d > 1, f"ground point y={y:.1f} is at or above the calibrated horizon ({self.horizon:.1f})")
         return self.k * d
@@ -131,18 +176,30 @@ class GroundScale:
         return float(height_px) / self.px_per_m(base_y)
 
     def report(self) -> dict:
-        """Every reference and checked plate element in metres, with out-of-range warnings."""
+        """Every reference and checked plate element in metres, with out-of-range warnings. The numbers hold only
+        if the anchors' assumed heights are right; ``anchors`` states them so QC never reads as absolute truth."""
         env = self.profile["environment"]
         items, warnings = [], []
         for src, lst in (("reference", self.refs), ("check", self.checks)):
             for r in lst:
                 m = self.metres(r["base"][1], r["height_px"])
-                kind = r.get("kind")
+                kind = r.get("kind", "custom")
                 rng = env.get(kind, {}).get("range")
                 ok = rng is None or rng[0] <= m <= rng[1]
-                items.append({"name": r.get("name", kind), "kind": kind, "role": src, "metres": round(m, 2),
-                              "range": rng, "ok": ok, "note": r.get("note")})
+                item = {"name": r.get("name", kind), "kind": kind, "role": src, "metres": round(m, 2),
+                        "range": rng, "ok": ok, "note": r.get("note")}
+                if rng is None:
+                    item["unprofiled"] = True
+                if src == "reference":
+                    item["assumed_m"] = round(r["assumed_m"], 3)
+                    item["residual"] = round(r["residual"], 3)
+                items.append(item)
                 if not ok:
                     warnings.append(f"{r.get('name', kind)} measures {m:.2f} m, outside the {kind} range {rng[0]}-{rng[1]} m"
                                     + (f" ({r['note']})" if r.get("note") else ""))
-        return {"horizon_y": round(self.horizon, 2), "k": round(self.k, 5), "items": items, "warnings": warnings}
+        anchors = [f"{r.get('name', r.get('kind', 'custom'))} = {r['assumed_m']:g} m"
+                   + (" (explicit)" if "height_m" in r else f" ({r['kind']} default)") for r in self.refs]
+        return {"horizon_y": round(self.horizon, 2), "k": round(self.k, 5), "items": items, "warnings": warnings,
+                "anchors": anchors, "residual_tolerance": self.tolerance,
+                "conditional": "All metres assume the anchors' heights above; with different anchor heights every "
+                               "measurement changes with them."}
