@@ -111,3 +111,6 @@ jobs:
 
       - name: Check body-driven procedural tailoring
         run: python experiments/godot_motion_lab/modular/painted/test_procedural_tailor.py
+
+      - name: Check sewn garment topology and solver primitives
+        run: python experiments/godot_motion_lab/modular/painted/test_sewn_drape.py
