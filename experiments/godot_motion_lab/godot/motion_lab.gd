@@ -11,6 +11,11 @@ var is_hand: bool = false
 var body_hip: Vector2
 var body_pose: Dictionary
 var contacts: Array = []
+var feet: Array = []
+const SCALE = 190.0
+const HEEL = -0.065
+const TOE = 0.145
+const SOLE = 0.075
 var failed: bool = false
 var current_mode: int = -1
 var lengths: Dictionary = {}
@@ -121,21 +126,35 @@ func apply_sample(i: int) -> void:
         var p: Dictionary = g.frames[(i-135)%120]
         caption = "%s — %.2f m/s" % [g.profile.name,float(g.profile.speed)]
         var root: float = float(p.root)
-        body_hip = Vector2(465,470)+(pt(p.hip)-Vector2(root,0))*217.0
+        body_hip = Vector2(465,470)+(pt(p.hip)-Vector2(root,0))*SCALE
         body_pose = p.body
         var spine: Array[Vector2] = []
         for v in body_pose.points:
-            spine.append(Vector2(465,470)+(pt(v)-Vector2(root,0))*217.0)
+            spine.append(Vector2(465,470)+(pt(v)-Vector2(root,0))*SCALE)
         set_chain(5,spine)
         contacts.clear()
+        feet.clear()
         for j in range(4):
             var data: Dictionary = p.legs[j] if j<2 else p.arms[j-2]
             var points: Array[Vector2] = []
             for v in data.points:
-                points.append(Vector2(465,470)+(pt(v)-Vector2(root,0))*217.0)
+                points.append(Vector2(465,470)+(pt(v)-Vector2(root,0))*SCALE)
             set_chain(j,points)
             if j<2:
                 contacts.append(data.contact)
+                feet.append(data)
+                var foot_angle: float = deg_to_rad(float(data.pitch))
+                var ankle: Vector2 = chains[j][2].global_position
+                # Verify actual native bone plus rotated sole points, not ankle-only support.
+                for x in [HEEL,TOE]:
+                    var point: Vector2 = ankle + Vector2(float(x),SOLE).rotated(foot_angle)*SCALE
+                    if point.y > 470.02:
+                        failed = true
+                if data.contact:
+                    var contact: Vector2 = ankle + Vector2(float(data.pivot),SOLE).rotated(foot_angle)*SCALE
+                    var expected := Vector2(465+(float(data.anchor)+float(data.pivot)-root)*SCALE,470)
+                    if contact.distance_to(expected)>0.02:
+                        failed = true
         var empty: Array[Vector2] = []
         set_chain(4,empty)
     queue_redraw()
@@ -180,9 +199,17 @@ func _draw() -> void:
         paint_chain(1,22.0,SKIN)
         for j in range(2):
             var ankle: Vector2 = chains[j][2].global_position
-            draw_rect(Rect2(ankle+Vector2(-10,-3),Vector2(36,18)),Color("754e35"))
-            if contacts.size()>j and contacts[j]:
-                draw_line(ankle+Vector2(-10,18),ankle+Vector2(26,18),Color("4c8165"),3.0)
+            if feet.size() <= j:
+                continue
+            var f: Dictionary = feet[j]
+            var pitch: float = deg_to_rad(float(f.pitch))
+            var foot_poly := PackedVector2Array()
+            for v in [Vector2(HEEL,SOLE),Vector2(HEEL,-0.022),Vector2(0.015,-0.04),Vector2(TOE,0.03),Vector2(TOE,SOLE)]:
+                foot_poly.append(ankle+v.rotated(pitch)*SCALE)
+            draw_colored_polygon(foot_poly,Color("754e35"))
+            if f.contact:
+                var contact: Vector2 = ankle+Vector2(float(f.pivot),SOLE).rotated(pitch)*SCALE
+                draw_circle(contact+Vector2(0,4),3.0,Color("4c8165"))
         paint_chain(2,19.0,Color("bc845d"))
         var hip: Vector2 = chains[5][0].global_position
         var waist: Vector2 = chains[5][1].global_position
