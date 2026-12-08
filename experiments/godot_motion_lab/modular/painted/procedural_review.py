@@ -21,7 +21,7 @@ def smooth(v):
         p,q=v[i:i+2];a=p+(q-v[max(0,i-1)])/6;b=q-(v[min(len(v)-1,i+2)]-p)/6;s+=' C'+xy(a)+' '+xy(b)+' '+xy(q)
     return s
 
-def actor(r,pal,b,d,t,mode,ox,oy,head=None):
+def actor(r,pal,b,d,t,mode,ox,oy,head=None,sewn=None):
     f=r.family;g=r.gaits[mode];P=pose(r,t,mode);lean=math.radians(P['lean']);phase=P['phase'];Q=lambda v:np.array([ox+S*(v[0]-P['root']),oy+S*v[1]]);hip=np.array(P['hip']);T=lambda x,y:Q(hip+rot(x,y,lean));ink=pal['ink'];skin=pal['skin'];cloth=pal['cloth'];trim=pal['trim'];out=[];flags=[]
     def fill(path,c,stroke=ink,w=1.5):out.append(f'<path d="{path}" fill="{c}" stroke="{stroke}" stroke-width="{w}" stroke-linejoin="round" stroke-linecap="round"/>')
     def line(v,c,w=1.2):fill(smooth(v),'none',c,w)
@@ -38,13 +38,18 @@ def actor(r,pal,b,d,t,mode,ox,oy,head=None):
         k=max(5,int(24*d.sleeve_fraction));l=L[:k].copy();rr=R[:k].copy();c=(l+rr)/2;l=c+(l-c)*1.30;rr=c+(rr-c)*1.30;u=c[1]-c[0];u/=np.linalg.norm(u);cap=c[0]-u*S*b.arm_radius*.65;boundary=np.r_[[cap],l,rr[::-1],[cap]];fill(smooth(boundary)+' Z',shade(cloth,.72) if far else cg);line([l[-1],c[-1]+u*2,rr[-1]],shade(cloth,.62),1.5)
     for i,leg in enumerate(P['legs']):
         foot(leg,i==0);L,R=limb(leg['points'],'leg');fill(poly(np.r_[L,R[::-1]]),dg if i==0 else sg)
-    arm(0);L,R,issues,_,_=cloth_pose(fitted_record(r,b,d),P,mode);flags.extend(issues);L=np.array([Q(v) for v in L]);R=np.array([Q(v) for v in R]);stations=upper(b,d);back=[T(-l,y) for y,l,rr in stations];front=[T(rr,y) for y,l,rr in stations];back[-1]=L[1];front[-1]=R[1];rev=smooth(front[::-1]);outline=smooth(back)+' L'+' L'.join(map(xy,L[2:]))+' L'+' L'.join(map(xy,R[:0:-1]))+rev[rev.index(' C'):]+' Z';fill(outline,cg)
-    for u in (.21,.42,.69,.84):
-        v=[]
-        for k in range(2,len(L),5):
-            z=k/(len(L)-1);x=u+.018*math.sin(phase+z*5)*math.sin(math.pi*z);v.append(L[k]+(R[k]-L[k])*x)
-        line(v,shade(cloth,.75 if u in (.21,.69) else 1.16),1.25)
-    line([L[-1]*.98+L[-3]*.02,(L[-1]+R[-1])/2,R[-1]*.98+R[-3]*.02],shade(cloth,.65),2)
+    arm(0);L,R,issues,_,_=cloth_pose(fitted_record(r,b,d),P,mode);flags.extend(issues);L=np.array([Q(v) for v in L]);R=np.array([Q(v) for v in R]);stations=upper(b,d);back=[T(-l,y) for y,l,rr in stations];front=[T(rr,y) for y,l,rr in stations];back[-1]=L[1];front[-1]=R[1];rev=smooth(front[::-1]);outline=smooth(back)+' L'+' L'.join(map(xy,L[2:]))+' L'+' L'.join(map(xy,R[:0:-1]))+rev[rev.index(' C'):]+' Z';
+    if sewn is None:fill(outline,cg)
+    else:
+        from sewn_review import draw_lower
+        raw,faces,n=sewn;out.append(draw_lower(raw,faces,n,Q,hip,cloth,ink));top=raw[:n];L[1]=Q(hip+np.array([top[:,0].min(),0.]));R[1]=Q(hip+np.array([top[:,0].max(),0.]));back[-1]=L[1];front[-1]=R[1];rev=smooth(front[::-1]);fill(smooth(back)+' L'+xy(front[-1])+rev[rev.index(' C'):]+' Z',cg)
+    if sewn is None:
+        for u in (.21,.42,.69,.84):
+            v=[]
+            for k in range(2,len(L),5):
+                z=k/(len(L)-1);x=u+.018*math.sin(phase+z*5)*math.sin(math.pi*z);v.append(L[k]+(R[k]-L[k])*x)
+            line(v,shade(cloth,.75 if u in (.21,.69) else 1.16),1.25)
+        line([L[-1]*.98+L[-3]*.02,(L[-1]+R[-1])/2,R[-1]*.98+R[-3]*.02],shade(cloth,.65),2)
     line([T(-b.chest*.26,-b.torso*.73),T(-b.chest*.30,-b.torso*.48),T(-b.waist*.22,-b.torso*.14)],shade(cloth,.73),1.7);line([T(b.chest*.28,-b.torso*.75),T(b.chest*.31,-b.torso*.42),T(b.waist*.18,-b.torso*.12)],shade(cloth,1.17),1.7)
     belt=np.array([L[1],R[1]]);dv=T(0,-b.torso*.065)-T(0,0);fill(poly([belt[0]+dv,belt[1]+dv,belt[1]-dv*.3,belt[0]-dv*.3]),trim);line([belt[0]+dv*.55,belt[1]+dv*.55],shade(trim,1.35),1.2)
     n=T(*r.sockets['neck']);line([T(-b.neck*.45,-b.torso),T(0,-b.torso*.955),T(b.neck*.45,-b.torso)],shade(cloth,.58),2);hh=b.head_height*S;hw=hh*(head[1]/head[2] if head else .79)
@@ -53,10 +58,10 @@ def actor(r,pal,b,d,t,mode,ox,oy,head=None):
         x,y=n;fill(f'M{x-hw*.38},{y} Q{x-hw*.63},{y-hh*.75} {x-hw*.1},{y-hh*.93} Q{x+hw*.48},{y-hh*.95} {x+hw*.43},{y-hh*.49} L{x+hw*.58},{y-hh*.34} Q{x+hw*.47},{y-hh*.24} {x+hw*.30},{y-hh*.24} Q{x+hw*.21},{y-hh*.08} {x+hw*.06},{y} Z',sg);fill(f'M{x-hw*.40},{y-hh*.20} Q{x-hw*.72},{y-hh*.95} {x},{y-hh*.99} Q{x+hw*.48},{y-hh*.99} {x+hw*.40},{y-hh*.65} Q{x-hw*.18},{y-hh*.80} {x-hw*.19},{y-hh*.25} Z',pal['hair']);out.append(f'<ellipse cx="{x+hw*.24}" cy="{y-hh*.53}" rx="{hw*.07}" ry="{hh*.06}" fill="{ink}"/>')
     arm(1);return ''.join(out),flags
 
-def render(records,art,heads,t,mode):
+def render(records,art,heads,t,mode,sewn=None):
     out=[f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{W}" height="{H}"><rect width="100%" height="100%" fill="#f6efe1"/>'];flags=[]
     for j,r in enumerate(records):
-        x=j%3*400;y=j//3*540;actual=mode if mode in r.gaits else 'walk';pal=json.loads((art/r.family.id/'palette.json').read_text());b=from_record(r);s,f=actor(r,pal,b,design_for(r),t,actual,x+195,y+488,heads.get(r.family.id));flags.extend((r.family.id,z) for z in f);out.append(f'<rect x="{x+6}" y="{y+6}" width="388" height="528" rx="10" fill="#faf5e9" stroke="#d7c9b3"/><path d="M{x+15},{y+488}h370" stroke="#c8b79f"/><text x="{x+18}" y="{y+30}" font-size="18" fill="#564234">{r.family.id.split("_illustrated")[0].replace("_"," ")} / {actual}</text>'+s+f'<text x="{x+18}" y="{y+521}" font-size="14" fill="#665747">Procedural tailoring diagnostic</text>')
+        x=j%3*400;y=j//3*540;actual=mode if mode in r.gaits else 'walk';pal=json.loads((art/r.family.id/'palette.json').read_text());b=from_record(r);s,f=actor(r,pal,b,design_for(r),t,actual,x+195,y+488,heads.get(r.family.id),None if sewn is None else sewn[r.family.id]);flags.extend((r.family.id,z) for z in f);out.append(f'<rect x="{x+6}" y="{y+6}" width="388" height="528" rx="10" fill="#faf5e9" stroke="#d7c9b3"/><path d="M{x+15},{y+488}h370" stroke="#c8b79f"/><text x="{x+18}" y="{y+30}" font-size="18" fill="#564234">{r.family.id.split("_illustrated")[0].replace("_"," ")} / {actual}</text>'+s+f'<text x="{x+18}" y="{y+521}" font-size="14" fill="#665747">Procedural tailoring diagnostic</text>')
     return ''.join(out)+'</svg>',flags
 
 def main():
