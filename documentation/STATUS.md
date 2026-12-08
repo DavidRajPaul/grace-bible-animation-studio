@@ -138,3 +138,6 @@ CPU review: 240 knee-length gait frames without proxy waist/width flags after ca
 
 ## Adaptive-joint and tilted-drape continuation (not accepted)
 Two 240-frame private CPU comparison clips decode successfully. Adaptive radius: no flagged inversions in 960 sampled limb poses, including the previously failing running elbows. Original shoulder cap restored. Tilted drape with narrower baseline reduces peak running row width from 185.17 to 158.50px; all 240 sampled proxy checks pass. These do not prove seamless joint pixels or physically correct cloth. Ankle underlap experiment remains separate; combined render stopped at 210/240 frames. 18 local unit tests pass. Grip artwork, turns, new body family and native combined playback are outstanding.
+
+## Shoulder / wrist correction candidate
+See `experiments/godot_motion_lab/modular/painted/IMPLEMENTATION_MATRIX.md`. Shoulder torso-local socket moved rearward/upward; all arm-chain transforms translated together. Four-gait private CPU comparison, 60 frames at 15fps with time-normalized cycles, no sampled flags. Wrist alignment and concealed overlap improved in three still crops. 22 local tests pass. Neither candidate is owner accepted, mobile integrated, or production ready.
