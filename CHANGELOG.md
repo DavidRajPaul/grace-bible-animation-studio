@@ -118,3 +118,6 @@
 
 ### v0.7C shared attachment slice
 - Extract family-independent metric limb pose and attachment functions; route shoulder and wrist wrappers through shared functions and add ankle overlap candidate. Add six metric fixture profiles, regression tests, high-bend audit and private painted review renderer. No cross-family artistic acceptance.
+
+### v0.7C shared family system (unreleased)
+- Add continuous tangent-arc joint fillets, fail-closed family/view registry, calibrated metric gait and shared closed garment drape/waist collar; six vector review families and regression audit. Keep original painted solver default; opt-in comparison. No final painted or native acceptance.
