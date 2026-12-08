@@ -159,3 +159,6 @@ Shared palette-aware material transfer upgrades all six hybrid rigs (42 textures
 
 ## Painted torso atlas review
 Six new independently painted upper costumes integrated into registered rigs via data-driven landmarks, with concealed sleeve underlay and child contour correction. Original heads, legs, feet and garment geometry unchanged. Actual six-family CPU evidence and four local tests; no private native verification or final artistic acceptance. See painted lab PAINTED_TORSO_REVIEW.md.
+
+## Sewn lower garment experiment (rejected)
+Measurement-based welded panel topology and local PBD solver, optional projected CPU preview. Six family walk clip decoded, 144 finite samples, all exceed provisional edge-strain gate, nine exceed sampled penetration tolerance. No external cloth solver integration, no sewn sleeves, no private native playback or final acceptance. See lab SEWN_DRAPE_REVIEW.md.
