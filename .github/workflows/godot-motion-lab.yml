@@ -81,3 +81,25 @@ jobs:
 
       - name: Check common family registry, joint fillets, gait and garments
         run: python experiments/godot_motion_lab/modular/painted/test_family_system.py
+
+      - name: Prepare native multi-family mesh fixtures
+        run: |
+          python -m pip install pillow
+          src=experiments/godot_motion_lab/modular/painted
+          python "$src/native_family_export.py" --registry "$src/hybrid_families.json" --out /tmp/grace-native-families --fixture --frames 8
+
+      - name: Render native multi-family Godot frames under Xvfb
+        run: |
+          set -o pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xauth libgl1-mesa-dri
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 120 xvfb-run -a -s "-screen 0 1280x1200x24" /tmp/grace-godot/Godot_v4.5.2-stable_linux.x86_64 --path /tmp/grace-native-families --rendering-method gl_compatibility --audio-driver Dummy -- --capture-test 2>&1 | tee /tmp/native-family.log
+          grep -F 'NATIVE_FAMILY_CAPTURE_OK: 6 frames, 6 populated tiles each, 2 gait modes' /tmp/native-family.log
+          ! grep -E 'SCRIPT ERROR|Parse Error|Empty character tile|No native pixels' /tmp/native-family.log
+
+      - name: Preserve native diagnostic captures
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-family-fixture-captures
+          path: ~/.local/share/godot/app_userdata/Grace Studio Native Family Review/native_*.png
+          if-no-files-found: error
