@@ -9,7 +9,12 @@ var caption: Label
 func _ready() -> void:
 	var data = JSON.parse_string(FileAccess.get_file_as_string("res://poses.json"))
 	if not data is Dictionary:
-		push_error("Missing or invalid prepared poses.json")
+		var notice := Label.new()
+		notice.position = Vector2(24, 40)
+		notice.text = "Grace Studio mobile preview\nPrivate artwork and pose data are not in Git.\nCopy assets/ and poses.json from the private payload into this project folder, then reopen and run."
+		notice.add_theme_color_override("font_color", Color("4c3527"))
+		notice.add_theme_font_size_override("font_size", 22)
+		add_child(notice)
 		set_process(false)
 		return
 	frames = data["frames"]
@@ -58,4 +63,4 @@ func apply_frame(index: int) -> void:
 		sprite.z_index = order
 		sprite.visible = true
 		order += 1
-	caption.text = "Grace painted modular study\n" + str(f["gait"]) + " — experimental side view"
+	caption.text = "Grace anatomical fit study\n" + str(f["gait"]) + " — experimental side view"
