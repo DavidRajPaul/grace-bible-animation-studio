@@ -13,11 +13,13 @@ from body_fit import point
 
 def prepare(assets):
     prepared=anatomy.prepare(assets)
+    # Preserve the entire proximal illustrated shoulder, not a cut cross section.
+    # Feather the ribbon over the cap; leave distal elbow/wrist artwork independent.
     cap=assets['sleeve'].copy(); y=np.indices(cap.shape[:2])[0]
     cap*=np.clip((135-y)/28,0,1)[:,:,None]
     return prepared,cap
 
-def apply(g,t,layers,assets,prepared):
+def apply(g,t,layers,assets,prepared,solver=smooth_grid):
     parts,cap=prepared;p=legacy.motion.gait_pose(g,t)
     q=lambda v:(480+legacy.S*(v[0]-p['root']),legacy.FLOOR+legacy.S*v[1]);issues=[];radii_used=[]
     out=list(layers);aa=dict(assets,shoulder_cap=cap)
@@ -26,8 +28,9 @@ def apply(g,t,layers,assets,prepared):
             pts=np.asarray([q(v) for v in p['legs' if kind=='leg' else 'arms'][i]['points']],float)
             names={s+str(i) for s in slots};original=next(l for l in out if l['name']==slots[0]+str(i))
             if kind=='arm':
+                # Match the EXACT existing shoulder transform, including projected shoulder twist.
                 anchor=np.array(point(original['m'],legacy.PROFILE['fit']['sleeve_shoulder_px']));pts+=anchor-pts[0]
-            tex,radii=parts[kind];left,right,bad,f=smooth_grid(pts,radii);radii_used.append(float(f))
+            tex,radii=parts[kind];left,right,bad,f=solver(pts,radii);radii_used.append(float(f['trim_fraction'] if isinstance(f,dict) else f))
             if bad:issues.append(f'{kind}{i}_corrective_required');continue
             pix,(x,y)=render_strip(tex,left,right);idx=min(j for j,l in enumerate(out) if l['name'] in names)
             out=[l for l in out if l['name'] not in names];key=kind+str(i)+'_surface';aa[key]=pix
