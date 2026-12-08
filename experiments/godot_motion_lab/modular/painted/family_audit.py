@@ -8,7 +8,7 @@ from family_gait import pose
 from family_cloth import cloth_pose
 from continuous_garment import capsule_slice
 from fillet_joint import fillet_grid
-from stance_gait import rot
+from family_gait import rot
 
 def audit(base=Path(__file__).parent):
     report={'joint':{},'gait':{}}
