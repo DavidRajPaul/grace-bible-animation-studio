@@ -1,4 +1,4 @@
-import {add,sub,mul,mix,clamp,smooth,links,FOOT,footPoint,projectGait,directionalPose} from './rig-core.mjs';
+import {clip,add,sub,mul,mix,clamp,smooth,links,FOOT,footPoint,projectGait,directionalPose} from './rig-core.mjs';
 const canvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
 const length=v=>Math.hypot(...v), unit=v=>mul(v,1/Math.max(.001,length(v))), right=v=>[v[1],-v[0]], cross=(a,b)=>a[0]*b[1]-a[1]*b[0];
 const img=async url=>{const x=new Image();x.src=url;await x.decode();return x};
@@ -45,3 +45,43 @@ export class AssetRenderer{
  if(opts.skeleton){ctx.strokeStyle='#168c96';ctx.fillStyle='#fff';ctx.lineWidth=2;for(const [a,b] of links){ctx.beginPath();ctx.moveTo(...state.j[a]);ctx.lineTo(...state.j[b]);ctx.stroke();}for(const v of Object.values(state.j)){ctx.beginPath();ctx.arc(...v,4,0,Math.PI*2);ctx.fill();ctx.stroke();}}
  return this.stats={surfaces,triangles,folds,corrected,view};}
 }
+
+// BEGIN ARTICULATED ARI — included in the private creator standalone build.
+// Art is segmented, independently anchored to the original shared spatial pose.
+// No full-body texture or motion damping is used on this path.
+const ariV=(a,b)=>[a[0]-b[0],a[1]-b[1]],ariAdd=(a,b)=>[a[0]+b[0],a[1]+b[1]],ariMul=(a,k)=>[a[0]*k,a[1]*k],ariLen=a=>Math.hypot(...a),ariUnit=a=>ariMul(a,1/Math.max(.0001,ariLen(a))),ariPerp=a=>[a[1],-a[0]];
+const ariTintCache=new WeakMap();
+async function loadArticulatedAri(pack){const seen=new Set;for(const group of Object.values(pack.articulated?.adult_male_ari??{}))for(const p of Object.values(group)){if(seen.has(p))continue;seen.add(p);const get=async url=>{const i=new Image;i.src=url;await i.decode();return i};[p.texture,p.base,p.ink]=await Promise.all([get(p.image),get(p.baseImage),get(p.inkImage)]);}return pack;}
+function ariTexture(p,col,dark){let m=ariTintCache.get(p);if(!m){m=new Map;ariTintCache.set(p,m);}const key=(col??'')+'|'+dark;if(m.has(key))return m.get(key);const c=document.createElement('canvas');c.width=p.width;c.height=p.height;const x=c.getContext('2d');if(col&&p.tintChannel){x.drawImage(p.base,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='source-atop';x.drawImage(p.ink,0,0);}else{x.drawImage(p.texture,0,0);}if(dark){x.globalCompositeOperation='source-atop';x.fillStyle='rgba(0,0,0,.10)';x.fillRect(0,0,c.width,c.height);}if(m.size>40)m.clear();m.set(key,c);return c;}
+function ariAffine(ctx,tex,src,dst){const u=ariV(src[1],src[0]),v=ariV(src[2],src[0]),a=ariV(dst[1],dst[0]),b=ariV(dst[2],dst[0]),det=u[0]*v[1]-u[1]*v[0];if(Math.abs(det)<.0001)throw Error('Invalid source anchor triangle');const m00=(a[0]*v[1]-b[0]*u[1])/det,m01=(b[0]*u[0]-a[0]*v[0])/det,m10=(a[1]*v[1]-b[1]*u[1])/det,m11=(b[1]*u[0]-a[1]*v[0])/det;ctx.save();ctx.transform(m00,m10,m01,m11,dst[0][0]-m00*src[0][0]-m01*src[0][1],dst[0][1]-m10*src[0][0]-m11*src[0][1]);ctx.drawImage(tex,0,0);ctx.restore();}
+function ariBone(ctx,p,tex,a,b,width,mirror=false){const [s,e]=p.anchors,u=ariUnit(ariV(e,s)),n=ariPerp(u),d=ariUnit(ariV(b,a)),q=ariPerp(d);ariAffine(ctx,tex,[s,e,ariAdd(s,n)],[a,b,ariAdd(a,ariMul(q,width*(mirror?-1:1)))]);}
+// The spine cage is isolated from arm and leg joints. Source-local coordinates
+// use chest/pelvis as the two longitudinal anchors. Neck controls upper tangent.
+function ariSpineCage(p,j,width){const [s,e]=p.anchors,u=ariUnit(ariV(e,s)),n=ariPerp(u),l=ariLen(ariV(e,s)),d=ariV(j.pelvis,j.chest),len=ariLen(d),axis=ariUnit(d),up=ariUnit(ariV(j.chest,j.neck)),vs=[],uv=[],tri=[];for(let r=0;r<4;r++)for(let c=0;c<4;c++){const q=[c*p.width/3,r*p.height/3],v=ariV(q,s),along=(v[0]*u[0]+v[1]*u[1])/l,across=v[0]*n[0]+v[1]*n[1],t=Math.max(0,Math.min(1,along)),blend=(1-t)*(1-t),tangent=ariUnit(ariAdd(ariMul(axis,1-blend),ariMul(up,blend))),bow=ariMul(ariV(up,axis),Math.sin(t*Math.PI)*len*.12),point=ariAdd(ariAdd(j.chest,ariMul(d,along)),bow);vs.push(ariAdd(point,ariMul(ariPerp(tangent),across*width)));uv.push(q);}for(let r=0;r<3;r++)for(let c=0;c<3;c++){const i=r*4+c;tri.push([i,i+1,i+4],[i+1,i+5,i+4]);}return {vs,uv,tri};}
+function ariDrawCage(ctx,texture,g){for(const tr of g.tri){const dst=tr.map(i=>g.vs[i]),src=tr.map(i=>g.uv[i]),center=ariMul(ariAdd(ariAdd(dst[0],dst[1]),dst[2]),1/3);ctx.save();ctx.beginPath();dst.forEach((q,i)=>{const p=ariAdd(q,ariMul(ariUnit(ariV(q,center)),.45));i?ctx.lineTo(...p):ctx.moveTo(...p)});ctx.closePath();ctx.clip();ariAffine(ctx,texture,src,dst);ctx.restore();}}
+function renderArticulatedAri(ctx,pack,c,t,{bones=false,wire=false,background=true}={}){const parts=pack.articulated?.adult_male_ari?.[c.view];if(!parts)throw Error('No calibrated articulated Ari assets');const state=directionalPose(clip(c.motion,t,c.id),c.view),j=state.j,sideView=c.view==='profile',sl=c.sliders??{},colors=c.colors??{},scale=.66,order=[],feet={};ctx.clearRect(0,0,500,700);if(background){ctx.fillStyle='#f7f4ee';ctx.fillRect(0,0,500,700);ctx.strokeStyle='#ccc5b6';ctx.beginPath();ctx.moveTo(20,640);ctx.lineTo(480,640);ctx.stroke();}
+ // Positive spatial x is the far side of the right-facing profile camera. At 25 degrees, keep the same stable side designation.
+ const near='L',far='R',dark=s=>sideView&&s===far;
+ const tex=(p,d=false)=>ariTexture(p,colors[p.tintChannel],d);
+ const bone=(slot,s,a,b,w=scale,mirror=false)=>{const p=parts[slot];ariBone(ctx,p,tex(p,dark(s)),a,b,w,mirror);order.push(s+':'+slot);};
+ const end=(a,b,l)=>ariAdd(b,ariMul(ariUnit(ariV(b,a)),l));
+ const start=(a,b,l)=>ariAdd(a,ariMul(ariUnit(ariV(b,a)),-l));
+ function arm(s){const a=j['shoulder'+s],b=j['elbow'+s],w=j['wrist'+s];bone('upperArm',s,a,b,.59);bone('forearm',s,b,w,.59);bone('sleeve',s,a,ariAdd(a,ariMul(ariV(b,a),.66)),.72);}
+ function hand(s){const a=j['elbow'+s],w=j['wrist'+s],choice=c.slots?.hands,slot=choice==='open_wave'||c.motion==='wave'&&s==='R'?'hand_open':choice==='grip'||c.motion==='run'?'hand_grip':'hand';bone(slot,s,w,end(a,w,50*(sl.handLength??1)),.52*(sl.handWidth??1),!sideView&&s==='R');}
+ function foot(s){const f=state.feet?.[s],a=j['ankle'+s],flex=f?.toeFlex??0,slot=flex>.2?'foot_toe_off':'foot_flat',p=parts[slot];let heel,toe;
+ if(f){heel=projectGait(footPoint(f,0,FOOT.sole,FOOT.heel),state);toe=projectGait(footPoint(f,0,FOOT.sole,FOOT.toe),state);}else{heel=ariAdd(a,[-12,30]);toe=ariAdd(a,[sideView?22:12,30]);}
+ // Right-facing sandal image is registered to its authored ankle and contact edge.
+ // The projected contact line is taken from the actual gait; 3/4 is approximate foreshortening.
+ const projectedContact={heel:[...heel],toe:[...toe]};if(!sideView){const dx=toe[0]-heel[0];if(Math.abs(dx)<38){const mid=(heel[0]+toe[0])/2;heel=[mid-19,heel[1]];toe=[mid+19,toe[1]];}}
+ const det=(heel[0]-a[0])*(toe[1]-a[1])-(heel[1]-a[1])*(toe[0]-a[0]);if(Math.abs(det)<.01){toe=ariAdd(toe,[.1,0]);}
+ ariAffine(ctx,tex(p,dark(s)),p.anchors,[a,heel,toe]);feet[s]={slot,toeFlex:flex,contact:f?.contact??false,heel,toe,projectedContact,worldContact:f?.contact?footPoint(f,0,FOOT.sole,f.pivot):null};order.push(s+':'+slot);}
+ function shin(s){bone('shin',s,j['knee'+s],j['ankle'+s],.58);}
+ function thigh(s){bone('thigh',s,j['hip'+s],j['knee'+s],.61);}
+ let torsoGrid;function torso(){const p=parts.torso,w=scale*(sl.bellyWidth??1);torsoGrid=ariSpineCage(p,j,w);const a=ariUnit(ariV(j.pelvis,j.chest)),b=ariUnit(ariV(j.chest,j.neck));if(ariLen(ariV(a,b))<.02)ariBone(ctx,p,tex(p),j.chest,j.pelvis,w);else ariDrawCage(ctx,tex(p),torsoGrid);order.push('torsoTunic+belt');}
+ function head(){const p=parts.head;ariBone(ctx,p,tex(p),j.head,j.neck,.66*(sl.jawWidth??1));order.push('head+hair+beard');}
+ function pelvis(){const p=parts.pelvisCap;if(!p||sideView)return;const a=ariAdd(j.pelvis,[0,-24]),b=ariAdd(j.pelvis,[0,12]);ariBone(ctx,p,tex(p),a,b,.46);order.push('pelvisCap');}
+ if(sideView){arm(far);hand(far);foot(far);shin(far);thigh(far);pelvis();torso();foot(near);shin(near);thigh(near);head();arm(near);hand(near);}else{arm(far);hand(far);foot(far);foot(near);shin(far);shin(near);thigh(far);thigh(near);pelvis();torso();head();arm(near);hand(near);}
+ if(bones||wire){ctx.strokeStyle='#13857c';ctx.fillStyle='#fff';ctx.lineWidth=1.5;for(const [a,b] of links){ctx.beginPath();ctx.moveTo(...j[a]);ctx.lineTo(...j[b]);ctx.stroke();}for(const p of Object.values(j)){ctx.beginPath();ctx.arc(...p,2.5,0,Math.PI*2);ctx.fill();ctx.stroke();}}
+ return {triangles:18,guardFactor:1,folds:0,view:c.view,mode:'separated-articulated-parts',order,feet,joints:j,torsoAnchor:[j.chest,j.pelvis],torsoVertices:torsoGrid.vs,wholeBodyWarp:false};}
+// END ARTICULATED ARI
+export {loadArticulatedAri,renderArticulatedAri,ariSpineCage};

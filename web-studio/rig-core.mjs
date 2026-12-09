@@ -120,12 +120,12 @@ export function gaitFoot(phase,side,config=GAIT){
  if(f<stance){
   let pitch=f<heelEnd?strike*(1-smooth(f/heelEnd)):f>toeStart?release*smooth((f-toeStart)/(stance-toeStart)):0;
   const pivot=pitch<0?foot.heel:pitch>0?foot.toe:0;
-  return {...anchoredFoot(x,anchor,pitch,pivot,ground,foot),contact:true,phase:f,anchor,mode:pitch<0?'heel':pitch>0?'toe':'flat'};
+  return {...anchoredFoot(x,anchor,pitch,pivot,ground,foot),contact:true,phase:f,anchor,toeFlex:Math.max(0,pitch)/release,mode:pitch<0?'heel':pitch>0?'toe':'flat'};
  }
  const q=clamp((f-stance)/(1-stance),0,1),a=anchoredFoot(x,anchor,release,foot.toe,ground,foot),b=anchoredFoot(x,anchor+stride,strike,foot.heel,ground,foot);
  const pitch=release+(strike-release)*smooth(q),z=a.ankle[2]+(b.ankle[2]-a.ankle[2])*smooth(q),lift=(config.running?67:34)*(config.liftScale??1)*Math.sin(Math.PI*q)**2;
  const lowest=Math.max(...[foot.heel,foot.toe].map(z=>footOffset(0,foot.sole,z,pitch)[1]));
- return {ankle:[x,ground-lowest-lift,z],pitch,contact:false,phase:f,anchor,mode:'swing'};
+ return {ankle:[x,ground-lowest-lift,z],pitch,contact:false,phase:f,anchor,toeFlex:Math.max(0,pitch)/release,mode:'swing'};
 }
 // A camera change projects the same world pose; it never regenerates motion.
 export function projectGait(v,state){const rad=state.cameraPitch*Math.PI/180, yaw=(state.cameraYaw||0)*Math.PI/180, x=v[0]-250,z=v[2]-state.rootZ;return [250+x*Math.cos(yaw)+z*Math.sin(yaw),state.screenGround+(v[1]-state.ground)*Math.cos(rad)+(z*Math.cos(yaw)-x*Math.sin(yaw))*Math.sin(rad)]}

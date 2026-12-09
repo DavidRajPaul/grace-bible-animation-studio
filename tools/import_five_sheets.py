@@ -30,7 +30,7 @@ def save_part(im,out,id,slot,variant,channel):
     return dict(id=id,slot=slot,variant=variant,file=f.name,fileBase=id+'_base.png',fileInk=id+'_ink.png',width=im.width,height=im.height,tintChannel=channel,pivotNormalized=[.5,.5],attachJoint='head' if slot in ['eyes','eyebrows','nose','mouth','ears','hairFront','beard','headBase'] else None,endJoint=None,zIndex=0,calibrated=False)
 
 def run(source,out):
-    out.mkdir(parents=True,exist_ok=True); sheets={i:Image.open(source/f'sheet{i}.jpeg').convert('RGB') for i in range(1,6)}
+    out.mkdir(parents=True,exist_ok=True); sheets={i:Image.open(source/f'sheet{i}.jpeg').convert('RGB') for i in range(1,7) if (source/f'sheet{i}.jpeg').exists()}
     assert all(im.size==(1536,864) for im in sheets.values())
     common=out/'shared';parts=[]
     channels={'eyes':'eyes','eyebrows':'hair','ears':'skin','nose':'skin','hairFront':'hair','beard':'beard','topTorso':'shirt','bottomPelvis':'pants','skirt':'pants','belt':'belt','footwear':'footwear','outerRobe':'shirt','hat':'shirt','hands':'skin','feet':'skin','headBase':'skin'}
@@ -62,9 +62,16 @@ def run(source,out):
     bodies={}
     for aid,spec in BODIES.items():
         views=[spec]+([PROFILE] if aid=='adult_male_ari' else [])
+        if 6 in sheets and aid!='adult_male_ari':
+            from articulated_sheets import PROFILE6
+            box,joints=PROFILE6[aid];views.append(dict(sheet=6,box=box,joints=joints,view='profile'))
         root=out/'archetypes'/aid;root.mkdir(parents=True,exist_ok=True); entries=[]
         for v in views:
-            box=v['box']; im=crop(sheets[v['sheet']],box,True); name=v['view'];file=root/(name+'.png');im.save(file)
+            box=v['box']; im=crop(sheets[v['sheet']],box,True);
+            if v['sheet']==6:
+                from articulated_sheets import extract
+                im=extract(sheets[6],box,remove_floor=True)
+            name=v['view'];file=root/(name+'.png');im.save(file)
             bind={k:[x-box[0],y-box[1]] for k,(x,y) in zip(JOINTS,v['joints'])}
             # Candidate source-region part crops, with overlapping joint margins. These
             # preserve pixels but are not isolated anatomy; artist masking remains necessary.
@@ -83,6 +90,9 @@ def run(source,out):
     packed={'bodies':{},'catalog':[]}
     for aid,m in bodies.items():packed['bodies'][aid]={**m,'views':[{**v,'image':pngdata(out/'archetypes'/aid/v['file'])} for v in m['views']]}
     for e in parts:packed['catalog'].append({**e,'image':pngdata(common/e['file']),'baseImage':pngdata(common/e['fileBase']),'inkImage':pngdata(common/e['fileInk'])})
+    if 6 in sheets:
+        from articulated_sheets import make
+        packed['articulated']=make(sheets,out/'articulated')
     (out/'creator-pack.json').write_text(json.dumps(packed,separators=(',',':')))
     print('Imported',len(parts),'shared components;',len(bodies),'body archetypes;',sum(len(m['views']) for m in bodies.values()),'authored views')
 if __name__=='__main__':run(Path(sys.argv[1]) if len(sys.argv)>1 else ROOT/'private-sheets',Path(sys.argv[2]) if len(sys.argv)>2 else ROOT/'web-studio/assets/creator-private')
