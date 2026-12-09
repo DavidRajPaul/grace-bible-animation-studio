@@ -21,12 +21,12 @@ def smooth(v):
         p,q=v[i:i+2];a=p+(q-v[max(0,i-1)])/6;b=q-(v[min(len(v)-1,i+2)]-p)/6;s+=' C'+xy(a)+' '+xy(b)+' '+xy(q)
     return s
 
-def actor(r,pal,b,d,t,mode,ox,oy,head=None,sewn=None,covered=False, *, metric=None, view="side_right", appearance=None, accessories=None):
+def actor(r,pal,b,d,t,mode,ox,oy,head=None,sewn=None,covered=False, *, metric=None, view="side_right", appearance=None, accessories=None, cut=None, donor=""):
     if metric is not None and (metric.family_id != r.family.id or metric.mode != mode or metric.time != t):raise ValueError("pose/actor mismatch")
     if view != "side_right":
         if view != "front" or metric is None or appearance is None or not covered or sewn is not None:raise ValueError("front requires shared metric pose, directional art and covered garment")
         from directional_render import front_actor
-        return front_actor(r,pal,b,d,metric,ox,oy,S,appearance,accessories or {})
+        return front_actor(r,pal,b,d,metric,ox,oy,S,appearance,accessories or {},cut,donor)
     directional=appearance is not None
     if directional and metric is None:raise ValueError("directional art requires shared metric pose")
     accessories=accessories or {}
@@ -35,7 +35,10 @@ def actor(r,pal,b,d,t,mode,ox,oy,head=None,sewn=None,covered=False, *, metric=No
     def line(v,c,w=1.2):fill(smooth(v),'none',c,w)
     def grad(tag,c):
         ident=f.id+tag;out.append(f'<defs><linearGradient id="{ident}"><stop stop-color="{shade(c,.76)}"/><stop offset=".45" stop-color="{shade(c,1.13)}"/><stop offset="1" stop-color="{shade(c,.87)}"/></linearGradient></defs>');return 'url(#'+ident+')'
-    cg=grad('cloth',cloth)
+    cg=grad('cloth',cloth);texture=None
+    if cut:
+        from hybrid_texture import overlay
+        texture=True
     if directional:
         from directional_material import SkinMaterial
         from directional_art import neck_svg,head_svg
@@ -75,7 +78,15 @@ def actor(r,pal,b,d,t,mode,ox,oy,head=None,sewn=None,covered=False, *, metric=No
         n=T(*r.sockets['neck']);hh=b.head_height*S;hw=hh*.78
         out.append(head_svg(*n,hh,hw,material,pal,'side_right',appearance,accessories,metric.phase,layer='back'))
         out.append(neck_svg(*n,hh,hw,material,'side_right'))
-    if sewn is None:fill(outline,cg)
+    if sewn is None:
+        fill(outline,cg)
+        if texture:
+            pts=np.vstack((L,R,back,front));lo=pts.min(axis=0)-4;hi=pts.max(axis=0)+4
+            out.append(overlay(f.id+'side_fabric',outline,cloth,cut.textile,donor,(*lo,*(hi-lo))))
+        if cut and cut.detail in ('vest','overlap','wrap'):
+            a=T(-b.neck*.45,-b.torso);c=T(b.chest*.14,-b.torso*.62);e=T(b.waist*.24,-b.torso*.03)
+            fill('M'+xy(a)+' Q'+xy(c)+' '+xy(e)+' L'+xy(T(-b.waist*.24,-b.torso*.03))+' Q'+xy(T(-b.chest*.40,-b.torso*.63))+' '+xy(a)+' Z',shade(cloth,.80),shade(cloth,.64),1.1)
+            line([a,c,e],trim,1.5)
     else:
         from sewn_review import draw_lower
         raw,faces,n=sewn;out.append(draw_lower(raw,faces,n,Q,hip,cloth,ink));top=raw[:n];L[1]=Q(hip+np.array([top[:,0].min(),0.]));R[1]=Q(hip+np.array([top[:,0].max(),0.]));back[-1]=L[1];front[-1]=R[1];rev=smooth(front[::-1]);fill(smooth(back)+' L'+xy(front[-1])+rev[rev.index(' C'):]+' Z',cg)

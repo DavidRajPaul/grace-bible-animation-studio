@@ -32,8 +32,8 @@ def hand_curve(wrist,u,v,hl,hw,wr,thumb_sign=1):
     details.append('M'+p(.74*thumb_sign,.47)+' Q'+p(.52*thumb_sign,.31)+' '+p(.31*thumb_sign,.38))
     return curve,' '.join(details)
 
-def front_hand(wrist,dy,distal_scale,body,skin,fill,side,scale):
-    u=np.array((0.,1. if dy>=0 else -1.));v=np.array((1.,0.));wr=body.arm_radius*.51*scale
+def front_hand(wrist,dy,distal_scale,body,skin,fill,side,scale,dz=0.):
+    u=np.array((dz,dy));u=u/max(np.linalg.norm(u),1e-9);v=np.array((u[1],-u[0])) if abs(dz)>1e-10 else np.array((1.,0.));wr=body.arm_radius*.51*scale
     hw=max(wr,body.hand_width*scale*.5);hl=body.hand_length*scale*max(.32,distal_scale)
     # Overlap the projected wrist ring (concealed, no stroke across attachment).
     w=np.asarray(wrist)-u*hl*.11

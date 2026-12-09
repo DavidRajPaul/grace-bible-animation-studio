@@ -123,7 +123,7 @@ class MetricPose:
         return np.array((origin[0] + scale*x, origin[1] + scale*y))
 
 
-def sample(record, time, mode='walk', widths=None):
+def sample(record, time, mode='walk', widths=None, *, arm_clearance=False):
     if mode not in record.gaits:
         raise ValueError('unsupported motion profile: ' + mode)
     if not math.isfinite(time): raise ValueError('invalid time')
@@ -138,7 +138,14 @@ def sample(record, time, mode='walk', widths=None):
     head = bodypoint(record.sockets['neck'][0], record.sockets['neck'][1]-b.head_height*.48)
     arms=[]; legs=[]
     for i, sign in enumerate((-1, 1)):
-        arms.append(tuple(xyz(q, sign*b.shoulder/2) for q in p['arms'][i]))
+        arm=tuple(xyz(q, sign*b.shoulder/2) for q in p['arms'][i])
+        if arm_clearance:
+            # Rotate complete limb about shoulder along forward axis, preserving
+            # both segment lengths. Angle responds to actual sagittal swing.
+            shoulder=np.asarray(arm[0]); swing=abs(arm[-1][0]-arm[0][0]); a=sign*math.radians(8+min(10,18*swing/b.torso))
+            c,si=math.cos(a),math.sin(a); rotation=np.array([[1,0,0],[0,c,-si],[0,si,c]])
+            arm=tuple(tuple(shoulder+rotation@(np.asarray(q)-shoulder)) for q in arm)
+        arms.append(arm)
         l = p['legs'][i]; z = sign*w.stance/2
         legs.append(Leg(tuple(xyz(q,z) for q in l['points']), l['pitch'], l['contact'],
                         (l['anchor'],0.,z) if l['contact'] else None,

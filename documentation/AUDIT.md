@@ -173,3 +173,6 @@ The native renderer draws actual indexed mesh triangles, not prerecorded frames.
 
 ## V0.7C directional review limitations (2026-12-09)
 The earlier local front/side prototype used independent synthetic motion and per-cell scale normalization; it was not promoted. New metric lab path preserves original sagittal samples and fixed scale but assumes constant lateral limb planes. Front movement lacks transverse weight transfer, yaw/roll and directional painted identity. Vector anatomy and broad cloth remain visually unaccepted; the material contract does not certify baked legacy art. No native or mobile directional verification or production merge.
+
+## Hybrid wardrobe review limitations (2026-12-09)
+Narrower trial side design triggered 46 width flags and was discarded; retained original validated side envelope. Front cut profiles and arm clearance improve readability but professional acting and silhouettes remain unresolved. External texture download blocked; preview uses original weave and private painted donor. Bounding-box texture mapping does not establish deformation-stable UVs. No main merge or publication.

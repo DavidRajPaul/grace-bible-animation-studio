@@ -54,3 +54,6 @@ See [COVERED_GARMENT_REVIEW.md](COVERED_GARMENT_REVIEW.md). Rejected 3D sewn sol
 
 ## Directional metric pose checkpoint (v0.7C)
 See [DIRECTIONAL_METRIC_REVIEW.md](DIRECTIONAL_METRIC_REVIEW.md). Shared metric lab path, 528 original gait state and front polygon coverage checks, 22 local tests and six decoded 3-second CPU clips. Existing side default retained. No native directional runtime, production integration or final artistic acceptance. V0.7D held.
+
+## Hybrid wardrobe correction (v0.7C)
+See [HYBRID_WARDROBE_REVIEW.md](HYBRID_WARDROBE_REVIEW.md). Six opt-in cuts, front fitted profiles, shared arm-plane clearance and clipped raster textile materials. 264 sampled states, zero final coverage/width flags; 25 local tests, six decoded three-second CPU clips. Private painted donor not committed; no external download, native Godot directional verification or art acceptance. V0.7C remains open.

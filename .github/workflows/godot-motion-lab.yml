@@ -122,3 +122,6 @@ jobs:
         run: |
           python -m pip install cairosvg
           python experiments/godot_motion_lab/modular/painted/test_directional.py
+
+      - name: Check hybrid wardrobe and shared arm clearance
+        run: python experiments/godot_motion_lab/modular/painted/test_hybrid.py

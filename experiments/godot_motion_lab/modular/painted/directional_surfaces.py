@@ -40,10 +40,20 @@ def envelope(rings, rows=65):
     return np.r_[np.column_stack((lo,ys)),np.column_stack((hi,ys))[::-1]]
 
 def front_tube(points,radius,kind,fraction=1.,ease=1.):
+    points=np.asarray(points,float); origin=points[0].copy(); angle=0.
+    if kind=='arm' and not np.allclose(points[:,2],origin[2]):
+        # Recover the rotated sagittal plane from the projected joint chain.
+        v=points[np.argmax(abs(points[:,1]-origin[1]))]-origin
+        angle=np.arctan(v[2]/v[1]); c0,s0=np.cos(angle),np.sin(angle)
+        inv=np.array([[1,0,0],[0,c0,s0],[0,-s0,c0]])
+        points=(points-origin)@inv.T+origin
     c,n,rad,z,bad=tube(points,radius,kind)
     k=max(2,int(len(c)*fraction));c,n,rad=c[:k],n[:k],rad[:k]*ease
     t=np.linspace(0,2*np.pi,16,endpoint=False)
     rings=np.stack((z+rad[:,None]*np.cos(t),c[:,1,None]+n[:,1,None]*rad[:,None]*np.sin(t)),axis=2)
+    if angle:
+        yy=rings[...,1]-origin[1];zz=rings[...,0]-origin[2];co,si=np.cos(angle),np.sin(angle)
+        rings=np.stack((origin[2]+si*yy+co*zz,origin[1]+co*yy-si*zz),axis=2)
     return envelope(rings),bad
 
 def front_foot(leg,g,body):
@@ -69,14 +79,18 @@ def front_foot(leg,g,body):
         hi.append(p)
     return np.asarray(lo[:-1]+hi[:-1])
 
-def front_garment(record,metric,body,design,polys):
+def front_garment(record,metric,body,design,polys,cut=None):
     w=metric.widths;g=record.wardrobe['geometry'];hip=metric.pelvis[1]
     # Waist plane is the registered pelvis/hip station, not an arbitrary
     # costume-dependent skeleton. Actual front hip width, stance and ease.
     waist=max(w.hip/2+design.ease/2,w.stance/2+body.leg_radius+g['clearance']*2)
     hem=waist+design.flare/2
     local=[p-np.array((0.,hip)) for p in polys]
-    rows,flags=fit_rows(local,g['length'],waist,hem,g['clearance'],metric.phase)
+    if cut is None:
+        rows,flags=fit_rows(local,g['length'],waist,hem,g['clearance'],metric.phase)
+    else:
+        from hybrid_wardrobe import profile_rows
+        rows,_=profile_rows(local,g['length'],w.hip/2+design.ease/2,waist,g['clearance'],metric.phase,cut); flags=[]
     err=audit_rows(rows,local,g['clearance'])
     if err>1e-8:flags.append('front_coverage_conflict')
     if (rows[:,2]-rows[:,1]).max()>2*max(waist,hem)*g['max_width_ratio']:flags.append('front_corrective_width')

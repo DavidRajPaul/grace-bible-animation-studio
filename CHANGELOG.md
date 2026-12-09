@@ -127,3 +127,6 @@
 
 ### Experimental directional metric review (unreleased)
 - Add opt-in shared metric front/side pose, front projected limb envelopes and coverage, reusable material, rounded sleeve/wrist curves and configurable layered headband/veil/belt to the existing procedural review path. Preserve the default side renderer. CPU lab evidence only.
+
+### Experimental hybrid wardrobe (unreleased)
+- Add explicit reusable cuts, projected front profiles, shared arm-plane adjustment and clipped raster textile overlays. Preserve legacy side coverage envelope; no final artistic or native directional acceptance.
