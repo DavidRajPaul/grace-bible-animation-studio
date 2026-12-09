@@ -1,0 +1,7 @@
+# Pilot-first opening action (visual development)
+
+The opening twelve-second proof uses recovered private illustrated woodcutter layers and the owner's original river plate and uploaded textiles. The generic module studio/action_motion.py provides strict planar two-bone inverse kinematics, shared grip-to-wrist transforms, smooth key interpolation and deterministic ballistic release. Unreachable targets are rejected. It is used in the private scene renderer, not yet integrated into the main screenplay compiler or native Godot.
+
+Local evidence: 288 decoded frames, 540x960 at 24fps; 147 two-arm pose samples; maximum socket residual 1.28e-13 local pixels and maximum arm-length residual 7.82e-14 local pixels; five unit tests. Fixed painted closed fists, not articulated fingers. Actor rig uses recovered provisional side art; supporting workers are stationary; face reaction uses a static illustrated expression; axe trajectory is authored, not a collision simulation; foley is synthesized and there is no dialogue. This is not a finished film, native-HD render, or owner-approved performance.
+
+Private source, exact assets, scene frames and report belong in the versioned recovery archive; do not commit private images, audio, or videos. Next priorities: calibrated Elisha acting and directed gaze, natural recorded voice/aligned visemes, stick release, floating iron and retrieval; refine opening animation before final episode acceptance. Keep PR #11 separate and unfinished, no merge or publication.
