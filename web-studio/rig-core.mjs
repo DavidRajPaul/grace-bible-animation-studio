@@ -2,6 +2,25 @@
 export const H=95, GROUND_Y=640;
 export const L={upper:84,fore:79,thigh:116,shin:116};
 export const PROPORTIONS={pelvisY:380,chest:149,neck:36,head:54,shoulder:59,hip:34};
+// Anatomical presets are independently calibrated, not uniformly scaled adults.
+// Lengths are stage-local; all heights use the same drawing-units-per-metre.
+const PIXELS_PER_METRE=95*5.75/1.70;
+function family(heightM,headsTall,lengths,shape,posture=0){
+ const height=heightM*PIXELS_PER_METRE,H=height/headsTall,sole=shape.sole;
+ const pelvisY=GROUND_Y-sole-lengths.thigh-lengths.shin+shape.kneeSlack;
+ const headY=GROUND_Y-height+H*.53;
+ const axial=pelvisY-headY,neck=shape.neck,head=shape.head;
+ return Object.freeze({heightM,headsTall,H,height,scale:height/(95*5.75),lengths:Object.freeze(lengths),proportions:Object.freeze({pelvisY,chest:axial-neck-head,neck,head,shoulder:shape.shoulder,hip:shape.hip}),foot:Object.freeze({heel:-18*shape.footScale,toe:34*shape.footScale,sole,halfWidth:17*shape.footScale}),posture,torsoWidth:shape.torsoWidth,footStance:shape.footStance});
+}
+export const ARCHETYPES=Object.freeze({
+ adult_male_ari:Object.freeze({heightM:1.70,headsTall:5.75,H:95,height:95*5.75,scale:1,lengths:L,proportions:PROPORTIONS,foot:{heel:-18,toe:34,sole:30,halfWidth:17},posture:0,torsoWidth:1,footStance:43}),
+ child_boy:family(1.22,4.5,{upper:61,fore:53,thigh:73,shin:72},{sole:23,kneeSlack:7,neck:21,head:43,shoulder:34,hip:23,footScale:.72,torsoWidth:.71,footStance:30}),
+ child_girl:family(1.20,4.5,{upper:59,fore:52,thigh:72,shin:71},{sole:22,kneeSlack:7,neck:21,head:43,shoulder:33,hip:24,footScale:.70,torsoWidth:.69,footStance:30}),
+ adult_female:family(1.64,5.75,{upper:79,fore:74,thigh:116,shin:112},{sole:27,kneeSlack:7,neck:34,head:49,shoulder:48,hip:39,footScale:.92,torsoWidth:.9,footStance:40}),
+ adult_male_heavy:family(1.72,5.6,{upper:87,fore:79,thigh:109,shin:110},{sole:31,kneeSlack:10,neck:33,head:50,shoulder:70,hip:46,footScale:1.05,torsoWidth:1.25,footStance:50}),
+ elder_male:family(1.62,5.4,{upper:81,fore:76,thigh:105,shin:108},{sole:28,kneeSlack:9,neck:32,head:49,shoulder:53,hip:34,footScale:.93,torsoWidth:.92,footStance:40},7),
+ elder_female:family(1.56,5.3,{upper:77,fore:70,thigh:100,shin:101},{sole:27,kneeSlack:8,neck:30,head:48,shoulder:48,hip:41,footScale:.89,torsoWidth:1.02,footStance:41},6)
+});
 export const defaults={name:'Ari',heightM:1.70,skin:'#bc8054',hair:'#392d27',shirt:'#648b88',pants:'#534f67',eyes:'#49352b',hairStyle:'curly',beard:'short',mood:'happy'};
 export const dist=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
 export const mix=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
@@ -17,32 +36,34 @@ export function ik(a,target,l1,l2,bend,maxBend=145){
  const d=clamp(r,min,l1+l2-.0001),x=(l1*l1-l2*l2+d*d)/(2*d),h=Math.sqrt(Math.max(0,l1*l1-x*x));
  return {joint:add(add(a,mul(u,x)),mul(n,h*bend)),end:add(a,mul(u,d)),clamped:Math.abs(d-r)>1e-4};
 }
-export function pose({shift=0,drop=0,tilt=0,arms,feet,armAngles}={}){
- const p=[250+shift,PROPORTIONS.pelvisY+drop], angle=tilt*Math.PI/180, u=[Math.cos(angle),Math.sin(angle)],v=[Math.sin(angle),-Math.cos(angle)];
- const chest=add(p,mul(v,PROPORTIONS.chest)),neck=add(chest,mul(v,PROPORTIONS.neck)),head=add(neck,mul(v,PROPORTIONS.head));
+export function pose({shift=0,drop=0,tilt=0,arms,feet,armAngles,archetype='adult_male_ari'}={}){
+ const A=ARCHETYPES[archetype];if(!A)throw Error("Unknown archetype "+archetype);const P=A.proportions,B=A.lengths;
+ const p=[250+shift,P.pelvisY+drop], angle=tilt*Math.PI/180, u=[Math.cos(angle),Math.sin(angle)],v=[Math.sin(angle),-Math.cos(angle)];
+ const chest=add(p,mul(v,P.chest)),neck=add(chest,mul(v,P.neck)),head=add(neck,mul(v,P.head));
  const j={pelvis:p,chest,neck,head}; const limits={};
  for(const [side,sign] of [['L',-1],['R',1]]){
-  const hip=add(p,mul(u,PROPORTIONS.hip*sign)),shoulder=add(chest,mul(u,PROPORTIONS.shoulder*sign));
-  const ft=feet?.[side]??[250+sign*45,GROUND_Y-30];
-  const at=arms?.[side]??add(shoulder,[sign*18,158]);
-  const leg=ik(hip,ft,L.thigh,L.shin,-sign,105); let arm=ik(shoulder,at,L.upper,L.fore,-sign,145);
-  if(armAngles?.[side]){const [upper,fore]=armAngles[side].map(x=>x*Math.PI/180);const joint=add(shoulder,[L.upper*Math.sin(upper),L.upper*Math.cos(upper)]);arm={joint,end:add(joint,[L.fore*Math.sin(fore),L.fore*Math.cos(fore)]),clamped:false}}
+  const hip=add(p,mul(u,P.hip*sign)),shoulder=add(chest,mul(u,P.shoulder*sign));
+  const ft=feet?.[side]??[250+sign*(A.footStance+2*A.scale),GROUND_Y-A.foot.sole];
+  const at=arms?.[side]??add(shoulder,[sign*18*A.scale,(B.upper+B.fore)*158/163]);
+  const leg=ik(hip,ft,B.thigh,B.shin,-sign,105); let arm=ik(shoulder,at,B.upper,B.fore,-sign,145);
+  if(armAngles?.[side]){const [upper,fore]=armAngles[side].map(x=>x*Math.PI/180);const joint=add(shoulder,[B.upper*Math.sin(upper),B.upper*Math.cos(upper)]);arm={joint,end:add(joint,[B.fore*Math.sin(fore),B.fore*Math.cos(fore)]),clamped:false}}
   Object.assign(j,{['hip'+side]:hip,['knee'+side]:leg.joint,['ankle'+side]:leg.end,['shoulder'+side]:shoulder,['elbow'+side]:arm.joint,['wrist'+side]:arm.end});
   limits['leg'+side]=leg.clamped; limits['arm'+side]=arm.clamped;
  }
- return {j,limits,tilt};
+ return {j,limits,tilt,archetype};
 }
-export function clip(name,t){
+export function clip(name,t,archetype='adult_male_ari'){
+ const A=ARCHETYPES[archetype];if(!A)throw Error("Unknown archetype");const make=o=>pose({...o,archetype,shift:(o.shift??0)*A.scale,drop:(o.drop??0)*A.scale});
  const phase=(t%4)/4, s=Math.sin(phase*Math.PI*2),breathe=Math.sin(t*Math.PI*2/4);
- if(name==='walk')return soleWalkingPose(t);
- if(name==='run')return soleWalkingPose(t,RUN);
+ if(name==='walk')return soleWalkingPose(t,archetypeGait(archetype,false));
+ if(name==='run')return soleWalkingPose(t,archetypeGait(archetype,true));
  if(name==='wave'){
   const raise=smooth(t/.85)*smooth((4-t)/.85), swing=Math.sin((t-.85)*2*Math.PI*1.05)*raise;
-  return pose({shift:-7*raise,drop:2*raise,tilt:-2.5*raise,armAngles:{R:[14+66*raise,-4+150*raise+13*swing]}});
+  return make({shift:-7*raise,drop:2*raise,tilt:-2.5*raise,armAngles:{R:[14+66*raise,-4+150*raise+13*swing]}});
  }
- if(name==='squat'){const q=(1-Math.cos(phase*Math.PI*2))/2;return pose({shift:0,drop:36*q,tilt:0,armAngles:{L:[-16-14*q,3+7*q],R:[16+14*q,-3-7*q]}})}
- if(name==='shift')return pose({shift:18*s,drop:5+1*Math.cos(phase*Math.PI*4),tilt:3*s});
- return pose({drop:1.0+.65*breathe,shift:2*breathe,tilt:.7*breathe});
+ if(name==='squat'){const q=(1-Math.cos(phase*Math.PI*2))/2;return make({shift:0,drop:36*q,tilt:0,armAngles:{L:[-16-14*q,3+7*q],R:[16+14*q,-3-7*q]}})}
+ if(name==='shift')return make({shift:18*s,drop:5+1*Math.cos(phase*Math.PI*4),tilt:3*s});
+ return make({drop:1.0+.65*breathe,shift:2*breathe,tilt:.7*breathe});
 }
 export const links=[['pelvis','chest'],['chest','neck'],['neck','head'],...['L','R'].flatMap(s=>[['chest','shoulder'+s],['shoulder'+s,'elbow'+s],['elbow'+s,'wrist'+s],['pelvis','hip'+s],['hip'+s,'knee'+s],['knee'+s,'ankle'+s]])];
 
@@ -87,21 +108,23 @@ export function walkingPose(t){
 export const FOOT={heel:-18,toe:34,sole:30,halfWidth:17};
 export const GAIT={period:4/3,stride:124,stance:.62,ground:GROUND_Y};
 export const RUN={period:.8,stride:184,stance:.40,ground:GROUND_Y,running:true};
+export function archetypeGait(id='adult_male_ari',running=false){const a=ARCHETYPES[id];if(!a)throw Error('Unknown archetype');const g=running?RUN:GAIT;if(id==='adult_male_ari')return g;const ratio=(a.lengths.thigh+a.lengths.shin)/(L.thigh+L.shin);return {...g,archetype:id,stride:g.stride*ratio*(a.posture?.86:1),period:g.period*(a.posture?1.14:Math.sqrt(a.scale)),liftScale:ratio,foot:a.foot,footStance:a.footStance};}
 export function footOffset(x,y,z,pitch){const r=pitch*Math.PI/180;return [x,y*Math.cos(r)+z*Math.sin(r),z*Math.cos(r)-y*Math.sin(r)]}
 export function footPoint(foot,x,y,z){return add(foot.ankle,footOffset(x,y,z,foot.pitch))}
-function anchoredFoot(x,anchor,pitch,pivot,ground){const d=footOffset(0,FOOT.sole,pivot,pitch);return {ankle:sub([x,ground,anchor+pivot],d),pitch,pivot}}
+function anchoredFoot(x,anchor,pitch,pivot,ground,foot=FOOT){const d=footOffset(0,foot.sole,pivot,pitch);return {ankle:sub([x,ground,anchor+pivot],d),pitch,pivot}}
 export function gaitFoot(phase,side,config=GAIT){
+ const foot=config.foot??FOOT;
  const {stride,stance,ground}=config,sign=side==='L'?-1:1,offset=side==='L'?0:.5,k=Math.floor(phase+offset),f=phase+offset-k;
- const anchor=(k-offset)*stride+stance*stride/2,x=250+sign*43;
+ const anchor=(k-offset)*stride+stance*stride/2,x=250+sign*(config.footStance??43);
  const strike=config.running?0:-17,release=config.running?32:25,heelEnd=.10,toeStart=stance-.15;
  if(f<stance){
   let pitch=f<heelEnd?strike*(1-smooth(f/heelEnd)):f>toeStart?release*smooth((f-toeStart)/(stance-toeStart)):0;
-  const pivot=pitch<0?FOOT.heel:pitch>0?FOOT.toe:0;
-  return {...anchoredFoot(x,anchor,pitch,pivot,ground),contact:true,phase:f,anchor,mode:pitch<0?'heel':pitch>0?'toe':'flat'};
+  const pivot=pitch<0?foot.heel:pitch>0?foot.toe:0;
+  return {...anchoredFoot(x,anchor,pitch,pivot,ground,foot),contact:true,phase:f,anchor,mode:pitch<0?'heel':pitch>0?'toe':'flat'};
  }
- const q=clamp((f-stance)/(1-stance),0,1),a=anchoredFoot(x,anchor,release,FOOT.toe,ground),b=anchoredFoot(x,anchor+stride,strike,FOOT.heel,ground);
- const pitch=release+(strike-release)*smooth(q),z=a.ankle[2]+(b.ankle[2]-a.ankle[2])*smooth(q),lift=(config.running?67:34)*Math.sin(Math.PI*q)**2;
- const lowest=Math.max(...[FOOT.heel,FOOT.toe].map(z=>footOffset(0,FOOT.sole,z,pitch)[1]));
+ const q=clamp((f-stance)/(1-stance),0,1),a=anchoredFoot(x,anchor,release,foot.toe,ground,foot),b=anchoredFoot(x,anchor+stride,strike,foot.heel,ground,foot);
+ const pitch=release+(strike-release)*smooth(q),z=a.ankle[2]+(b.ankle[2]-a.ankle[2])*smooth(q),lift=(config.running?67:34)*(config.liftScale??1)*Math.sin(Math.PI*q)**2;
+ const lowest=Math.max(...[foot.heel,foot.toe].map(z=>footOffset(0,foot.sole,z,pitch)[1]));
  return {ankle:[x,ground-lowest-lift,z],pitch,contact:false,phase:f,anchor,mode:'swing'};
 }
 // A camera change projects the same world pose; it never regenerates motion.
@@ -116,10 +139,11 @@ export function directionalPose(state,view='front'){
  return q;
 }
 export function soleWalkingPose(t,config=GAIT){
+ const A=ARCHETYPES[config.archetype??'adult_male_ari'],P=A.proportions,B=A.lengths;
  const {period,stride,stance,ground,running=false}=config,phase=t/period,rootZ=phase*stride,feet={L:gaitFoot(phase,'L',config),R:gaitFoot(phase,'R',config)};
  // Transfer pelvis toward the supporting foot; cross-fade during double support.
  const support=s=>{const f=feet[s].phase;if(!feet[s].contact)return 0;return smooth(f/.105)*smooth((stance-f)/.105)};
- const wL=support('L'),wR=support('R'),sum=wL+wR||1,shift=running?-8*Math.sin(phase*2*Math.PI):13*(wR-wL)/sum;
+ const wL=support('L'),wR=support('R'),sum=wL+wR||1,shift=running?-8*A.scale*Math.sin(phase*2*Math.PI):13*A.scale*(wR-wL)/sum;
  const yaw=(running?11:9)*Math.sin(phase*2*Math.PI),roll=running?-2*Math.sin(phase*2*Math.PI):2.1*(wR-wL)/sum;
  const stepPhase=((phase%0.5)+0.5)%0.5, flight=running&&stepPhase>stance;
  // Authored compression during stance, parabolic lift during aerial interval.
@@ -128,23 +152,23 @@ export function soleWalkingPose(t,config=GAIT){
  const bob=running?(flight?5-22*4*q*(1-q):5+12*Math.sin(Math.PI*stepPhase/stance)**2):7+4*Math.cos(phase*4*Math.PI);
  const state={rootZ,ground,screenGround:GROUND_Y,cameraPitch:17,feet,world:{},contact:{L:feet.L.contact,R:feet.R.contact},tilt:roll,limits:{},view:running?'frontRun':'frontWalk',projection:'orthographic 17deg down',supportProxy:shift};
  const rad=yaw*Math.PI/180,rollRad=roll*Math.PI/180;
- const pelvis=[250+shift,PROPORTIONS.pelvisY+bob,rootZ];
+ const pelvis=[250+shift,P.pelvisY+bob*A.scale,rootZ];
  // Solve the vertical pelvis reach margin before constructing the fixed skeleton.
  for(const [s,sign] of [['L',-1],['R',1]]){
-  const dx=feet[s].ankle[0]-(pelvis[0]+sign*PROPORTIONS.hip*Math.cos(rad)),dz=feet[s].ankle[2]-(rootZ+sign*PROPORTIONS.hip*Math.sin(rad));
-  const maxVertical=Math.sqrt(Math.max(0,(L.thigh+L.shin-2)**2-dx*dx-dz*dz));
-  pelvis[1]=Math.max(pelvis[1],feet[s].ankle[1]-maxVertical-sign*PROPORTIONS.hip*Math.sin(rollRad));
+  const dx=feet[s].ankle[0]-(pelvis[0]+sign*P.hip*Math.cos(rad)),dz=feet[s].ankle[2]-(rootZ+sign*P.hip*Math.sin(rad));
+  const maxVertical=Math.sqrt(Math.max(0,(B.thigh+B.shin-2)**2-dx*dx-dz*dz));
+  pelvis[1]=Math.max(pelvis[1],feet[s].ankle[1]-maxVertical-sign*P.hip*Math.sin(rollRad));
  }
- const w=state.world;w.pelvis=pelvis;const lean=(running?12:4)*Math.PI/180;const spine=[Math.sin(rollRad)*Math.cos(lean),-Math.cos(rollRad)*Math.cos(lean),Math.sin(lean)];w.chest=add(pelvis,mul(spine,PROPORTIONS.chest));w.neck=add(w.chest,mul(spine,PROPORTIONS.neck));w.head=add(w.neck,mul(spine,PROPORTIONS.head));
+ const w=state.world;w.pelvis=pelvis;const lean=((running?12:4)+A.posture)*Math.PI/180;const spine=[Math.sin(rollRad)*Math.cos(lean),-Math.cos(rollRad)*Math.cos(lean),Math.sin(lean)];w.chest=add(pelvis,mul(spine,P.chest));w.neck=add(w.chest,mul(spine,P.neck));w.head=add(w.neck,mul(spine,P.head));
  for(const [s,sign] of [['L',-1],['R',1]]){
-  const hipOffset=[PROPORTIONS.hip*sign*Math.cos(rad)*Math.cos(rollRad),PROPORTIONS.hip*sign*Math.sin(rollRad),PROPORTIONS.hip*sign*Math.sin(rad)*Math.cos(rollRad)];
-  const shoulderOffset=[PROPORTIONS.shoulder*sign*Math.cos(rad)*Math.cos(rollRad),PROPORTIONS.shoulder*sign*Math.sin(rollRad),-PROPORTIONS.shoulder*sign*Math.sin(rad)*Math.cos(rollRad)];
-  w['hip'+s]=add(pelvis,hipOffset);w['shoulder'+s]=add(w.chest,shoulderOffset);w['ankle'+s]=feet[s].ankle;w['knee'+s]=ik3(w['hip'+s],feet[s].ankle,L.thigh,L.shin,[0,0,1]);
+  const hipOffset=[P.hip*sign*Math.cos(rad)*Math.cos(rollRad),P.hip*sign*Math.sin(rollRad),P.hip*sign*Math.sin(rad)*Math.cos(rollRad)];
+  const shoulderOffset=[P.shoulder*sign*Math.cos(rad)*Math.cos(rollRad),P.shoulder*sign*Math.sin(rollRad),-P.shoulder*sign*Math.sin(rad)*Math.cos(rollRad)];
+  w['hip'+s]=add(pelvis,hipOffset);w['shoulder'+s]=add(w.chest,shoulderOffset);w['ankle'+s]=feet[s].ankle;w['knee'+s]=ik3(w['hip'+s],feet[s].ankle,B.thigh,B.shin,[0,0,1]);
   const f=feet[s].phase,a=-(running?44:30)*Math.cos(2*Math.PI*f)*Math.PI/180,b=a+(running?1.30:.34)+(running?.12:.19)*Math.max(0,Math.sin(2*Math.PI*f));
   const vec=(theta,len,lat)=>{const x=lat*sign,yz=Math.sqrt(len*len-x*x);return [x,yz*Math.cos(theta),yz*Math.sin(theta)]};
-  w['elbow'+s]=add(w['shoulder'+s],vec(a,L.upper,10));w['wrist'+s]=add(w['elbow'+s],vec(b,L.fore,3));
+  w['elbow'+s]=add(w['shoulder'+s],vec(a,B.upper,10*A.scale));w['wrist'+s]=add(w['elbow'+s],vec(b,B.fore,3*A.scale));
  }
- state.j=Object.fromEntries(Object.entries(w).map(([k,v])=>[k,projectGait(v,state)]));return state;
+ state.j=Object.fromEntries(Object.entries(w).map(([k,v])=>[k,projectGait(v,state)]));state.archetype=config.archetype??'adult_male_ari';return state;
 }
 
 // Two-bone linear blend skinning on an authored strip, in local bind units.

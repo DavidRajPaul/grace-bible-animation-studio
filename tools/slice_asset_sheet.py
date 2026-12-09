@@ -76,4 +76,9 @@ def slice_sheet(sheet,out,config=None,padding=6,threshold=252):
     (out/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n');return manifest
 
 if __name__=='__main__':
- p=argparse.ArgumentParser();p.add_argument('sheet');p.add_argument('output');p.add_argument('--config');p.add_argument('--padding',type=int,default=6);p.add_argument('--white-threshold',type=int,default=252);a=p.parse_args();m=slice_sheet(a.sheet,a.output,json.loads(Path(a.config).read_text()) if a.config else None,a.padding,a.white_threshold);print(f"Sliced {len(m['parts'])} parts: {m['status']}")
+ p=argparse.ArgumentParser();p.add_argument('sheet');p.add_argument('output');p.add_argument('--config');p.add_argument('--preset',choices=['five-sheets']);p.add_argument('--padding',type=int,default=6);p.add_argument('--white-threshold',type=int,default=252);a=p.parse_args()
+ if a.preset=='five-sheets':
+  from import_five_sheets import run
+  run(Path(a.sheet),Path(a.output))
+ else:
+  m=slice_sheet(a.sheet,a.output,json.loads(Path(a.config).read_text()) if a.config else None,a.padding,a.white_threshold);print(f"Sliced {len(m['parts'])} parts: {m['status']}")
