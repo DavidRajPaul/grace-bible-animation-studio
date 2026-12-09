@@ -15,3 +15,19 @@ for(let i=0;i<=960;i++){
 }
 assert(maxWorldBoneError<1e-8);assert(maxStanceDrift<1e-8);assert(airborne===0);assert(minGroundClearance>=-1e-8);assert(periodError<1e-7);
 console.log(JSON.stringify({worldSamples,stanceIntervals,maxWorldBoneError,maxStanceDrift,minGroundClearance,airborne,periodError,pass:true},null,2));
+const {soleWalkingPose,footPoint,GAIT,FOOT}=await import('./rig-core.mjs');
+let count=0,contactSamples=0,heel=0,toe=0,flat=0,air=0,err=0,penetration=0,anchorErr=0,cycleErr=0,previous=null,maxStep=0;
+for(let i=0;i<=1680;i++){
+ const t=i/240,q=soleWalkingPose(t),next=soleWalkingPose(t+GAIT.period);count++;
+ if(!q.contact.L&&!q.contact.R)air++;
+ for(const s of ['L','R']){
+ const w=q.world,f=q.feet[s],p=[footPoint(f,0,FOOT.sole,FOOT.heel),footPoint(f,0,FOOT.sole,FOOT.toe)];
+ for(const [a,b,l]of [['hip','knee',L.thigh],['knee','ankle',L.shin],['shoulder','elbow',L.upper],['elbow','wrist',L.fore]])err=Math.max(err,Math.abs(dist3(w[a+s],w[b+s])-l));
+ penetration=Math.max(penetration,...p.map(v=>v[1]-GAIT.ground));
+ if(f.contact){contactSamples++;if(f.mode==='heel')heel++;if(f.mode==='toe')toe++;if(f.mode==='flat')flat++;let active=f.mode==='heel'?[0]:f.mode==='toe'?[1]:[0,1];for(const n of active){anchorErr=Math.max(anchorErr,Math.abs(p[n][1]-GAIT.ground),Math.abs(p[n][2]-(f.anchor+(n===0?FOOT.heel:FOOT.toe))))}}
+ if(previous)maxStep=Math.max(maxStep,dist3(previous.world['ankle'+s],w['ankle'+s]));
+ }
+ for(const k in q.j)cycleErr=Math.max(cycleErr,dist(q.j[k],next.j[k]));previous=q;
+}
+assert(err<1e-7);assert(penetration<1e-7);assert(anchorErr<1e-7);assert(air===0);assert(cycleErr<1e-7);assert(maxStep<5);assert(heel&&toe&&flat);
+console.log(JSON.stringify({soleSamples:count,contactSamples,heel,toe,flat,air,err,penetration,anchorErr,cycleErr,maxStep,pass:true},null,2));

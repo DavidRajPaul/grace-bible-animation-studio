@@ -32,7 +32,7 @@ export function pose({shift=0,drop=0,tilt=0,arms,feet,armAngles}={}){
 }
 export function clip(name,t){
  const phase=(t%4)/4, s=Math.sin(phase*Math.PI*2),breathe=Math.sin(t*Math.PI*2/4);
- if(name==='walk')return walkingPose(t);
+ if(name==='walk')return soleWalkingPose(t);
  if(name==='wave'){
   const raise=smooth(t/.85)*smooth((4-t)/.85), swing=Math.sin((t-.85)*2*Math.PI*1.05)*raise;
   return pose({shift:-7*raise,drop:2*raise,tilt:-2.5*raise,armAngles:{R:[14+66*raise,-4+150*raise+13*swing]}});
@@ -76,4 +76,54 @@ export function walkingPose(t){
  const rad=12*Math.PI/180,project=v=>[v[0],ground+(v[1]-ground)*Math.cos(rad)+(v[2]-rootZ)*Math.sin(rad)];
  const j=Object.fromEntries(Object.entries(world).map(([k,v])=>[k,project(v)]));
  return {j,world,contact,footPitch,rootZ,tilt,limits:{},view:'frontWalk',projection:'orthographic 12deg down'};
+}
+
+// Sole-space gait model: two physical contact points and a rigid foot, with a
+// heel strike, flat-foot interval, toe-off and a continuous swing trajectory.
+// All units are drawing units; no claim of calibrated human dynamics.
+export const FOOT={heel:-18,toe:34,sole:30,halfWidth:17};
+export const GAIT={period:4/3,stride:124,stance:.62,ground:625};
+export function footOffset(x,y,z,pitch){const r=pitch*Math.PI/180;return [x,y*Math.cos(r)+z*Math.sin(r),z*Math.cos(r)-y*Math.sin(r)]}
+export function footPoint(foot,x,y,z){return add(foot.ankle,footOffset(x,y,z,foot.pitch))}
+function anchoredFoot(x,anchor,pitch,pivot,ground){const d=footOffset(0,FOOT.sole,pivot,pitch);return {ankle:sub([x,ground,anchor+pivot],d),pitch,pivot}}
+export function gaitFoot(phase,side,config=GAIT){
+ const {stride,stance,ground}=config,sign=side==='L'?-1:1,offset=side==='L'?0:.5,k=Math.floor(phase+offset),f=phase+offset-k;
+ const anchor=(k-offset)*stride+stance*stride/2,x=250+sign*43;
+ const strike=-17,release=25,heelEnd=.10,toeStart=stance-.15;
+ if(f<stance){
+  let pitch=f<heelEnd?strike*(1-smooth(f/heelEnd)):f>toeStart?release*smooth((f-toeStart)/(stance-toeStart)):0;
+  const pivot=pitch<0?FOOT.heel:pitch>0?FOOT.toe:0;
+  return {...anchoredFoot(x,anchor,pitch,pivot,ground),contact:true,phase:f,anchor,mode:pitch<0?'heel':pitch>0?'toe':'flat'};
+ }
+ const q=clamp((f-stance)/(1-stance),0,1),a=anchoredFoot(x,anchor,release,FOOT.toe,ground),b=anchoredFoot(x,anchor+stride,strike,FOOT.heel,ground);
+ const pitch=release+(strike-release)*smooth(q),z=a.ankle[2]+(b.ankle[2]-a.ankle[2])*smooth(q),lift=34*Math.sin(Math.PI*q)**2;
+ const lowest=Math.max(...[FOOT.heel,FOOT.toe].map(z=>footOffset(0,FOOT.sole,z,pitch)[1]));
+ return {ankle:[x,ground-lowest-lift,z],pitch,contact:false,phase:f,anchor,mode:'swing'};
+}
+export function projectGait(v,state){const rad=state.cameraPitch*Math.PI/180;return [v[0],state.screenGround+(v[1]-state.ground)*Math.cos(rad)+(v[2]-state.rootZ)*Math.sin(rad)]}
+export function soleWalkingPose(t){
+ const {period,stride,stance,ground}=GAIT,phase=t/period,rootZ=phase*stride,feet={L:gaitFoot(phase,'L'),R:gaitFoot(phase,'R')};
+ // Transfer pelvis toward the supporting foot; cross-fade during double support.
+ const support=s=>{const f=feet[s].phase;if(!feet[s].contact)return 0;return smooth(f/.105)*smooth((stance-f)/.105)};
+ const wL=support('L'),wR=support('R'),sum=wL+wR||1,shift=13*(wR-wL)/sum;
+ const yaw=7*Math.sin(phase*2*Math.PI),roll=2.1*(wR-wL)/sum,bob=7+4*Math.cos(phase*4*Math.PI);
+ const state={rootZ,ground,screenGround:625,cameraPitch:17,feet,world:{},contact:{L:feet.L.contact,R:feet.R.contact},tilt:roll,limits:{},view:'frontWalk',projection:'orthographic 17deg down',supportProxy:shift};
+ const rad=yaw*Math.PI/180,rollRad=roll*Math.PI/180;
+ const pelvis=[250+shift,374.5+bob,rootZ];
+ // Solve the vertical pelvis reach margin before constructing the fixed skeleton.
+ for(const [s,sign] of [['L',-1],['R',1]]){
+  const dx=feet[s].ankle[0]-(pelvis[0]+sign*37*Math.cos(rad)),dz=feet[s].ankle[2]-(rootZ+sign*37*Math.sin(rad));
+  const maxVertical=Math.sqrt(Math.max(0,(L.thigh+L.shin-2)**2-dx*dx-dz*dz));
+  pelvis[1]=Math.max(pelvis[1],feet[s].ankle[1]-maxVertical-sign*37*Math.sin(rollRad));
+ }
+ const w=state.world;w.pelvis=pelvis;const spine=[Math.sin(rollRad),-Math.cos(rollRad),0];w.chest=add(pelvis,mul(spine,117));w.neck=add(w.chest,mul(spine,42));w.head=add(w.neck,mul(spine,48));
+ for(const [s,sign] of [['L',-1],['R',1]]){
+  const hipOffset=[37*sign*Math.cos(rad)*Math.cos(rollRad),37*sign*Math.sin(rollRad),37*sign*Math.sin(rad)*Math.cos(rollRad)];
+  const shoulderOffset=[68*sign*Math.cos(rad)*Math.cos(rollRad),68*sign*Math.sin(rollRad),-68*sign*Math.sin(rad)*Math.cos(rollRad)];
+  w['hip'+s]=add(pelvis,hipOffset);w['shoulder'+s]=add(w.chest,shoulderOffset);w['ankle'+s]=feet[s].ankle;w['knee'+s]=ik3(w['hip'+s],feet[s].ankle,L.thigh,L.shin,[0,0,1]);
+  const f=feet[s].phase,a=-24*Math.cos(2*Math.PI*f)*Math.PI/180,b=a+.20+.14*Math.max(0,Math.sin(2*Math.PI*f));
+  const vec=(theta,len,lat)=>{const x=lat*sign,yz=Math.sqrt(len*len-x*x);return [x,yz*Math.cos(theta),yz*Math.sin(theta)]};
+  w['elbow'+s]=add(w['shoulder'+s],vec(a,L.upper,10));w['wrist'+s]=add(w['elbow'+s],vec(b,L.fore,3));
+ }
+ state.j=Object.fromEntries(Object.entries(w).map(([k,v])=>[k,projectGait(v,state)]));return state;
 }
