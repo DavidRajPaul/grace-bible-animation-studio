@@ -1,5 +1,5 @@
-import {pose,clip,defaults} from './rig-core.mjs';
-import {artwork} from './rig-art.mjs';
+import {pose,clip,defaults} from './rig-core.legacy.mjs';
+import {artwork} from './rig-art.legacy.mjs';
 import {mkdirSync,writeFileSync} from 'node:fs';
 mkdirSync('review',{recursive:true});
 const samples=[['neutral',pose(),false],['arm-raise',pose({drop:3,armAngles:{R:[85,140]}}),true],['arm-bend',pose({drop:3,armAngles:{R:[24,115]}}),true],['side-lean',pose({shift:15,drop:9,tilt:4}),false],['knee-bend',clip('squat',2),false],['wave',clip('wave',1.5),true]];

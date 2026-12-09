@@ -1,5 +1,7 @@
 // Drawing-local units. Reference height is metadata, not a calibrated world projection.
-export const L={upper:91,fore:83,thigh:111,shin:112};
+export const H=95, GROUND_Y=640;
+export const L={upper:84,fore:79,thigh:116,shin:116};
+export const PROPORTIONS={pelvisY:380,chest:149,neck:36,head:54,shoulder:59,hip:34};
 export const defaults={name:'Ari',heightM:1.70,skin:'#bc8054',hair:'#392d27',shirt:'#648b88',pants:'#534f67',eyes:'#49352b',hairStyle:'curly',beard:'short',mood:'happy'};
 export const dist=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
 export const mix=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
@@ -16,13 +18,13 @@ export function ik(a,target,l1,l2,bend,maxBend=145){
  return {joint:add(add(a,mul(u,x)),mul(n,h*bend)),end:add(a,mul(u,d)),clamped:Math.abs(d-r)>1e-4};
 }
 export function pose({shift=0,drop=0,tilt=0,arms,feet,armAngles}={}){
- const p=[250+shift,374.5+drop], angle=tilt*Math.PI/180, u=[Math.cos(angle),Math.sin(angle)],v=[Math.sin(angle),-Math.cos(angle)];
- const chest=add(p,mul(v,117)),neck=add(chest,mul(v,42)),head=add(neck,mul(v,48));
+ const p=[250+shift,PROPORTIONS.pelvisY+drop], angle=tilt*Math.PI/180, u=[Math.cos(angle),Math.sin(angle)],v=[Math.sin(angle),-Math.cos(angle)];
+ const chest=add(p,mul(v,PROPORTIONS.chest)),neck=add(chest,mul(v,PROPORTIONS.neck)),head=add(neck,mul(v,PROPORTIONS.head));
  const j={pelvis:p,chest,neck,head}; const limits={};
  for(const [side,sign] of [['L',-1],['R',1]]){
-  const hip=add(p,mul(u,37*sign)),shoulder=add(chest,mul(u,68*sign));
-  const ft=feet?.[side]??[250+sign*52,595];
-  const at=arms?.[side]??add(shoulder,[sign*23,171]);
+  const hip=add(p,mul(u,PROPORTIONS.hip*sign)),shoulder=add(chest,mul(u,PROPORTIONS.shoulder*sign));
+  const ft=feet?.[side]??[250+sign*45,GROUND_Y-30];
+  const at=arms?.[side]??add(shoulder,[sign*18,158]);
   const leg=ik(hip,ft,L.thigh,L.shin,-sign,105); let arm=ik(shoulder,at,L.upper,L.fore,-sign,145);
   if(armAngles?.[side]){const [upper,fore]=armAngles[side].map(x=>x*Math.PI/180);const joint=add(shoulder,[L.upper*Math.sin(upper),L.upper*Math.cos(upper)]);arm={joint,end:add(joint,[L.fore*Math.sin(fore),L.fore*Math.cos(fore)]),clamped:false}}
   Object.assign(j,{['hip'+side]:hip,['knee'+side]:leg.joint,['ankle'+side]:leg.end,['shoulder'+side]:shoulder,['elbow'+side]:arm.joint,['wrist'+side]:arm.end});
@@ -47,7 +49,7 @@ export const links=[['pelvis','chest'],['chest','neck'],['neck','head'],...['L',
 // World gait: x lateral, y down, z forward. The camera follows the root in z.
 // Lengths are measured in drawing units; metres derive from the character height.
 // The foot anchors are fixed in world coordinates for the complete stance interval.
-export const WALK={period:4/3,stride:128,stance:.60,ground:595};
+export const WALK={period:4/3,stride:128,stance:.60,ground:GROUND_Y-30};
 export const dot=(a,b)=>a.reduce((n,v,i)=>n+v*b[i],0);
 export function ik3(a,b,l1,l2,pole){
  const delta=sub(b,a),d=dist3(a,b);if(d>l1+l2+1e-7||d<Math.abs(l1-l2)+1e-7)throw Error('Unreachable walking target');
@@ -83,8 +85,8 @@ export function walkingPose(t){
 // heel strike, flat-foot interval, toe-off and a continuous swing trajectory.
 // All units are drawing units; no claim of calibrated human dynamics.
 export const FOOT={heel:-18,toe:34,sole:30,halfWidth:17};
-export const GAIT={period:4/3,stride:124,stance:.62,ground:625};
-export const RUN={period:.8,stride:184,stance:.40,ground:625,running:true};
+export const GAIT={period:4/3,stride:124,stance:.62,ground:GROUND_Y};
+export const RUN={period:.8,stride:184,stance:.40,ground:GROUND_Y,running:true};
 export function footOffset(x,y,z,pitch){const r=pitch*Math.PI/180;return [x,y*Math.cos(r)+z*Math.sin(r),z*Math.cos(r)-y*Math.sin(r)]}
 export function footPoint(foot,x,y,z){return add(foot.ankle,footOffset(x,y,z,foot.pitch))}
 function anchoredFoot(x,anchor,pitch,pivot,ground){const d=footOffset(0,FOOT.sole,pivot,pitch);return {ankle:sub([x,ground,anchor+pivot],d),pitch,pivot}}
@@ -105,9 +107,11 @@ export function gaitFoot(phase,side,config=GAIT){
 // A camera change projects the same world pose; it never regenerates motion.
 export function projectGait(v,state){const rad=state.cameraPitch*Math.PI/180, yaw=(state.cameraYaw||0)*Math.PI/180, x=v[0]-250,z=v[2]-state.rootZ;return [250+x*Math.cos(yaw)+z*Math.sin(yaw),state.screenGround+(v[1]-state.ground)*Math.cos(rad)+(z*Math.cos(yaw)-x*Math.sin(yaw))*Math.sin(rad)]}
 export function directionalPose(state,view='front'){
- if(!state.world||view==='front')return state;
- const q={...state,cameraYaw:90,cameraPitch:6,direction:'side'};
- q.j=Object.fromEntries(Object.entries(q.world).map(([k,v])=>[k,projectGait(v,q)]));
+ if(view==='front')return state;
+ if(!['side','profile','front34'].includes(view))throw Error('Unknown view '+view);
+ const world=state.world??Object.fromEntries(Object.entries(state.j).map(([k,v])=>[k,[...v,0]]));
+ const q={...state,world,rootZ:state.rootZ??0,ground:state.ground??GROUND_Y,screenGround:state.screenGround??GROUND_Y,cameraYaw:view==='front34'?25:90,cameraPitch:view==='front34'?12:6,direction:view==='front34'?'front34':'side'};
+ q.j=Object.fromEntries(Object.entries(world).map(([k,v])=>[k,projectGait(v,q)]));
  q.tilt=Math.atan2(q.j.chest[0]-q.j.pelvis[0],q.j.pelvis[1]-q.j.chest[1])*180/Math.PI;
  return q;
 }
@@ -122,19 +126,19 @@ export function soleWalkingPose(t,config=GAIT){
  // No claim of force integration. Reach correction below remains authoritative.
  const q=flight?(stepPhase-stance)/(.5-stance):0;
  const bob=running?(flight?5-22*4*q*(1-q):5+12*Math.sin(Math.PI*stepPhase/stance)**2):7+4*Math.cos(phase*4*Math.PI);
- const state={rootZ,ground,screenGround:625,cameraPitch:17,feet,world:{},contact:{L:feet.L.contact,R:feet.R.contact},tilt:roll,limits:{},view:running?'frontRun':'frontWalk',projection:'orthographic 17deg down',supportProxy:shift};
+ const state={rootZ,ground,screenGround:GROUND_Y,cameraPitch:17,feet,world:{},contact:{L:feet.L.contact,R:feet.R.contact},tilt:roll,limits:{},view:running?'frontRun':'frontWalk',projection:'orthographic 17deg down',supportProxy:shift};
  const rad=yaw*Math.PI/180,rollRad=roll*Math.PI/180;
- const pelvis=[250+shift,374.5+bob,rootZ];
+ const pelvis=[250+shift,PROPORTIONS.pelvisY+bob,rootZ];
  // Solve the vertical pelvis reach margin before constructing the fixed skeleton.
  for(const [s,sign] of [['L',-1],['R',1]]){
-  const dx=feet[s].ankle[0]-(pelvis[0]+sign*37*Math.cos(rad)),dz=feet[s].ankle[2]-(rootZ+sign*37*Math.sin(rad));
+  const dx=feet[s].ankle[0]-(pelvis[0]+sign*PROPORTIONS.hip*Math.cos(rad)),dz=feet[s].ankle[2]-(rootZ+sign*PROPORTIONS.hip*Math.sin(rad));
   const maxVertical=Math.sqrt(Math.max(0,(L.thigh+L.shin-2)**2-dx*dx-dz*dz));
-  pelvis[1]=Math.max(pelvis[1],feet[s].ankle[1]-maxVertical-sign*37*Math.sin(rollRad));
+  pelvis[1]=Math.max(pelvis[1],feet[s].ankle[1]-maxVertical-sign*PROPORTIONS.hip*Math.sin(rollRad));
  }
- const w=state.world;w.pelvis=pelvis;const lean=(running?12:4)*Math.PI/180;const spine=[Math.sin(rollRad)*Math.cos(lean),-Math.cos(rollRad)*Math.cos(lean),Math.sin(lean)];w.chest=add(pelvis,mul(spine,117));w.neck=add(w.chest,mul(spine,42));w.head=add(w.neck,mul(spine,48));
+ const w=state.world;w.pelvis=pelvis;const lean=(running?12:4)*Math.PI/180;const spine=[Math.sin(rollRad)*Math.cos(lean),-Math.cos(rollRad)*Math.cos(lean),Math.sin(lean)];w.chest=add(pelvis,mul(spine,PROPORTIONS.chest));w.neck=add(w.chest,mul(spine,PROPORTIONS.neck));w.head=add(w.neck,mul(spine,PROPORTIONS.head));
  for(const [s,sign] of [['L',-1],['R',1]]){
-  const hipOffset=[37*sign*Math.cos(rad)*Math.cos(rollRad),37*sign*Math.sin(rollRad),37*sign*Math.sin(rad)*Math.cos(rollRad)];
-  const shoulderOffset=[68*sign*Math.cos(rad)*Math.cos(rollRad),68*sign*Math.sin(rollRad),-68*sign*Math.sin(rad)*Math.cos(rollRad)];
+  const hipOffset=[PROPORTIONS.hip*sign*Math.cos(rad)*Math.cos(rollRad),PROPORTIONS.hip*sign*Math.sin(rollRad),PROPORTIONS.hip*sign*Math.sin(rad)*Math.cos(rollRad)];
+  const shoulderOffset=[PROPORTIONS.shoulder*sign*Math.cos(rad)*Math.cos(rollRad),PROPORTIONS.shoulder*sign*Math.sin(rollRad),-PROPORTIONS.shoulder*sign*Math.sin(rad)*Math.cos(rollRad)];
   w['hip'+s]=add(pelvis,hipOffset);w['shoulder'+s]=add(w.chest,shoulderOffset);w['ankle'+s]=feet[s].ankle;w['knee'+s]=ik3(w['hip'+s],feet[s].ankle,L.thigh,L.shin,[0,0,1]);
   const f=feet[s].phase,a=-(running?44:30)*Math.cos(2*Math.PI*f)*Math.PI/180,b=a+(running?1.30:.34)+(running?.12:.19)*Math.max(0,Math.sin(2*Math.PI*f));
   const vec=(theta,len,lat)=>{const x=lat*sign,yz=Math.sqrt(len*len-x*x);return [x,yz*Math.cos(theta),yz*Math.sin(theta)]};

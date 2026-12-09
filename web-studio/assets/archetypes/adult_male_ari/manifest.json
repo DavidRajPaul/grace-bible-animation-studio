@@ -1,0 +1,4663 @@
+{
+  "schemaVersion": 1,
+  "id": "adult_male_ari",
+  "status": "engineering_fixture_not_artist_approved",
+  "headUnits": 95,
+  "stage": [
+    500,
+    700
+  ],
+  "slots": {
+    "body": [
+      "torso",
+      "neck",
+      "upperArm",
+      "forearm",
+      "thigh",
+      "shin",
+      "hands",
+      "feet",
+      "nails"
+    ],
+    "face": [
+      "headBase",
+      "ears",
+      "eyes",
+      "eyebrows",
+      "nose",
+      "mouth",
+      "ageOverlay"
+    ],
+    "hair": [
+      "hairBack",
+      "hairFront",
+      "beard"
+    ],
+    "clothing": [
+      "topTorso",
+      "sleeve",
+      "bottomPelvis",
+      "bottomThigh",
+      "bottomShin",
+      "belt",
+      "outerRobe",
+      "footwear",
+      "hat"
+    ]
+  },
+  "variants": {
+    "hands": [
+      "relaxed",
+      "open_wave",
+      "grip",
+      "point"
+    ],
+    "feet": [
+      "flat",
+      "toe_off"
+    ],
+    "mouth": [
+      "neutral",
+      "happy",
+      "sad",
+      "angry",
+      "scared",
+      "surprised",
+      "confused",
+      "sarcastic",
+      "embarrassed",
+      "laughing",
+      "A",
+      "E",
+      "I",
+      "O",
+      "U",
+      "MBP"
+    ]
+  },
+  "parts": [
+    {
+      "id": "front_torso",
+      "slot": "torso",
+      "view": "front",
+      "variant": "default",
+      "tintChannel": "skin",
+      "attachJoint": "neck",
+      "endJoint": "pelvis",
+      "zIndex": 10,
+      "calibrated": true,
+      "drawSize": [
+        132.0,
+        212.0
+      ],
+      "midJoint": "chest",
+      "meshGrid": [
+        5,
+        7
+      ],
+      "file": "parts/front_torso.png",
+      "fileBase": "parts/front_torso_base.png",
+      "fileInk": "parts/front_torso_ink.png",
+      "width": 264,
+      "height": 424,
+      "pivotNormalized": [
+        0.5,
+        0.043773584905660384
+      ],
+      "endNormalized": [
+        0.5,
+        0.9218867924528302
+      ]
+    },
+    {
+      "id": "front_neck",
+      "slot": "neck",
+      "view": "front",
+      "variant": "default",
+      "tintChannel": "skin",
+      "attachJoint": "head",
+      "endJoint": "neck",
+      "zIndex": 29,
+      "calibrated": true,
+      "drawSize": [
+        50.0,
+        94.0
+      ],
+      "meshGrid": [
+        4,
+        4
+      ],
+      "file": "parts/front_neck.png",
+      "fileBase": "parts/front_neck_base.png",
+      "fileInk": "parts/front_neck_ink.png",
+      "width": 100,
+      "height": 188,
+      "pivotNormalized": [
+        0.5,
+        0.02127659574468085
+      ],
+      "endNormalized": [
+        0.5,
+        0.5957446808510638
+      ]
+    },
+    {
+      "id": "front_shirt",
+      "slot": "topTorso",
+      "view": "front",
+      "variant": "tunic",
+      "tintChannel": "shirt",
+      "attachJoint": "neck",
+      "endJoint": "pelvis",
+      "zIndex": 20,
+      "calibrated": true,
+      "drawSize": [
+        132.0,
+        212.0
+      ],
+      "midJoint": "chest",
+      "meshGrid": [
+        5,
+        7
+      ],
+      "file": "parts/front_shirt.png",
+      "fileBase": "parts/front_shirt_base.png",
+      "fileInk": "parts/front_shirt_ink.png",
+      "width": 264,
+      "height": 424,
+      "pivotNormalized": [
+        0.5,
+        0.043773584905660384
+      ],
+      "endNormalized": [
+        0.5,
+        0.8924528301886794
+      ]
+    },
+    {
+      "id": "front_robe",
+      "slot": "outerRobe",
+      "view": "front",
+      "variant": "vest",
+      "tintChannel": "shirt",
+      "attachJoint": "neck",
+      "endJoint": "pelvis",
+      "zIndex": 22,
+      "calibrated": true,
+      "drawSize": [
+        132.0,
+        212.0
+      ],
+      "midJoint": "chest",
+      "meshGrid": [
+        5,
+        7
+      ],
+      "file": "parts/front_robe.png",
+      "fileBase": "parts/front_robe_base.png",
+      "fileInk": "parts/front_robe_ink.png",
+      "width": 264,
+      "height": 424,
+      "pivotNormalized": [
+        0.5,
+        0.043773584905660384
+      ],
+      "endNormalized": [
+        0.5,
+        0.8924528301886794
+      ]
+    },
+    {
+      "id": "front_seat",
+      "slot": "bottomPelvis",
+      "view": "front",
+      "variant": "trousers",
+      "tintChannel": "pants",
+      "attachJoint": "pelvis",
+      "endJoint": null,
+      "zIndex": 12,
+      "calibrated": true,
+      "drawSize": [
+        104.0,
+        98.0
+      ],
+      "axisJoint": "chest",
+      "meshGrid": [
+        5,
+        5
+      ],
+      "file": "parts/front_seat.png",
+      "fileBase": "parts/front_seat_base.png",
+      "fileInk": "parts/front_seat_ink.png",
+      "width": 208,
+      "height": 196,
+      "pivotNormalized": [
+        0.5,
+        0.40408163265306124
+      ],
+      "endNormalized": [
+        0.5,
+        0.8836734693877552
+      ]
+    },
+    {
+      "id": "front_head",
+      "slot": "headBase",
+      "view": "front",
+      "variant": "default",
+      "tintChannel": "skin",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 32,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "meshGrid": [
+        5,
+        5
+      ],
+      "file": "parts/front_head.png",
+      "fileBase": "parts/front_head_base.png",
+      "fileInk": "parts/front_head_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front_ears",
+      "slot": "ears",
+      "view": "front",
+      "variant": "default",
+      "tintChannel": "skin",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 31,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front_ears.png",
+      "fileBase": "parts/front_ears_base.png",
+      "fileInk": "parts/front_ears_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front_hair",
+      "slot": "hairFront",
+      "view": "front",
+      "variant": "curly",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 45,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front_hair.png",
+      "fileBase": "parts/front_hair_base.png",
+      "fileInk": "parts/front_hair_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front_hairback",
+      "slot": "hairBack",
+      "view": "front",
+      "variant": "long",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 1,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        118.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front_hairback.png",
+      "fileBase": "parts/front_hairback_base.png",
+      "fileInk": "parts/front_hairback_ink.png",
+      "width": 200,
+      "height": 236,
+      "pivotNormalized": [
+        0.5,
+        0.423728813559322
+      ],
+      "endNormalized": [
+        0.5,
+        0.8864406779661018
+      ]
+    },
+    {
+      "id": "front_beard",
+      "slot": "beard",
+      "view": "front",
+      "variant": "short",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 39,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front_beard.png",
+      "fileBase": "parts/front_beard_base.png",
+      "fileInk": "parts/front_beard_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front_sclera",
+      "slot": "eyes",
+      "view": "front",
+      "variant": "sclera",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 35,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front_sclera.png",
+      "fileBase": "parts/front_sclera_base.png",
+      "fileInk": "parts/front_sclera_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front_iris",
+      "slot": "eyes",
+      "view": "front",
+      "variant": "iris",
+      "tintChannel": "eyes",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 36,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "clipSlot": "eyes",
+      "clipVariant": "sclera",
+      "file": "parts/front_iris.png",
+      "fileBase": "parts/front_iris_base.png",
+      "fileInk": "parts/front_iris_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front_brows",
+      "slot": "eyebrows",
+      "view": "front",
+      "variant": "default",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front_brows.png",
+      "fileBase": "parts/front_brows_base.png",
+      "fileInk": "parts/front_brows_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front_brows_sad",
+      "slot": "eyebrows",
+      "view": "front",
+      "variant": "sad",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front_brows_sad.png",
+      "fileBase": "parts/front_brows_sad_base.png",
+      "fileInk": "parts/front_brows_sad_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front_brows_angry",
+      "slot": "eyebrows",
+      "view": "front",
+      "variant": "angry",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front_brows_angry.png",
+      "fileBase": "parts/front_brows_angry_base.png",
+      "fileInk": "parts/front_brows_angry_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front_brows_scared",
+      "slot": "eyebrows",
+      "view": "front",
+      "variant": "scared",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front_brows_scared.png",
+      "fileBase": "parts/front_brows_scared_base.png",
+      "fileInk": "parts/front_brows_scared_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front_brows_surprised",
+      "slot": "eyebrows",
+      "view": "front",
+      "variant": "surprised",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front_brows_surprised.png",
+      "fileBase": "parts/front_brows_surprised_base.png",
+      "fileInk": "parts/front_brows_surprised_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front_brows_confused",
+      "slot": "eyebrows",
+      "view": "front",
+      "variant": "confused",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front_brows_confused.png",
+      "fileBase": "parts/front_brows_confused_base.png",
+      "fileInk": "parts/front_brows_confused_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front_brows_sarcastic",
+      "slot": "eyebrows",
+      "view": "front",
+      "variant": "sarcastic",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front_brows_sarcastic.png",
+      "fileBase": "parts/front_brows_sarcastic_base.png",
+      "fileInk": "parts/front_brows_sarcastic_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front_brows_embarrassed",
+      "slot": "eyebrows",
+      "view": "front",
+      "variant": "embarrassed",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front_brows_embarrassed.png",
+      "fileBase": "parts/front_brows_embarrassed_base.png",
+      "fileInk": "parts/front_brows_embarrassed_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front_brows_laughing",
+      "slot": "eyebrows",
+      "view": "front",
+      "variant": "laughing",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front_brows_laughing.png",
+      "fileBase": "parts/front_brows_laughing_base.png",
+      "fileInk": "parts/front_brows_laughing_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front_brows_happy",
+      "slot": "eyebrows",
+      "view": "front",
+      "variant": "happy",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front_brows_happy.png",
+      "fileBase": "parts/front_brows_happy_base.png",
+      "fileInk": "parts/front_brows_happy_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front_brows_neutral",
+      "slot": "eyebrows",
+      "view": "front",
+      "variant": "neutral",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front_brows_neutral.png",
+      "fileBase": "parts/front_brows_neutral_base.png",
+      "fileInk": "parts/front_brows_neutral_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front_nose",
+      "slot": "nose",
+      "view": "front",
+      "variant": "default",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 37,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front_nose.png",
+      "fileBase": "parts/front_nose_base.png",
+      "fileInk": "parts/front_nose_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front_mouth_happy",
+      "slot": "mouth",
+      "view": "front",
+      "variant": "happy",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front_mouth_happy.png",
+      "fileBase": "parts/front_mouth_happy_base.png",
+      "fileInk": "parts/front_mouth_happy_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front_mouth_neutral",
+      "slot": "mouth",
+      "view": "front",
+      "variant": "neutral",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front_mouth_neutral.png",
+      "fileBase": "parts/front_mouth_neutral_base.png",
+      "fileInk": "parts/front_mouth_neutral_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front_mouth_sad",
+      "slot": "mouth",
+      "view": "front",
+      "variant": "sad",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front_mouth_sad.png",
+      "fileBase": "parts/front_mouth_sad_base.png",
+      "fileInk": "parts/front_mouth_sad_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front_mouth_angry",
+      "slot": "mouth",
+      "view": "front",
+      "variant": "angry",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front_mouth_angry.png",
+      "fileBase": "parts/front_mouth_angry_base.png",
+      "fileInk": "parts/front_mouth_angry_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front_mouth_surprised",
+      "slot": "mouth",
+      "view": "front",
+      "variant": "surprised",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front_mouth_surprised.png",
+      "fileBase": "parts/front_mouth_surprised_base.png",
+      "fileInk": "parts/front_mouth_surprised_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front_mouth_scared",
+      "slot": "mouth",
+      "view": "front",
+      "variant": "scared",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front_mouth_scared.png",
+      "fileBase": "parts/front_mouth_scared_base.png",
+      "fileInk": "parts/front_mouth_scared_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front_mouth_confused",
+      "slot": "mouth",
+      "view": "front",
+      "variant": "confused",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front_mouth_confused.png",
+      "fileBase": "parts/front_mouth_confused_base.png",
+      "fileInk": "parts/front_mouth_confused_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front_mouth_sarcastic",
+      "slot": "mouth",
+      "view": "front",
+      "variant": "sarcastic",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front_mouth_sarcastic.png",
+      "fileBase": "parts/front_mouth_sarcastic_base.png",
+      "fileInk": "parts/front_mouth_sarcastic_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front_mouth_embarrassed",
+      "slot": "mouth",
+      "view": "front",
+      "variant": "embarrassed",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front_mouth_embarrassed.png",
+      "fileBase": "parts/front_mouth_embarrassed_base.png",
+      "fileInk": "parts/front_mouth_embarrassed_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front_mouth_laughing",
+      "slot": "mouth",
+      "view": "front",
+      "variant": "laughing",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front_mouth_laughing.png",
+      "fileBase": "parts/front_mouth_laughing_base.png",
+      "fileInk": "parts/front_mouth_laughing_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front_mouth_A",
+      "slot": "mouth",
+      "view": "front",
+      "variant": "A",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front_mouth_A.png",
+      "fileBase": "parts/front_mouth_A_base.png",
+      "fileInk": "parts/front_mouth_A_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front_mouth_E",
+      "slot": "mouth",
+      "view": "front",
+      "variant": "E",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front_mouth_E.png",
+      "fileBase": "parts/front_mouth_E_base.png",
+      "fileInk": "parts/front_mouth_E_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front_mouth_I",
+      "slot": "mouth",
+      "view": "front",
+      "variant": "I",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front_mouth_I.png",
+      "fileBase": "parts/front_mouth_I_base.png",
+      "fileInk": "parts/front_mouth_I_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front_mouth_O",
+      "slot": "mouth",
+      "view": "front",
+      "variant": "O",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front_mouth_O.png",
+      "fileBase": "parts/front_mouth_O_base.png",
+      "fileInk": "parts/front_mouth_O_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front_mouth_U",
+      "slot": "mouth",
+      "view": "front",
+      "variant": "U",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front_mouth_U.png",
+      "fileBase": "parts/front_mouth_U_base.png",
+      "fileInk": "parts/front_mouth_U_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front_mouth_MBP",
+      "slot": "mouth",
+      "view": "front",
+      "variant": "MBP",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front_mouth_MBP.png",
+      "fileBase": "parts/front_mouth_MBP_base.png",
+      "fileInk": "parts/front_mouth_MBP_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front_age",
+      "slot": "ageOverlay",
+      "view": "front",
+      "variant": "wrinkles",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 43,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front_age.png",
+      "fileBase": "parts/front_age_base.png",
+      "fileInk": "parts/front_age_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front_hat",
+      "slot": "hat",
+      "view": "front",
+      "variant": "cap",
+      "tintChannel": "belt",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 48,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front_hat.png",
+      "fileBase": "parts/front_hat_base.png",
+      "fileInk": "parts/front_hat_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front34_torso",
+      "slot": "torso",
+      "view": "front34",
+      "variant": "default",
+      "tintChannel": "skin",
+      "attachJoint": "neck",
+      "endJoint": "pelvis",
+      "zIndex": 10,
+      "calibrated": true,
+      "drawSize": [
+        120.0,
+        212.0
+      ],
+      "midJoint": "chest",
+      "meshGrid": [
+        5,
+        7
+      ],
+      "file": "parts/front34_torso.png",
+      "fileBase": "parts/front34_torso_base.png",
+      "fileInk": "parts/front34_torso_ink.png",
+      "width": 240,
+      "height": 424,
+      "pivotNormalized": [
+        0.5,
+        0.043773584905660384
+      ],
+      "endNormalized": [
+        0.5,
+        0.9218867924528302
+      ]
+    },
+    {
+      "id": "front34_neck",
+      "slot": "neck",
+      "view": "front34",
+      "variant": "default",
+      "tintChannel": "skin",
+      "attachJoint": "head",
+      "endJoint": "neck",
+      "zIndex": 29,
+      "calibrated": true,
+      "drawSize": [
+        50.0,
+        94.0
+      ],
+      "meshGrid": [
+        4,
+        4
+      ],
+      "file": "parts/front34_neck.png",
+      "fileBase": "parts/front34_neck_base.png",
+      "fileInk": "parts/front34_neck_ink.png",
+      "width": 100,
+      "height": 188,
+      "pivotNormalized": [
+        0.5,
+        0.02127659574468085
+      ],
+      "endNormalized": [
+        0.5,
+        0.5957446808510638
+      ]
+    },
+    {
+      "id": "front34_shirt",
+      "slot": "topTorso",
+      "view": "front34",
+      "variant": "tunic",
+      "tintChannel": "shirt",
+      "attachJoint": "neck",
+      "endJoint": "pelvis",
+      "zIndex": 20,
+      "calibrated": true,
+      "drawSize": [
+        120.0,
+        212.0
+      ],
+      "midJoint": "chest",
+      "meshGrid": [
+        5,
+        7
+      ],
+      "file": "parts/front34_shirt.png",
+      "fileBase": "parts/front34_shirt_base.png",
+      "fileInk": "parts/front34_shirt_ink.png",
+      "width": 240,
+      "height": 424,
+      "pivotNormalized": [
+        0.5,
+        0.043773584905660384
+      ],
+      "endNormalized": [
+        0.5,
+        0.8924528301886794
+      ]
+    },
+    {
+      "id": "front34_robe",
+      "slot": "outerRobe",
+      "view": "front34",
+      "variant": "vest",
+      "tintChannel": "shirt",
+      "attachJoint": "neck",
+      "endJoint": "pelvis",
+      "zIndex": 22,
+      "calibrated": true,
+      "drawSize": [
+        120.0,
+        212.0
+      ],
+      "midJoint": "chest",
+      "meshGrid": [
+        5,
+        7
+      ],
+      "file": "parts/front34_robe.png",
+      "fileBase": "parts/front34_robe_base.png",
+      "fileInk": "parts/front34_robe_ink.png",
+      "width": 240,
+      "height": 424,
+      "pivotNormalized": [
+        0.5,
+        0.043773584905660384
+      ],
+      "endNormalized": [
+        0.5,
+        0.8924528301886794
+      ]
+    },
+    {
+      "id": "front34_seat",
+      "slot": "bottomPelvis",
+      "view": "front34",
+      "variant": "trousers",
+      "tintChannel": "pants",
+      "attachJoint": "pelvis",
+      "endJoint": null,
+      "zIndex": 12,
+      "calibrated": true,
+      "drawSize": [
+        104.0,
+        98.0
+      ],
+      "axisJoint": "chest",
+      "meshGrid": [
+        5,
+        5
+      ],
+      "file": "parts/front34_seat.png",
+      "fileBase": "parts/front34_seat_base.png",
+      "fileInk": "parts/front34_seat_ink.png",
+      "width": 208,
+      "height": 196,
+      "pivotNormalized": [
+        0.5,
+        0.40408163265306124
+      ],
+      "endNormalized": [
+        0.5,
+        0.8836734693877552
+      ]
+    },
+    {
+      "id": "front34_head",
+      "slot": "headBase",
+      "view": "front34",
+      "variant": "default",
+      "tintChannel": "skin",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 32,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "meshGrid": [
+        5,
+        5
+      ],
+      "file": "parts/front34_head.png",
+      "fileBase": "parts/front34_head_base.png",
+      "fileInk": "parts/front34_head_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front34_ears",
+      "slot": "ears",
+      "view": "front34",
+      "variant": "default",
+      "tintChannel": "skin",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 31,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front34_ears.png",
+      "fileBase": "parts/front34_ears_base.png",
+      "fileInk": "parts/front34_ears_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front34_hair",
+      "slot": "hairFront",
+      "view": "front34",
+      "variant": "curly",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 45,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front34_hair.png",
+      "fileBase": "parts/front34_hair_base.png",
+      "fileInk": "parts/front34_hair_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front34_hairback",
+      "slot": "hairBack",
+      "view": "front34",
+      "variant": "long",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 1,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        118.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front34_hairback.png",
+      "fileBase": "parts/front34_hairback_base.png",
+      "fileInk": "parts/front34_hairback_ink.png",
+      "width": 200,
+      "height": 236,
+      "pivotNormalized": [
+        0.5,
+        0.423728813559322
+      ],
+      "endNormalized": [
+        0.5,
+        0.8864406779661018
+      ]
+    },
+    {
+      "id": "front34_beard",
+      "slot": "beard",
+      "view": "front34",
+      "variant": "short",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 39,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front34_beard.png",
+      "fileBase": "parts/front34_beard_base.png",
+      "fileInk": "parts/front34_beard_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front34_sclera",
+      "slot": "eyes",
+      "view": "front34",
+      "variant": "sclera",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 35,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front34_sclera.png",
+      "fileBase": "parts/front34_sclera_base.png",
+      "fileInk": "parts/front34_sclera_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front34_iris",
+      "slot": "eyes",
+      "view": "front34",
+      "variant": "iris",
+      "tintChannel": "eyes",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 36,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "clipSlot": "eyes",
+      "clipVariant": "sclera",
+      "file": "parts/front34_iris.png",
+      "fileBase": "parts/front34_iris_base.png",
+      "fileInk": "parts/front34_iris_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front34_brows",
+      "slot": "eyebrows",
+      "view": "front34",
+      "variant": "default",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front34_brows.png",
+      "fileBase": "parts/front34_brows_base.png",
+      "fileInk": "parts/front34_brows_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front34_brows_sad",
+      "slot": "eyebrows",
+      "view": "front34",
+      "variant": "sad",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front34_brows_sad.png",
+      "fileBase": "parts/front34_brows_sad_base.png",
+      "fileInk": "parts/front34_brows_sad_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front34_brows_angry",
+      "slot": "eyebrows",
+      "view": "front34",
+      "variant": "angry",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front34_brows_angry.png",
+      "fileBase": "parts/front34_brows_angry_base.png",
+      "fileInk": "parts/front34_brows_angry_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front34_brows_scared",
+      "slot": "eyebrows",
+      "view": "front34",
+      "variant": "scared",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front34_brows_scared.png",
+      "fileBase": "parts/front34_brows_scared_base.png",
+      "fileInk": "parts/front34_brows_scared_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front34_brows_surprised",
+      "slot": "eyebrows",
+      "view": "front34",
+      "variant": "surprised",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front34_brows_surprised.png",
+      "fileBase": "parts/front34_brows_surprised_base.png",
+      "fileInk": "parts/front34_brows_surprised_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front34_brows_confused",
+      "slot": "eyebrows",
+      "view": "front34",
+      "variant": "confused",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front34_brows_confused.png",
+      "fileBase": "parts/front34_brows_confused_base.png",
+      "fileInk": "parts/front34_brows_confused_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front34_brows_sarcastic",
+      "slot": "eyebrows",
+      "view": "front34",
+      "variant": "sarcastic",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front34_brows_sarcastic.png",
+      "fileBase": "parts/front34_brows_sarcastic_base.png",
+      "fileInk": "parts/front34_brows_sarcastic_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front34_brows_embarrassed",
+      "slot": "eyebrows",
+      "view": "front34",
+      "variant": "embarrassed",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front34_brows_embarrassed.png",
+      "fileBase": "parts/front34_brows_embarrassed_base.png",
+      "fileInk": "parts/front34_brows_embarrassed_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front34_brows_laughing",
+      "slot": "eyebrows",
+      "view": "front34",
+      "variant": "laughing",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front34_brows_laughing.png",
+      "fileBase": "parts/front34_brows_laughing_base.png",
+      "fileInk": "parts/front34_brows_laughing_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front34_brows_happy",
+      "slot": "eyebrows",
+      "view": "front34",
+      "variant": "happy",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front34_brows_happy.png",
+      "fileBase": "parts/front34_brows_happy_base.png",
+      "fileInk": "parts/front34_brows_happy_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front34_brows_neutral",
+      "slot": "eyebrows",
+      "view": "front34",
+      "variant": "neutral",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front34_brows_neutral.png",
+      "fileBase": "parts/front34_brows_neutral_base.png",
+      "fileInk": "parts/front34_brows_neutral_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front34_nose",
+      "slot": "nose",
+      "view": "front34",
+      "variant": "default",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 37,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front34_nose.png",
+      "fileBase": "parts/front34_nose_base.png",
+      "fileInk": "parts/front34_nose_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front34_mouth_happy",
+      "slot": "mouth",
+      "view": "front34",
+      "variant": "happy",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front34_mouth_happy.png",
+      "fileBase": "parts/front34_mouth_happy_base.png",
+      "fileInk": "parts/front34_mouth_happy_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front34_mouth_neutral",
+      "slot": "mouth",
+      "view": "front34",
+      "variant": "neutral",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front34_mouth_neutral.png",
+      "fileBase": "parts/front34_mouth_neutral_base.png",
+      "fileInk": "parts/front34_mouth_neutral_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front34_mouth_sad",
+      "slot": "mouth",
+      "view": "front34",
+      "variant": "sad",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front34_mouth_sad.png",
+      "fileBase": "parts/front34_mouth_sad_base.png",
+      "fileInk": "parts/front34_mouth_sad_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front34_mouth_angry",
+      "slot": "mouth",
+      "view": "front34",
+      "variant": "angry",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front34_mouth_angry.png",
+      "fileBase": "parts/front34_mouth_angry_base.png",
+      "fileInk": "parts/front34_mouth_angry_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front34_mouth_surprised",
+      "slot": "mouth",
+      "view": "front34",
+      "variant": "surprised",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front34_mouth_surprised.png",
+      "fileBase": "parts/front34_mouth_surprised_base.png",
+      "fileInk": "parts/front34_mouth_surprised_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front34_mouth_scared",
+      "slot": "mouth",
+      "view": "front34",
+      "variant": "scared",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front34_mouth_scared.png",
+      "fileBase": "parts/front34_mouth_scared_base.png",
+      "fileInk": "parts/front34_mouth_scared_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front34_mouth_confused",
+      "slot": "mouth",
+      "view": "front34",
+      "variant": "confused",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front34_mouth_confused.png",
+      "fileBase": "parts/front34_mouth_confused_base.png",
+      "fileInk": "parts/front34_mouth_confused_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front34_mouth_sarcastic",
+      "slot": "mouth",
+      "view": "front34",
+      "variant": "sarcastic",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front34_mouth_sarcastic.png",
+      "fileBase": "parts/front34_mouth_sarcastic_base.png",
+      "fileInk": "parts/front34_mouth_sarcastic_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front34_mouth_embarrassed",
+      "slot": "mouth",
+      "view": "front34",
+      "variant": "embarrassed",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front34_mouth_embarrassed.png",
+      "fileBase": "parts/front34_mouth_embarrassed_base.png",
+      "fileInk": "parts/front34_mouth_embarrassed_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front34_mouth_laughing",
+      "slot": "mouth",
+      "view": "front34",
+      "variant": "laughing",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front34_mouth_laughing.png",
+      "fileBase": "parts/front34_mouth_laughing_base.png",
+      "fileInk": "parts/front34_mouth_laughing_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front34_mouth_A",
+      "slot": "mouth",
+      "view": "front34",
+      "variant": "A",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front34_mouth_A.png",
+      "fileBase": "parts/front34_mouth_A_base.png",
+      "fileInk": "parts/front34_mouth_A_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front34_mouth_E",
+      "slot": "mouth",
+      "view": "front34",
+      "variant": "E",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front34_mouth_E.png",
+      "fileBase": "parts/front34_mouth_E_base.png",
+      "fileInk": "parts/front34_mouth_E_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front34_mouth_I",
+      "slot": "mouth",
+      "view": "front34",
+      "variant": "I",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front34_mouth_I.png",
+      "fileBase": "parts/front34_mouth_I_base.png",
+      "fileInk": "parts/front34_mouth_I_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front34_mouth_O",
+      "slot": "mouth",
+      "view": "front34",
+      "variant": "O",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front34_mouth_O.png",
+      "fileBase": "parts/front34_mouth_O_base.png",
+      "fileInk": "parts/front34_mouth_O_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front34_mouth_U",
+      "slot": "mouth",
+      "view": "front34",
+      "variant": "U",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front34_mouth_U.png",
+      "fileBase": "parts/front34_mouth_U_base.png",
+      "fileInk": "parts/front34_mouth_U_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front34_mouth_MBP",
+      "slot": "mouth",
+      "view": "front34",
+      "variant": "MBP",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front34_mouth_MBP.png",
+      "fileBase": "parts/front34_mouth_MBP_base.png",
+      "fileInk": "parts/front34_mouth_MBP_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front34_age",
+      "slot": "ageOverlay",
+      "view": "front34",
+      "variant": "wrinkles",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 43,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front34_age.png",
+      "fileBase": "parts/front34_age_base.png",
+      "fileInk": "parts/front34_age_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "front34_hat",
+      "slot": "hat",
+      "view": "front34",
+      "variant": "cap",
+      "tintChannel": "belt",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 48,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/front34_hat.png",
+      "fileBase": "parts/front34_hat_base.png",
+      "fileInk": "parts/front34_hat_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "profile_torso",
+      "slot": "torso",
+      "view": "profile",
+      "variant": "default",
+      "tintChannel": "skin",
+      "attachJoint": "neck",
+      "endJoint": "pelvis",
+      "zIndex": 10,
+      "calibrated": true,
+      "drawSize": [
+        92.0,
+        212.0
+      ],
+      "midJoint": "chest",
+      "meshGrid": [
+        5,
+        7
+      ],
+      "file": "parts/profile_torso.png",
+      "fileBase": "parts/profile_torso_base.png",
+      "fileInk": "parts/profile_torso_ink.png",
+      "width": 184,
+      "height": 424,
+      "pivotNormalized": [
+        0.5,
+        0.043773584905660384
+      ],
+      "endNormalized": [
+        0.5,
+        0.9218867924528302
+      ]
+    },
+    {
+      "id": "profile_neck",
+      "slot": "neck",
+      "view": "profile",
+      "variant": "default",
+      "tintChannel": "skin",
+      "attachJoint": "head",
+      "endJoint": "neck",
+      "zIndex": 29,
+      "calibrated": true,
+      "drawSize": [
+        50.0,
+        94.0
+      ],
+      "meshGrid": [
+        4,
+        4
+      ],
+      "file": "parts/profile_neck.png",
+      "fileBase": "parts/profile_neck_base.png",
+      "fileInk": "parts/profile_neck_ink.png",
+      "width": 100,
+      "height": 188,
+      "pivotNormalized": [
+        0.5,
+        0.02127659574468085
+      ],
+      "endNormalized": [
+        0.5,
+        0.5957446808510638
+      ]
+    },
+    {
+      "id": "profile_shirt",
+      "slot": "topTorso",
+      "view": "profile",
+      "variant": "tunic",
+      "tintChannel": "shirt",
+      "attachJoint": "neck",
+      "endJoint": "pelvis",
+      "zIndex": 20,
+      "calibrated": true,
+      "drawSize": [
+        92.0,
+        212.0
+      ],
+      "midJoint": "chest",
+      "meshGrid": [
+        5,
+        7
+      ],
+      "file": "parts/profile_shirt.png",
+      "fileBase": "parts/profile_shirt_base.png",
+      "fileInk": "parts/profile_shirt_ink.png",
+      "width": 184,
+      "height": 424,
+      "pivotNormalized": [
+        0.5,
+        0.043773584905660384
+      ],
+      "endNormalized": [
+        0.5,
+        0.8924528301886794
+      ]
+    },
+    {
+      "id": "profile_robe",
+      "slot": "outerRobe",
+      "view": "profile",
+      "variant": "vest",
+      "tintChannel": "shirt",
+      "attachJoint": "neck",
+      "endJoint": "pelvis",
+      "zIndex": 22,
+      "calibrated": true,
+      "drawSize": [
+        92.0,
+        212.0
+      ],
+      "midJoint": "chest",
+      "meshGrid": [
+        5,
+        7
+      ],
+      "file": "parts/profile_robe.png",
+      "fileBase": "parts/profile_robe_base.png",
+      "fileInk": "parts/profile_robe_ink.png",
+      "width": 184,
+      "height": 424,
+      "pivotNormalized": [
+        0.5,
+        0.043773584905660384
+      ],
+      "endNormalized": [
+        0.5,
+        0.8924528301886794
+      ]
+    },
+    {
+      "id": "profile_seat",
+      "slot": "bottomPelvis",
+      "view": "profile",
+      "variant": "trousers",
+      "tintChannel": "pants",
+      "attachJoint": "pelvis",
+      "endJoint": null,
+      "zIndex": 12,
+      "calibrated": true,
+      "drawSize": [
+        92.0,
+        98.0
+      ],
+      "axisJoint": "chest",
+      "meshGrid": [
+        5,
+        5
+      ],
+      "file": "parts/profile_seat.png",
+      "fileBase": "parts/profile_seat_base.png",
+      "fileInk": "parts/profile_seat_ink.png",
+      "width": 184,
+      "height": 196,
+      "pivotNormalized": [
+        0.5,
+        0.40408163265306124
+      ],
+      "endNormalized": [
+        0.5,
+        0.8836734693877552
+      ]
+    },
+    {
+      "id": "profile_head",
+      "slot": "headBase",
+      "view": "profile",
+      "variant": "default",
+      "tintChannel": "skin",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 32,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "meshGrid": [
+        5,
+        5
+      ],
+      "file": "parts/profile_head.png",
+      "fileBase": "parts/profile_head_base.png",
+      "fileInk": "parts/profile_head_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "profile_ears",
+      "slot": "ears",
+      "view": "profile",
+      "variant": "default",
+      "tintChannel": "skin",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 31,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/profile_ears.png",
+      "fileBase": "parts/profile_ears_base.png",
+      "fileInk": "parts/profile_ears_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "profile_hair",
+      "slot": "hairFront",
+      "view": "profile",
+      "variant": "curly",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 45,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/profile_hair.png",
+      "fileBase": "parts/profile_hair_base.png",
+      "fileInk": "parts/profile_hair_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "profile_hairback",
+      "slot": "hairBack",
+      "view": "profile",
+      "variant": "long",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 1,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        118.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/profile_hairback.png",
+      "fileBase": "parts/profile_hairback_base.png",
+      "fileInk": "parts/profile_hairback_ink.png",
+      "width": 200,
+      "height": 236,
+      "pivotNormalized": [
+        0.5,
+        0.423728813559322
+      ],
+      "endNormalized": [
+        0.5,
+        0.8864406779661018
+      ]
+    },
+    {
+      "id": "profile_beard",
+      "slot": "beard",
+      "view": "profile",
+      "variant": "short",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 39,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/profile_beard.png",
+      "fileBase": "parts/profile_beard_base.png",
+      "fileInk": "parts/profile_beard_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "profile_sclera",
+      "slot": "eyes",
+      "view": "profile",
+      "variant": "sclera",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 35,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/profile_sclera.png",
+      "fileBase": "parts/profile_sclera_base.png",
+      "fileInk": "parts/profile_sclera_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "profile_iris",
+      "slot": "eyes",
+      "view": "profile",
+      "variant": "iris",
+      "tintChannel": "eyes",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 36,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "clipSlot": "eyes",
+      "clipVariant": "sclera",
+      "file": "parts/profile_iris.png",
+      "fileBase": "parts/profile_iris_base.png",
+      "fileInk": "parts/profile_iris_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "profile_brows",
+      "slot": "eyebrows",
+      "view": "profile",
+      "variant": "default",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/profile_brows.png",
+      "fileBase": "parts/profile_brows_base.png",
+      "fileInk": "parts/profile_brows_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "profile_brows_sad",
+      "slot": "eyebrows",
+      "view": "profile",
+      "variant": "sad",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/profile_brows_sad.png",
+      "fileBase": "parts/profile_brows_sad_base.png",
+      "fileInk": "parts/profile_brows_sad_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "profile_brows_angry",
+      "slot": "eyebrows",
+      "view": "profile",
+      "variant": "angry",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/profile_brows_angry.png",
+      "fileBase": "parts/profile_brows_angry_base.png",
+      "fileInk": "parts/profile_brows_angry_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "profile_brows_scared",
+      "slot": "eyebrows",
+      "view": "profile",
+      "variant": "scared",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/profile_brows_scared.png",
+      "fileBase": "parts/profile_brows_scared_base.png",
+      "fileInk": "parts/profile_brows_scared_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "profile_brows_surprised",
+      "slot": "eyebrows",
+      "view": "profile",
+      "variant": "surprised",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/profile_brows_surprised.png",
+      "fileBase": "parts/profile_brows_surprised_base.png",
+      "fileInk": "parts/profile_brows_surprised_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "profile_brows_confused",
+      "slot": "eyebrows",
+      "view": "profile",
+      "variant": "confused",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/profile_brows_confused.png",
+      "fileBase": "parts/profile_brows_confused_base.png",
+      "fileInk": "parts/profile_brows_confused_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "profile_brows_sarcastic",
+      "slot": "eyebrows",
+      "view": "profile",
+      "variant": "sarcastic",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/profile_brows_sarcastic.png",
+      "fileBase": "parts/profile_brows_sarcastic_base.png",
+      "fileInk": "parts/profile_brows_sarcastic_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "profile_brows_embarrassed",
+      "slot": "eyebrows",
+      "view": "profile",
+      "variant": "embarrassed",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/profile_brows_embarrassed.png",
+      "fileBase": "parts/profile_brows_embarrassed_base.png",
+      "fileInk": "parts/profile_brows_embarrassed_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "profile_brows_laughing",
+      "slot": "eyebrows",
+      "view": "profile",
+      "variant": "laughing",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/profile_brows_laughing.png",
+      "fileBase": "parts/profile_brows_laughing_base.png",
+      "fileInk": "parts/profile_brows_laughing_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "profile_brows_happy",
+      "slot": "eyebrows",
+      "view": "profile",
+      "variant": "happy",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/profile_brows_happy.png",
+      "fileBase": "parts/profile_brows_happy_base.png",
+      "fileInk": "parts/profile_brows_happy_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "profile_brows_neutral",
+      "slot": "eyebrows",
+      "view": "profile",
+      "variant": "neutral",
+      "tintChannel": "hair",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/profile_brows_neutral.png",
+      "fileBase": "parts/profile_brows_neutral_base.png",
+      "fileInk": "parts/profile_brows_neutral_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "profile_nose",
+      "slot": "nose",
+      "view": "profile",
+      "variant": "default",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 37,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/profile_nose.png",
+      "fileBase": "parts/profile_nose_base.png",
+      "fileInk": "parts/profile_nose_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "profile_mouth_happy",
+      "slot": "mouth",
+      "view": "profile",
+      "variant": "happy",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/profile_mouth_happy.png",
+      "fileBase": "parts/profile_mouth_happy_base.png",
+      "fileInk": "parts/profile_mouth_happy_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "profile_mouth_neutral",
+      "slot": "mouth",
+      "view": "profile",
+      "variant": "neutral",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/profile_mouth_neutral.png",
+      "fileBase": "parts/profile_mouth_neutral_base.png",
+      "fileInk": "parts/profile_mouth_neutral_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "profile_mouth_sad",
+      "slot": "mouth",
+      "view": "profile",
+      "variant": "sad",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/profile_mouth_sad.png",
+      "fileBase": "parts/profile_mouth_sad_base.png",
+      "fileInk": "parts/profile_mouth_sad_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "profile_mouth_angry",
+      "slot": "mouth",
+      "view": "profile",
+      "variant": "angry",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/profile_mouth_angry.png",
+      "fileBase": "parts/profile_mouth_angry_base.png",
+      "fileInk": "parts/profile_mouth_angry_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "profile_mouth_surprised",
+      "slot": "mouth",
+      "view": "profile",
+      "variant": "surprised",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/profile_mouth_surprised.png",
+      "fileBase": "parts/profile_mouth_surprised_base.png",
+      "fileInk": "parts/profile_mouth_surprised_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "profile_mouth_scared",
+      "slot": "mouth",
+      "view": "profile",
+      "variant": "scared",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/profile_mouth_scared.png",
+      "fileBase": "parts/profile_mouth_scared_base.png",
+      "fileInk": "parts/profile_mouth_scared_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "profile_mouth_confused",
+      "slot": "mouth",
+      "view": "profile",
+      "variant": "confused",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/profile_mouth_confused.png",
+      "fileBase": "parts/profile_mouth_confused_base.png",
+      "fileInk": "parts/profile_mouth_confused_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "profile_mouth_sarcastic",
+      "slot": "mouth",
+      "view": "profile",
+      "variant": "sarcastic",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/profile_mouth_sarcastic.png",
+      "fileBase": "parts/profile_mouth_sarcastic_base.png",
+      "fileInk": "parts/profile_mouth_sarcastic_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "profile_mouth_embarrassed",
+      "slot": "mouth",
+      "view": "profile",
+      "variant": "embarrassed",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/profile_mouth_embarrassed.png",
+      "fileBase": "parts/profile_mouth_embarrassed_base.png",
+      "fileInk": "parts/profile_mouth_embarrassed_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "profile_mouth_laughing",
+      "slot": "mouth",
+      "view": "profile",
+      "variant": "laughing",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/profile_mouth_laughing.png",
+      "fileBase": "parts/profile_mouth_laughing_base.png",
+      "fileInk": "parts/profile_mouth_laughing_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "profile_mouth_A",
+      "slot": "mouth",
+      "view": "profile",
+      "variant": "A",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/profile_mouth_A.png",
+      "fileBase": "parts/profile_mouth_A_base.png",
+      "fileInk": "parts/profile_mouth_A_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "profile_mouth_E",
+      "slot": "mouth",
+      "view": "profile",
+      "variant": "E",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/profile_mouth_E.png",
+      "fileBase": "parts/profile_mouth_E_base.png",
+      "fileInk": "parts/profile_mouth_E_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "profile_mouth_I",
+      "slot": "mouth",
+      "view": "profile",
+      "variant": "I",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/profile_mouth_I.png",
+      "fileBase": "parts/profile_mouth_I_base.png",
+      "fileInk": "parts/profile_mouth_I_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "profile_mouth_O",
+      "slot": "mouth",
+      "view": "profile",
+      "variant": "O",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/profile_mouth_O.png",
+      "fileBase": "parts/profile_mouth_O_base.png",
+      "fileInk": "parts/profile_mouth_O_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "profile_mouth_U",
+      "slot": "mouth",
+      "view": "profile",
+      "variant": "U",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/profile_mouth_U.png",
+      "fileBase": "parts/profile_mouth_U_base.png",
+      "fileInk": "parts/profile_mouth_U_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "profile_mouth_MBP",
+      "slot": "mouth",
+      "view": "profile",
+      "variant": "MBP",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/profile_mouth_MBP.png",
+      "fileBase": "parts/profile_mouth_MBP_base.png",
+      "fileInk": "parts/profile_mouth_MBP_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "profile_age",
+      "slot": "ageOverlay",
+      "view": "profile",
+      "variant": "wrinkles",
+      "tintChannel": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 43,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/profile_age.png",
+      "fileBase": "parts/profile_age_base.png",
+      "fileInk": "parts/profile_age_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "profile_hat",
+      "slot": "hat",
+      "view": "profile",
+      "variant": "cap",
+      "tintChannel": "belt",
+      "attachJoint": "head",
+      "endJoint": null,
+      "zIndex": 48,
+      "calibrated": true,
+      "drawSize": [
+        100.0,
+        104.0
+      ],
+      "axisJoint": "neck",
+      "file": "parts/profile_hat.png",
+      "fileBase": "parts/profile_hat_base.png",
+      "fileInk": "parts/profile_hat_ink.png",
+      "width": 200,
+      "height": 208,
+      "pivotNormalized": [
+        0.5,
+        0.4807692307692308
+      ],
+      "endNormalized": [
+        0.5,
+        0.8846153846153846
+      ]
+    },
+    {
+      "id": "upperArm",
+      "slot": "upperArm",
+      "view": "all",
+      "variant": "default",
+      "tintChannel": "skin",
+      "attachJoint": "shoulder{side}",
+      "endJoint": "elbow{side}",
+      "zIndex": 8,
+      "calibrated": true,
+      "drawSize": [
+        54.0,
+        110.0
+      ],
+      "chain": [
+        "shoulder{side}",
+        "elbow{side}",
+        "wrist{side}"
+      ],
+      "segment": 0,
+      "boneFraction": 1.0,
+      "repeat": "LR",
+      "meshGrid": [
+        4,
+        6
+      ],
+      "file": "parts/upperArm.png",
+      "fileBase": "parts/upperArm_base.png",
+      "fileInk": "parts/upperArm_ink.png",
+      "width": 108,
+      "height": 220,
+      "pivotNormalized": [
+        0.5,
+        0.11818181818181818
+      ],
+      "endNormalized": [
+        0.5,
+        0.8818181818181818
+      ]
+    },
+    {
+      "id": "forearm",
+      "slot": "forearm",
+      "view": "all",
+      "variant": "default",
+      "tintChannel": "skin",
+      "attachJoint": "elbow{side}",
+      "endJoint": "wrist{side}",
+      "zIndex": 9,
+      "calibrated": true,
+      "drawSize": [
+        48.0,
+        105.0
+      ],
+      "chain": [
+        "shoulder{side}",
+        "elbow{side}",
+        "wrist{side}"
+      ],
+      "segment": 1,
+      "boneFraction": 1.0,
+      "repeat": "LR",
+      "meshGrid": [
+        4,
+        6
+      ],
+      "file": "parts/forearm.png",
+      "fileBase": "parts/forearm_base.png",
+      "fileInk": "parts/forearm_ink.png",
+      "width": 96,
+      "height": 210,
+      "pivotNormalized": [
+        0.5,
+        0.12380952380952381
+      ],
+      "endNormalized": [
+        0.5,
+        0.8761904761904762
+      ]
+    },
+    {
+      "id": "thigh",
+      "slot": "thigh",
+      "view": "all",
+      "variant": "default",
+      "tintChannel": "skin",
+      "attachJoint": "hip{side}",
+      "endJoint": "knee{side}",
+      "zIndex": 4,
+      "calibrated": true,
+      "drawSize": [
+        62.0,
+        142.0
+      ],
+      "chain": [
+        "hip{side}",
+        "knee{side}",
+        "ankle{side}"
+      ],
+      "segment": 0,
+      "boneFraction": 1.0,
+      "repeat": "LR",
+      "meshGrid": [
+        4,
+        6
+      ],
+      "file": "parts/thigh.png",
+      "fileBase": "parts/thigh_base.png",
+      "fileInk": "parts/thigh_ink.png",
+      "width": 124,
+      "height": 284,
+      "pivotNormalized": [
+        0.5,
+        0.09154929577464788
+      ],
+      "endNormalized": [
+        0.5,
+        0.9084507042253521
+      ]
+    },
+    {
+      "id": "shin",
+      "slot": "shin",
+      "view": "all",
+      "variant": "default",
+      "tintChannel": "skin",
+      "attachJoint": "knee{side}",
+      "endJoint": "ankle{side}",
+      "zIndex": 5,
+      "calibrated": true,
+      "drawSize": [
+        52.0,
+        142.0
+      ],
+      "chain": [
+        "hip{side}",
+        "knee{side}",
+        "ankle{side}"
+      ],
+      "segment": 1,
+      "boneFraction": 1.0,
+      "repeat": "LR",
+      "meshGrid": [
+        4,
+        6
+      ],
+      "file": "parts/shin.png",
+      "fileBase": "parts/shin_base.png",
+      "fileInk": "parts/shin_ink.png",
+      "width": 104,
+      "height": 284,
+      "pivotNormalized": [
+        0.5,
+        0.09154929577464788
+      ],
+      "endNormalized": [
+        0.5,
+        0.9084507042253521
+      ]
+    },
+    {
+      "id": "bottomThigh",
+      "slot": "bottomThigh",
+      "view": "all",
+      "variant": "default",
+      "tintChannel": "pants",
+      "attachJoint": "hip{side}",
+      "endJoint": "knee{side}",
+      "zIndex": 6,
+      "calibrated": true,
+      "drawSize": [
+        66.0,
+        142.0
+      ],
+      "chain": [
+        "hip{side}",
+        "knee{side}",
+        "ankle{side}"
+      ],
+      "segment": 0,
+      "boneFraction": 1.0,
+      "repeat": "LR",
+      "meshGrid": [
+        4,
+        6
+      ],
+      "file": "parts/bottomThigh.png",
+      "fileBase": "parts/bottomThigh_base.png",
+      "fileInk": "parts/bottomThigh_ink.png",
+      "width": 132,
+      "height": 284,
+      "pivotNormalized": [
+        0.5,
+        0.09154929577464788
+      ],
+      "endNormalized": [
+        0.5,
+        0.9084507042253521
+      ]
+    },
+    {
+      "id": "bottomShin",
+      "slot": "bottomShin",
+      "view": "all",
+      "variant": "default",
+      "tintChannel": "pants",
+      "attachJoint": "knee{side}",
+      "endJoint": "ankle{side}",
+      "zIndex": 7,
+      "calibrated": true,
+      "drawSize": [
+        56.0,
+        124.0
+      ],
+      "chain": [
+        "hip{side}",
+        "knee{side}",
+        "ankle{side}"
+      ],
+      "segment": 1,
+      "boneFraction": 0.8448275862068966,
+      "repeat": "LR",
+      "meshGrid": [
+        4,
+        6
+      ],
+      "file": "parts/bottomShin.png",
+      "fileBase": "parts/bottomShin_base.png",
+      "fileInk": "parts/bottomShin_ink.png",
+      "width": 112,
+      "height": 248,
+      "pivotNormalized": [
+        0.5,
+        0.10483870967741936
+      ],
+      "endNormalized": [
+        0.5,
+        0.8951612903225806
+      ]
+    },
+    {
+      "id": "sleeve",
+      "slot": "sleeve",
+      "view": "all",
+      "variant": "default",
+      "tintChannel": "shirt",
+      "attachJoint": "shoulder{side}",
+      "endJoint": "elbow{side}",
+      "zIndex": 21,
+      "calibrated": true,
+      "drawSize": [
+        62.0,
+        74.0
+      ],
+      "chain": [
+        "shoulder{side}",
+        "elbow{side}",
+        "wrist{side}"
+      ],
+      "segment": 0,
+      "boneFraction": 0.5714285714285714,
+      "repeat": "LR",
+      "meshGrid": [
+        4,
+        6
+      ],
+      "file": "parts/sleeve.png",
+      "fileBase": "parts/sleeve_base.png",
+      "fileInk": "parts/sleeve_ink.png",
+      "width": 124,
+      "height": 148,
+      "pivotNormalized": [
+        0.5,
+        0.17567567567567569
+      ],
+      "endNormalized": [
+        0.5,
+        0.8243243243243243
+      ]
+    },
+    {
+      "id": "hand_relaxed",
+      "slot": "hands",
+      "view": "all",
+      "variant": "relaxed",
+      "tintChannel": "skin",
+      "attachJoint": "wrist{side}",
+      "endJoint": null,
+      "zIndex": 28,
+      "calibrated": true,
+      "drawSize": [
+        46.0,
+        52.0
+      ],
+      "axisJoint": "elbow{side}",
+      "repeat": "LR",
+      "meshGrid": [
+        4,
+        4
+      ],
+      "file": "parts/hand_relaxed.png",
+      "fileBase": "parts/hand_relaxed_base.png",
+      "fileInk": "parts/hand_relaxed_ink.png",
+      "width": 92,
+      "height": 104,
+      "pivotNormalized": [
+        0.5,
+        0.14923076923076922
+      ],
+      "endNormalized": [
+        0.5,
+        0.8692307692307693
+      ]
+    },
+    {
+      "id": "hand_open_wave",
+      "slot": "hands",
+      "view": "all",
+      "variant": "open_wave",
+      "tintChannel": "skin",
+      "attachJoint": "wrist{side}",
+      "endJoint": null,
+      "zIndex": 28,
+      "calibrated": true,
+      "drawSize": [
+        46.0,
+        52.0
+      ],
+      "axisJoint": "elbow{side}",
+      "repeat": "LR",
+      "meshGrid": [
+        4,
+        4
+      ],
+      "file": "parts/hand_open_wave.png",
+      "fileBase": "parts/hand_open_wave_base.png",
+      "fileInk": "parts/hand_open_wave_ink.png",
+      "width": 92,
+      "height": 104,
+      "pivotNormalized": [
+        0.5,
+        0.14923076923076922
+      ],
+      "endNormalized": [
+        0.5,
+        0.8692307692307693
+      ]
+    },
+    {
+      "id": "hand_grip",
+      "slot": "hands",
+      "view": "all",
+      "variant": "grip",
+      "tintChannel": "skin",
+      "attachJoint": "wrist{side}",
+      "endJoint": null,
+      "zIndex": 28,
+      "calibrated": true,
+      "drawSize": [
+        46.0,
+        52.0
+      ],
+      "axisJoint": "elbow{side}",
+      "repeat": "LR",
+      "meshGrid": [
+        4,
+        4
+      ],
+      "file": "parts/hand_grip.png",
+      "fileBase": "parts/hand_grip_base.png",
+      "fileInk": "parts/hand_grip_ink.png",
+      "width": 92,
+      "height": 104,
+      "pivotNormalized": [
+        0.5,
+        0.14923076923076922
+      ],
+      "endNormalized": [
+        0.5,
+        0.8692307692307693
+      ]
+    },
+    {
+      "id": "hand_point",
+      "slot": "hands",
+      "view": "all",
+      "variant": "point",
+      "tintChannel": "skin",
+      "attachJoint": "wrist{side}",
+      "endJoint": null,
+      "zIndex": 28,
+      "calibrated": true,
+      "drawSize": [
+        46.0,
+        52.0
+      ],
+      "axisJoint": "elbow{side}",
+      "repeat": "LR",
+      "meshGrid": [
+        4,
+        4
+      ],
+      "file": "parts/hand_point.png",
+      "fileBase": "parts/hand_point_base.png",
+      "fileInk": "parts/hand_point_ink.png",
+      "width": 92,
+      "height": 104,
+      "pivotNormalized": [
+        0.5,
+        0.14923076923076922
+      ],
+      "endNormalized": [
+        0.5,
+        0.8692307692307693
+      ]
+    },
+    {
+      "id": "nails_relaxed",
+      "slot": "nails",
+      "view": "all",
+      "variant": "relaxed",
+      "tintChannel": "nails",
+      "attachJoint": "wrist{side}",
+      "endJoint": null,
+      "zIndex": 29,
+      "calibrated": true,
+      "drawSize": [
+        46.0,
+        52.0
+      ],
+      "axisJoint": "elbow{side}",
+      "repeat": "LR",
+      "meshGrid": [
+        4,
+        4
+      ],
+      "file": "parts/nails_relaxed.png",
+      "fileBase": "parts/nails_relaxed_base.png",
+      "fileInk": "parts/nails_relaxed_ink.png",
+      "width": 92,
+      "height": 104,
+      "pivotNormalized": [
+        0.5,
+        0.14923076923076922
+      ],
+      "endNormalized": [
+        0.5,
+        0.8692307692307693
+      ]
+    },
+    {
+      "id": "nails_grip",
+      "slot": "nails",
+      "view": "all",
+      "variant": "grip",
+      "tintChannel": "nails",
+      "attachJoint": "wrist{side}",
+      "endJoint": null,
+      "zIndex": 29,
+      "calibrated": true,
+      "drawSize": [
+        46.0,
+        52.0
+      ],
+      "axisJoint": "elbow{side}",
+      "repeat": "LR",
+      "meshGrid": [
+        4,
+        4
+      ],
+      "file": "parts/nails_grip.png",
+      "fileBase": "parts/nails_grip_base.png",
+      "fileInk": "parts/nails_grip_ink.png",
+      "width": 92,
+      "height": 104,
+      "pivotNormalized": [
+        0.5,
+        0.14923076923076922
+      ],
+      "endNormalized": [
+        0.5,
+        0.8692307692307693
+      ]
+    },
+    {
+      "id": "nails_point",
+      "slot": "nails",
+      "view": "all",
+      "variant": "point",
+      "tintChannel": "nails",
+      "attachJoint": "wrist{side}",
+      "endJoint": null,
+      "zIndex": 29,
+      "calibrated": true,
+      "drawSize": [
+        46.0,
+        52.0
+      ],
+      "axisJoint": "elbow{side}",
+      "repeat": "LR",
+      "meshGrid": [
+        4,
+        4
+      ],
+      "file": "parts/nails_point.png",
+      "fileBase": "parts/nails_point_base.png",
+      "fileInk": "parts/nails_point_ink.png",
+      "width": 92,
+      "height": 104,
+      "pivotNormalized": [
+        0.5,
+        0.14923076923076922
+      ],
+      "endNormalized": [
+        0.5,
+        0.8692307692307693
+      ]
+    },
+    {
+      "id": "front_foot",
+      "slot": "feet",
+      "view": "front",
+      "variant": "flat",
+      "tintChannel": "skin",
+      "attachJoint": "ankle{side}",
+      "endJoint": null,
+      "zIndex": 2,
+      "calibrated": true,
+      "drawSize": [
+        52.0,
+        46.0
+      ],
+      "repeat": "LR",
+      "foot": true,
+      "meshGrid": [
+        4,
+        4
+      ],
+      "file": "parts/front_foot.png",
+      "fileBase": "parts/front_foot_base.png",
+      "fileInk": "parts/front_foot_ink.png",
+      "width": 104,
+      "height": 92,
+      "pivotNormalized": [
+        0.47230769230769226,
+        0.16217391304347825
+      ],
+      "endNormalized": [
+        0.5,
+        0.8652173913043479
+      ]
+    },
+    {
+      "id": "front_foot_toe",
+      "slot": "feet",
+      "view": "front",
+      "variant": "toe_off",
+      "tintChannel": "skin",
+      "attachJoint": "ankle{side}",
+      "endJoint": null,
+      "zIndex": 2,
+      "calibrated": true,
+      "drawSize": [
+        52.0,
+        46.0
+      ],
+      "repeat": "LR",
+      "foot": true,
+      "meshGrid": [
+        4,
+        4
+      ],
+      "file": "parts/front_foot_toe.png",
+      "fileBase": "parts/front_foot_toe_base.png",
+      "fileInk": "parts/front_foot_toe_ink.png",
+      "width": 104,
+      "height": 92,
+      "pivotNormalized": [
+        0.47230769230769226,
+        0.16217391304347825
+      ],
+      "endNormalized": [
+        0.5,
+        0.8652173913043479
+      ]
+    },
+    {
+      "id": "front_sandal",
+      "slot": "footwear",
+      "view": "front",
+      "variant": "sandals",
+      "tintChannel": "sandals",
+      "attachJoint": "ankle{side}",
+      "endJoint": null,
+      "zIndex": 3,
+      "calibrated": true,
+      "drawSize": [
+        52.0,
+        46.0
+      ],
+      "repeat": "LR",
+      "foot": true,
+      "meshGrid": [
+        4,
+        4
+      ],
+      "file": "parts/front_sandal.png",
+      "fileBase": "parts/front_sandal_base.png",
+      "fileInk": "parts/front_sandal_ink.png",
+      "width": 104,
+      "height": 92,
+      "pivotNormalized": [
+        0.47230769230769226,
+        0.16217391304347825
+      ],
+      "endNormalized": [
+        0.5,
+        0.8652173913043479
+      ]
+    },
+    {
+      "id": "front34_foot",
+      "slot": "feet",
+      "view": "front34",
+      "variant": "flat",
+      "tintChannel": "skin",
+      "attachJoint": "ankle{side}",
+      "endJoint": null,
+      "zIndex": 2,
+      "calibrated": true,
+      "drawSize": [
+        52.0,
+        46.0
+      ],
+      "repeat": "LR",
+      "foot": true,
+      "meshGrid": [
+        4,
+        4
+      ],
+      "file": "parts/front34_foot.png",
+      "fileBase": "parts/front34_foot_base.png",
+      "fileInk": "parts/front34_foot_ink.png",
+      "width": 104,
+      "height": 92,
+      "pivotNormalized": [
+        0.47230769230769226,
+        0.16217391304347825
+      ],
+      "endNormalized": [
+        0.5,
+        0.8652173913043479
+      ]
+    },
+    {
+      "id": "front34_foot_toe",
+      "slot": "feet",
+      "view": "front34",
+      "variant": "toe_off",
+      "tintChannel": "skin",
+      "attachJoint": "ankle{side}",
+      "endJoint": null,
+      "zIndex": 2,
+      "calibrated": true,
+      "drawSize": [
+        52.0,
+        46.0
+      ],
+      "repeat": "LR",
+      "foot": true,
+      "meshGrid": [
+        4,
+        4
+      ],
+      "file": "parts/front34_foot_toe.png",
+      "fileBase": "parts/front34_foot_toe_base.png",
+      "fileInk": "parts/front34_foot_toe_ink.png",
+      "width": 104,
+      "height": 92,
+      "pivotNormalized": [
+        0.47230769230769226,
+        0.16217391304347825
+      ],
+      "endNormalized": [
+        0.5,
+        0.8652173913043479
+      ]
+    },
+    {
+      "id": "front34_sandal",
+      "slot": "footwear",
+      "view": "front34",
+      "variant": "sandals",
+      "tintChannel": "sandals",
+      "attachJoint": "ankle{side}",
+      "endJoint": null,
+      "zIndex": 3,
+      "calibrated": true,
+      "drawSize": [
+        52.0,
+        46.0
+      ],
+      "repeat": "LR",
+      "foot": true,
+      "meshGrid": [
+        4,
+        4
+      ],
+      "file": "parts/front34_sandal.png",
+      "fileBase": "parts/front34_sandal_base.png",
+      "fileInk": "parts/front34_sandal_ink.png",
+      "width": 104,
+      "height": 92,
+      "pivotNormalized": [
+        0.47230769230769226,
+        0.16217391304347825
+      ],
+      "endNormalized": [
+        0.5,
+        0.8652173913043479
+      ]
+    },
+    {
+      "id": "profile_foot",
+      "slot": "feet",
+      "view": "profile",
+      "variant": "flat",
+      "tintChannel": "skin",
+      "attachJoint": "ankle{side}",
+      "endJoint": null,
+      "zIndex": 2,
+      "calibrated": true,
+      "drawSize": [
+        66.0,
+        46.0
+      ],
+      "repeat": "LR",
+      "foot": true,
+      "meshGrid": [
+        4,
+        4
+      ],
+      "file": "parts/profile_foot.png",
+      "fileBase": "parts/profile_foot_base.png",
+      "fileInk": "parts/profile_foot_ink.png",
+      "width": 132,
+      "height": 92,
+      "pivotNormalized": [
+        0.30272727272727273,
+        0.16217391304347825
+      ],
+      "endNormalized": [
+        0.5,
+        0.8652173913043479
+      ]
+    },
+    {
+      "id": "profile_foot_toe",
+      "slot": "feet",
+      "view": "profile",
+      "variant": "toe_off",
+      "tintChannel": "skin",
+      "attachJoint": "ankle{side}",
+      "endJoint": null,
+      "zIndex": 2,
+      "calibrated": true,
+      "drawSize": [
+        66.0,
+        46.0
+      ],
+      "repeat": "LR",
+      "foot": true,
+      "meshGrid": [
+        4,
+        4
+      ],
+      "file": "parts/profile_foot_toe.png",
+      "fileBase": "parts/profile_foot_toe_base.png",
+      "fileInk": "parts/profile_foot_toe_ink.png",
+      "width": 132,
+      "height": 92,
+      "pivotNormalized": [
+        0.30272727272727273,
+        0.16217391304347825
+      ],
+      "endNormalized": [
+        0.5,
+        0.8652173913043479
+      ]
+    },
+    {
+      "id": "profile_sandal",
+      "slot": "footwear",
+      "view": "profile",
+      "variant": "sandals",
+      "tintChannel": "sandals",
+      "attachJoint": "ankle{side}",
+      "endJoint": null,
+      "zIndex": 3,
+      "calibrated": true,
+      "drawSize": [
+        66.0,
+        46.0
+      ],
+      "repeat": "LR",
+      "foot": true,
+      "meshGrid": [
+        4,
+        4
+      ],
+      "file": "parts/profile_sandal.png",
+      "fileBase": "parts/profile_sandal_base.png",
+      "fileInk": "parts/profile_sandal_ink.png",
+      "width": 132,
+      "height": 92,
+      "pivotNormalized": [
+        0.30272727272727273,
+        0.16217391304347825
+      ],
+      "endNormalized": [
+        0.5,
+        0.8652173913043479
+      ]
+    },
+    {
+      "id": "belt",
+      "slot": "belt",
+      "view": "all",
+      "variant": "default",
+      "tintChannel": "belt",
+      "attachJoint": "pelvis",
+      "endJoint": null,
+      "zIndex": 25,
+      "calibrated": true,
+      "drawSize": [
+        110.0,
+        23.0
+      ],
+      "axisJoint": "chest",
+      "file": "parts/belt.png",
+      "fileBase": "parts/belt_base.png",
+      "fileInk": "parts/belt_ink.png",
+      "width": 220,
+      "height": 46,
+      "pivotNormalized": [
+        0.5,
+        0.6652173913043478
+      ],
+      "endNormalized": [
+        0.5,
+        0.8304347826086957
+      ]
+    }
+  ],
+  "packedImages": "packed-images.json"
+}

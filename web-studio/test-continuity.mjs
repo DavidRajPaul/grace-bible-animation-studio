@@ -1,5 +1,5 @@
-import {clip,defaults,directionalPose} from './rig-core.mjs';
-import {artwork} from './rig-art.mjs';
+import {clip,defaults,directionalPose} from './rig-core.legacy.mjs';
+import {artwork} from './rig-art.legacy.mjs';
 import {mkdirSync,writeFileSync} from 'node:fs';
 mkdirSync('audit',{recursive:true});const report=[];
 for(const motion of ['walk','run','idle','wave','squat','shift']){

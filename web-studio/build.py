@@ -1,5 +1,6 @@
 from pathlib import Path
-p=Path(__file__).parent
-core=(p/'rig-core.mjs').read_text().replace('export ','')
-art='\n'.join((p/'rig-art.mjs').read_text().splitlines()[1:]).replace('export ','')
-(p/'rig-lab.html').write_text((p/'rig-lab.template.html').read_text().replace('/* CORE */',core).replace('/* ART */',art))
+import json,base64
+p=Path(__file__).parent;t=(p/'rig-lab.template.html').read_text();imports="import {pose,clip,dist,clamp} from './rig-core.mjs';\nimport {AssetRenderer,loadArchetype,defaultColors,defaultSlots,defaultCage} from './rig-art.mjs';"
+(p/'rig-lab.html').write_text(t.replace('/* IMPORTS */',imports))
+# Single-file offline edition, no HTTP or fetch for bundled assets. Public modules remain standard ES modules.
+core=(p/'rig-core.mjs').read_text().replace('export ','');art='\n'.join((p/'rig-art.mjs').read_text().splitlines()[1:]).replace('export ','');root=p/'assets/archetypes/adult_male_ari';manifest=json.loads((root/'manifest.json').read_text());paths={e[k] for e in manifest['parts'] for k in ['fileBase','fileInk']};images={x:'data:image/png;base64,'+base64.b64encode((root/x).read_bytes()).decode() for x in sorted(paths)};manifest['packedImages']='packed-images.json';(root/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n');(root/'packed-images.json').write_text(json.dumps(images,separators=(',',':'))+'\n');(p/'rig-lab-offline.html').write_text(t.replace('/* IMPORTS */',core+'\n'+art).replace('/* EMBEDDED */null',json.dumps({'manifest':manifest,'images':images},separators=(',',':'))))

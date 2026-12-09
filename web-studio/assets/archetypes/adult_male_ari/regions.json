@@ -1,0 +1,4888 @@
+{
+  "id": "adult_male_ari",
+  "status": "engineering_fixture_not_artist_approved",
+  "parts": [
+    {
+      "id": "front_torso",
+      "slot": "torso",
+      "view": "front",
+      "variant": "default",
+      "tintChannel": "skin",
+      "referenceColor": "#bc8054",
+      "attachJoint": "neck",
+      "endJoint": "pelvis",
+      "pivotNormalized": [
+        0.5,
+        0.035
+      ],
+      "endNormalized": [
+        0.5,
+        0.93
+      ],
+      "zIndex": 10,
+      "calibrated": true,
+      "drawSize": [
+        128,
+        208
+      ],
+      "midJoint": "chest",
+      "meshGrid": [
+        5,
+        7
+      ],
+      "box": [
+        12,
+        12,
+        268,
+        428
+      ]
+    },
+    {
+      "id": "front_neck",
+      "slot": "neck",
+      "view": "front",
+      "variant": "default",
+      "tintChannel": "skin",
+      "referenceColor": "#bc8054",
+      "attachJoint": "head",
+      "endJoint": "neck",
+      "pivotNormalized": [
+        0.5,
+        0
+      ],
+      "endNormalized": [
+        0.5,
+        0.6
+      ],
+      "zIndex": 29,
+      "calibrated": true,
+      "drawSize": [
+        46,
+        90
+      ],
+      "meshGrid": [
+        4,
+        4
+      ],
+      "box": [
+        280,
+        12,
+        372,
+        192
+      ]
+    },
+    {
+      "id": "front_shirt",
+      "slot": "topTorso",
+      "view": "front",
+      "variant": "tunic",
+      "tintChannel": "shirt",
+      "referenceColor": "#648b88",
+      "attachJoint": "neck",
+      "endJoint": "pelvis",
+      "pivotNormalized": [
+        0.5,
+        0.035
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 20,
+      "calibrated": true,
+      "drawSize": [
+        128,
+        208
+      ],
+      "midJoint": "chest",
+      "meshGrid": [
+        5,
+        7
+      ],
+      "box": [
+        384,
+        12,
+        640,
+        428
+      ]
+    },
+    {
+      "id": "front_robe",
+      "slot": "outerRobe",
+      "view": "front",
+      "variant": "vest",
+      "tintChannel": "shirt",
+      "referenceColor": "#648b88",
+      "attachJoint": "neck",
+      "endJoint": "pelvis",
+      "pivotNormalized": [
+        0.5,
+        0.035
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 22,
+      "calibrated": true,
+      "drawSize": [
+        128,
+        208
+      ],
+      "midJoint": "chest",
+      "meshGrid": [
+        5,
+        7
+      ],
+      "box": [
+        652,
+        12,
+        908,
+        428
+      ]
+    },
+    {
+      "id": "front_seat",
+      "slot": "bottomPelvis",
+      "view": "front",
+      "variant": "trousers",
+      "tintChannel": "pants",
+      "referenceColor": "#534f67",
+      "attachJoint": "pelvis",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.4
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 12,
+      "calibrated": true,
+      "drawSize": [
+        100,
+        94
+      ],
+      "axisJoint": "chest",
+      "meshGrid": [
+        5,
+        5
+      ],
+      "box": [
+        920,
+        12,
+        1120,
+        200
+      ]
+    },
+    {
+      "id": "front_head",
+      "slot": "headBase",
+      "view": "front",
+      "variant": "default",
+      "tintChannel": "skin",
+      "referenceColor": "#bc8054",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 32,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "meshGrid": [
+        5,
+        5
+      ],
+      "box": [
+        1132,
+        12,
+        1324,
+        212
+      ]
+    },
+    {
+      "id": "front_ears",
+      "slot": "ears",
+      "view": "front",
+      "variant": "default",
+      "tintChannel": "skin",
+      "referenceColor": "#bc8054",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 31,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        1336,
+        12,
+        1528,
+        212
+      ]
+    },
+    {
+      "id": "front_hair",
+      "slot": "hairFront",
+      "view": "front",
+      "variant": "curly",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 45,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        1540,
+        12,
+        1732,
+        212
+      ]
+    },
+    {
+      "id": "front_hairback",
+      "slot": "hairBack",
+      "view": "front",
+      "variant": "long",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.42105263157894735
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 1,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        114
+      ],
+      "axisJoint": "neck",
+      "box": [
+        12,
+        440,
+        204,
+        668
+      ]
+    },
+    {
+      "id": "front_beard",
+      "slot": "beard",
+      "view": "front",
+      "variant": "short",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 39,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        216,
+        440,
+        408,
+        640
+      ]
+    },
+    {
+      "id": "front_sclera",
+      "slot": "eyes",
+      "view": "front",
+      "variant": "sclera",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 35,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        420,
+        440,
+        612,
+        640
+      ]
+    },
+    {
+      "id": "front_iris",
+      "slot": "eyes",
+      "view": "front",
+      "variant": "iris",
+      "tintChannel": "eyes",
+      "referenceColor": "#49352b",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 36,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "clipSlot": "eyes",
+      "clipVariant": "sclera",
+      "box": [
+        624,
+        440,
+        816,
+        640
+      ]
+    },
+    {
+      "id": "front_brows",
+      "slot": "eyebrows",
+      "view": "front",
+      "variant": "default",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        828,
+        440,
+        1020,
+        640
+      ]
+    },
+    {
+      "id": "front_brows_sad",
+      "slot": "eyebrows",
+      "view": "front",
+      "variant": "sad",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        1032,
+        440,
+        1224,
+        640
+      ]
+    },
+    {
+      "id": "front_brows_angry",
+      "slot": "eyebrows",
+      "view": "front",
+      "variant": "angry",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        1236,
+        440,
+        1428,
+        640
+      ]
+    },
+    {
+      "id": "front_brows_scared",
+      "slot": "eyebrows",
+      "view": "front",
+      "variant": "scared",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        1440,
+        440,
+        1632,
+        640
+      ]
+    },
+    {
+      "id": "front_brows_surprised",
+      "slot": "eyebrows",
+      "view": "front",
+      "variant": "surprised",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        12,
+        680,
+        204,
+        880
+      ]
+    },
+    {
+      "id": "front_brows_confused",
+      "slot": "eyebrows",
+      "view": "front",
+      "variant": "confused",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        216,
+        680,
+        408,
+        880
+      ]
+    },
+    {
+      "id": "front_brows_sarcastic",
+      "slot": "eyebrows",
+      "view": "front",
+      "variant": "sarcastic",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        420,
+        680,
+        612,
+        880
+      ]
+    },
+    {
+      "id": "front_brows_embarrassed",
+      "slot": "eyebrows",
+      "view": "front",
+      "variant": "embarrassed",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        624,
+        680,
+        816,
+        880
+      ]
+    },
+    {
+      "id": "front_brows_laughing",
+      "slot": "eyebrows",
+      "view": "front",
+      "variant": "laughing",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        828,
+        680,
+        1020,
+        880
+      ]
+    },
+    {
+      "id": "front_brows_happy",
+      "slot": "eyebrows",
+      "view": "front",
+      "variant": "happy",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        1032,
+        680,
+        1224,
+        880
+      ]
+    },
+    {
+      "id": "front_brows_neutral",
+      "slot": "eyebrows",
+      "view": "front",
+      "variant": "neutral",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        1236,
+        680,
+        1428,
+        880
+      ]
+    },
+    {
+      "id": "front_nose",
+      "slot": "nose",
+      "view": "front",
+      "variant": "default",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 37,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        1440,
+        680,
+        1632,
+        880
+      ]
+    },
+    {
+      "id": "front_mouth_happy",
+      "slot": "mouth",
+      "view": "front",
+      "variant": "happy",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        12,
+        892,
+        204,
+        1092
+      ]
+    },
+    {
+      "id": "front_mouth_neutral",
+      "slot": "mouth",
+      "view": "front",
+      "variant": "neutral",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        216,
+        892,
+        408,
+        1092
+      ]
+    },
+    {
+      "id": "front_mouth_sad",
+      "slot": "mouth",
+      "view": "front",
+      "variant": "sad",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        420,
+        892,
+        612,
+        1092
+      ]
+    },
+    {
+      "id": "front_mouth_angry",
+      "slot": "mouth",
+      "view": "front",
+      "variant": "angry",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        624,
+        892,
+        816,
+        1092
+      ]
+    },
+    {
+      "id": "front_mouth_surprised",
+      "slot": "mouth",
+      "view": "front",
+      "variant": "surprised",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        828,
+        892,
+        1020,
+        1092
+      ]
+    },
+    {
+      "id": "front_mouth_scared",
+      "slot": "mouth",
+      "view": "front",
+      "variant": "scared",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        1032,
+        892,
+        1224,
+        1092
+      ]
+    },
+    {
+      "id": "front_mouth_confused",
+      "slot": "mouth",
+      "view": "front",
+      "variant": "confused",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        1236,
+        892,
+        1428,
+        1092
+      ]
+    },
+    {
+      "id": "front_mouth_sarcastic",
+      "slot": "mouth",
+      "view": "front",
+      "variant": "sarcastic",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        1440,
+        892,
+        1632,
+        1092
+      ]
+    },
+    {
+      "id": "front_mouth_embarrassed",
+      "slot": "mouth",
+      "view": "front",
+      "variant": "embarrassed",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        12,
+        1104,
+        204,
+        1304
+      ]
+    },
+    {
+      "id": "front_mouth_laughing",
+      "slot": "mouth",
+      "view": "front",
+      "variant": "laughing",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        216,
+        1104,
+        408,
+        1304
+      ]
+    },
+    {
+      "id": "front_mouth_A",
+      "slot": "mouth",
+      "view": "front",
+      "variant": "A",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        420,
+        1104,
+        612,
+        1304
+      ]
+    },
+    {
+      "id": "front_mouth_E",
+      "slot": "mouth",
+      "view": "front",
+      "variant": "E",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        624,
+        1104,
+        816,
+        1304
+      ]
+    },
+    {
+      "id": "front_mouth_I",
+      "slot": "mouth",
+      "view": "front",
+      "variant": "I",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        828,
+        1104,
+        1020,
+        1304
+      ]
+    },
+    {
+      "id": "front_mouth_O",
+      "slot": "mouth",
+      "view": "front",
+      "variant": "O",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        1032,
+        1104,
+        1224,
+        1304
+      ]
+    },
+    {
+      "id": "front_mouth_U",
+      "slot": "mouth",
+      "view": "front",
+      "variant": "U",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        1236,
+        1104,
+        1428,
+        1304
+      ]
+    },
+    {
+      "id": "front_mouth_MBP",
+      "slot": "mouth",
+      "view": "front",
+      "variant": "MBP",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        1440,
+        1104,
+        1632,
+        1304
+      ]
+    },
+    {
+      "id": "front_age",
+      "slot": "ageOverlay",
+      "view": "front",
+      "variant": "wrinkles",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 43,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        12,
+        1316,
+        204,
+        1516
+      ]
+    },
+    {
+      "id": "front_hat",
+      "slot": "hat",
+      "view": "front",
+      "variant": "cap",
+      "tintChannel": "belt",
+      "referenceColor": "#a56a43",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 48,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        216,
+        1316,
+        408,
+        1516
+      ]
+    },
+    {
+      "id": "front34_torso",
+      "slot": "torso",
+      "view": "front34",
+      "variant": "default",
+      "tintChannel": "skin",
+      "referenceColor": "#bc8054",
+      "attachJoint": "neck",
+      "endJoint": "pelvis",
+      "pivotNormalized": [
+        0.5,
+        0.035
+      ],
+      "endNormalized": [
+        0.5,
+        0.93
+      ],
+      "zIndex": 10,
+      "calibrated": true,
+      "drawSize": [
+        116,
+        208
+      ],
+      "midJoint": "chest",
+      "meshGrid": [
+        5,
+        7
+      ],
+      "box": [
+        420,
+        1316,
+        652,
+        1732
+      ]
+    },
+    {
+      "id": "front34_neck",
+      "slot": "neck",
+      "view": "front34",
+      "variant": "default",
+      "tintChannel": "skin",
+      "referenceColor": "#bc8054",
+      "attachJoint": "head",
+      "endJoint": "neck",
+      "pivotNormalized": [
+        0.5,
+        0
+      ],
+      "endNormalized": [
+        0.5,
+        0.6
+      ],
+      "zIndex": 29,
+      "calibrated": true,
+      "drawSize": [
+        46,
+        90
+      ],
+      "meshGrid": [
+        4,
+        4
+      ],
+      "box": [
+        664,
+        1316,
+        756,
+        1496
+      ]
+    },
+    {
+      "id": "front34_shirt",
+      "slot": "topTorso",
+      "view": "front34",
+      "variant": "tunic",
+      "tintChannel": "shirt",
+      "referenceColor": "#648b88",
+      "attachJoint": "neck",
+      "endJoint": "pelvis",
+      "pivotNormalized": [
+        0.5,
+        0.035
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 20,
+      "calibrated": true,
+      "drawSize": [
+        116,
+        208
+      ],
+      "midJoint": "chest",
+      "meshGrid": [
+        5,
+        7
+      ],
+      "box": [
+        768,
+        1316,
+        1000,
+        1732
+      ]
+    },
+    {
+      "id": "front34_robe",
+      "slot": "outerRobe",
+      "view": "front34",
+      "variant": "vest",
+      "tintChannel": "shirt",
+      "referenceColor": "#648b88",
+      "attachJoint": "neck",
+      "endJoint": "pelvis",
+      "pivotNormalized": [
+        0.5,
+        0.035
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 22,
+      "calibrated": true,
+      "drawSize": [
+        116,
+        208
+      ],
+      "midJoint": "chest",
+      "meshGrid": [
+        5,
+        7
+      ],
+      "box": [
+        1012,
+        1316,
+        1244,
+        1732
+      ]
+    },
+    {
+      "id": "front34_seat",
+      "slot": "bottomPelvis",
+      "view": "front34",
+      "variant": "trousers",
+      "tintChannel": "pants",
+      "referenceColor": "#534f67",
+      "attachJoint": "pelvis",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.4
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 12,
+      "calibrated": true,
+      "drawSize": [
+        100,
+        94
+      ],
+      "axisJoint": "chest",
+      "meshGrid": [
+        5,
+        5
+      ],
+      "box": [
+        1256,
+        1316,
+        1456,
+        1504
+      ]
+    },
+    {
+      "id": "front34_head",
+      "slot": "headBase",
+      "view": "front34",
+      "variant": "default",
+      "tintChannel": "skin",
+      "referenceColor": "#bc8054",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 32,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "meshGrid": [
+        5,
+        5
+      ],
+      "box": [
+        1468,
+        1316,
+        1660,
+        1516
+      ]
+    },
+    {
+      "id": "front34_ears",
+      "slot": "ears",
+      "view": "front34",
+      "variant": "default",
+      "tintChannel": "skin",
+      "referenceColor": "#bc8054",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 31,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        12,
+        1744,
+        204,
+        1944
+      ]
+    },
+    {
+      "id": "front34_hair",
+      "slot": "hairFront",
+      "view": "front34",
+      "variant": "curly",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 45,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        216,
+        1744,
+        408,
+        1944
+      ]
+    },
+    {
+      "id": "front34_hairback",
+      "slot": "hairBack",
+      "view": "front34",
+      "variant": "long",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.42105263157894735
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 1,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        114
+      ],
+      "axisJoint": "neck",
+      "box": [
+        420,
+        1744,
+        612,
+        1972
+      ]
+    },
+    {
+      "id": "front34_beard",
+      "slot": "beard",
+      "view": "front34",
+      "variant": "short",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 39,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        624,
+        1744,
+        816,
+        1944
+      ]
+    },
+    {
+      "id": "front34_sclera",
+      "slot": "eyes",
+      "view": "front34",
+      "variant": "sclera",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 35,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        828,
+        1744,
+        1020,
+        1944
+      ]
+    },
+    {
+      "id": "front34_iris",
+      "slot": "eyes",
+      "view": "front34",
+      "variant": "iris",
+      "tintChannel": "eyes",
+      "referenceColor": "#49352b",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 36,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "clipSlot": "eyes",
+      "clipVariant": "sclera",
+      "box": [
+        1032,
+        1744,
+        1224,
+        1944
+      ]
+    },
+    {
+      "id": "front34_brows",
+      "slot": "eyebrows",
+      "view": "front34",
+      "variant": "default",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        1236,
+        1744,
+        1428,
+        1944
+      ]
+    },
+    {
+      "id": "front34_brows_sad",
+      "slot": "eyebrows",
+      "view": "front34",
+      "variant": "sad",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        1440,
+        1744,
+        1632,
+        1944
+      ]
+    },
+    {
+      "id": "front34_brows_angry",
+      "slot": "eyebrows",
+      "view": "front34",
+      "variant": "angry",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        12,
+        1984,
+        204,
+        2184
+      ]
+    },
+    {
+      "id": "front34_brows_scared",
+      "slot": "eyebrows",
+      "view": "front34",
+      "variant": "scared",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        216,
+        1984,
+        408,
+        2184
+      ]
+    },
+    {
+      "id": "front34_brows_surprised",
+      "slot": "eyebrows",
+      "view": "front34",
+      "variant": "surprised",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        420,
+        1984,
+        612,
+        2184
+      ]
+    },
+    {
+      "id": "front34_brows_confused",
+      "slot": "eyebrows",
+      "view": "front34",
+      "variant": "confused",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        624,
+        1984,
+        816,
+        2184
+      ]
+    },
+    {
+      "id": "front34_brows_sarcastic",
+      "slot": "eyebrows",
+      "view": "front34",
+      "variant": "sarcastic",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        828,
+        1984,
+        1020,
+        2184
+      ]
+    },
+    {
+      "id": "front34_brows_embarrassed",
+      "slot": "eyebrows",
+      "view": "front34",
+      "variant": "embarrassed",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        1032,
+        1984,
+        1224,
+        2184
+      ]
+    },
+    {
+      "id": "front34_brows_laughing",
+      "slot": "eyebrows",
+      "view": "front34",
+      "variant": "laughing",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        1236,
+        1984,
+        1428,
+        2184
+      ]
+    },
+    {
+      "id": "front34_brows_happy",
+      "slot": "eyebrows",
+      "view": "front34",
+      "variant": "happy",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        1440,
+        1984,
+        1632,
+        2184
+      ]
+    },
+    {
+      "id": "front34_brows_neutral",
+      "slot": "eyebrows",
+      "view": "front34",
+      "variant": "neutral",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        12,
+        2196,
+        204,
+        2396
+      ]
+    },
+    {
+      "id": "front34_nose",
+      "slot": "nose",
+      "view": "front34",
+      "variant": "default",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 37,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        216,
+        2196,
+        408,
+        2396
+      ]
+    },
+    {
+      "id": "front34_mouth_happy",
+      "slot": "mouth",
+      "view": "front34",
+      "variant": "happy",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        420,
+        2196,
+        612,
+        2396
+      ]
+    },
+    {
+      "id": "front34_mouth_neutral",
+      "slot": "mouth",
+      "view": "front34",
+      "variant": "neutral",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        624,
+        2196,
+        816,
+        2396
+      ]
+    },
+    {
+      "id": "front34_mouth_sad",
+      "slot": "mouth",
+      "view": "front34",
+      "variant": "sad",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        828,
+        2196,
+        1020,
+        2396
+      ]
+    },
+    {
+      "id": "front34_mouth_angry",
+      "slot": "mouth",
+      "view": "front34",
+      "variant": "angry",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        1032,
+        2196,
+        1224,
+        2396
+      ]
+    },
+    {
+      "id": "front34_mouth_surprised",
+      "slot": "mouth",
+      "view": "front34",
+      "variant": "surprised",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        1236,
+        2196,
+        1428,
+        2396
+      ]
+    },
+    {
+      "id": "front34_mouth_scared",
+      "slot": "mouth",
+      "view": "front34",
+      "variant": "scared",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        1440,
+        2196,
+        1632,
+        2396
+      ]
+    },
+    {
+      "id": "front34_mouth_confused",
+      "slot": "mouth",
+      "view": "front34",
+      "variant": "confused",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        12,
+        2408,
+        204,
+        2608
+      ]
+    },
+    {
+      "id": "front34_mouth_sarcastic",
+      "slot": "mouth",
+      "view": "front34",
+      "variant": "sarcastic",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        216,
+        2408,
+        408,
+        2608
+      ]
+    },
+    {
+      "id": "front34_mouth_embarrassed",
+      "slot": "mouth",
+      "view": "front34",
+      "variant": "embarrassed",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        420,
+        2408,
+        612,
+        2608
+      ]
+    },
+    {
+      "id": "front34_mouth_laughing",
+      "slot": "mouth",
+      "view": "front34",
+      "variant": "laughing",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        624,
+        2408,
+        816,
+        2608
+      ]
+    },
+    {
+      "id": "front34_mouth_A",
+      "slot": "mouth",
+      "view": "front34",
+      "variant": "A",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        828,
+        2408,
+        1020,
+        2608
+      ]
+    },
+    {
+      "id": "front34_mouth_E",
+      "slot": "mouth",
+      "view": "front34",
+      "variant": "E",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        1032,
+        2408,
+        1224,
+        2608
+      ]
+    },
+    {
+      "id": "front34_mouth_I",
+      "slot": "mouth",
+      "view": "front34",
+      "variant": "I",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        1236,
+        2408,
+        1428,
+        2608
+      ]
+    },
+    {
+      "id": "front34_mouth_O",
+      "slot": "mouth",
+      "view": "front34",
+      "variant": "O",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        1440,
+        2408,
+        1632,
+        2608
+      ]
+    },
+    {
+      "id": "front34_mouth_U",
+      "slot": "mouth",
+      "view": "front34",
+      "variant": "U",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        12,
+        2620,
+        204,
+        2820
+      ]
+    },
+    {
+      "id": "front34_mouth_MBP",
+      "slot": "mouth",
+      "view": "front34",
+      "variant": "MBP",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        216,
+        2620,
+        408,
+        2820
+      ]
+    },
+    {
+      "id": "front34_age",
+      "slot": "ageOverlay",
+      "view": "front34",
+      "variant": "wrinkles",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 43,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        420,
+        2620,
+        612,
+        2820
+      ]
+    },
+    {
+      "id": "front34_hat",
+      "slot": "hat",
+      "view": "front34",
+      "variant": "cap",
+      "tintChannel": "belt",
+      "referenceColor": "#a56a43",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 48,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        624,
+        2620,
+        816,
+        2820
+      ]
+    },
+    {
+      "id": "profile_torso",
+      "slot": "torso",
+      "view": "profile",
+      "variant": "default",
+      "tintChannel": "skin",
+      "referenceColor": "#bc8054",
+      "attachJoint": "neck",
+      "endJoint": "pelvis",
+      "pivotNormalized": [
+        0.5,
+        0.035
+      ],
+      "endNormalized": [
+        0.5,
+        0.93
+      ],
+      "zIndex": 10,
+      "calibrated": true,
+      "drawSize": [
+        88,
+        208
+      ],
+      "midJoint": "chest",
+      "meshGrid": [
+        5,
+        7
+      ],
+      "box": [
+        828,
+        2620,
+        1004,
+        3036
+      ]
+    },
+    {
+      "id": "profile_neck",
+      "slot": "neck",
+      "view": "profile",
+      "variant": "default",
+      "tintChannel": "skin",
+      "referenceColor": "#bc8054",
+      "attachJoint": "head",
+      "endJoint": "neck",
+      "pivotNormalized": [
+        0.5,
+        0
+      ],
+      "endNormalized": [
+        0.5,
+        0.6
+      ],
+      "zIndex": 29,
+      "calibrated": true,
+      "drawSize": [
+        46,
+        90
+      ],
+      "meshGrid": [
+        4,
+        4
+      ],
+      "box": [
+        1016,
+        2620,
+        1108,
+        2800
+      ]
+    },
+    {
+      "id": "profile_shirt",
+      "slot": "topTorso",
+      "view": "profile",
+      "variant": "tunic",
+      "tintChannel": "shirt",
+      "referenceColor": "#648b88",
+      "attachJoint": "neck",
+      "endJoint": "pelvis",
+      "pivotNormalized": [
+        0.5,
+        0.035
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 20,
+      "calibrated": true,
+      "drawSize": [
+        88,
+        208
+      ],
+      "midJoint": "chest",
+      "meshGrid": [
+        5,
+        7
+      ],
+      "box": [
+        1120,
+        2620,
+        1296,
+        3036
+      ]
+    },
+    {
+      "id": "profile_robe",
+      "slot": "outerRobe",
+      "view": "profile",
+      "variant": "vest",
+      "tintChannel": "shirt",
+      "referenceColor": "#648b88",
+      "attachJoint": "neck",
+      "endJoint": "pelvis",
+      "pivotNormalized": [
+        0.5,
+        0.035
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 22,
+      "calibrated": true,
+      "drawSize": [
+        88,
+        208
+      ],
+      "midJoint": "chest",
+      "meshGrid": [
+        5,
+        7
+      ],
+      "box": [
+        1308,
+        2620,
+        1484,
+        3036
+      ]
+    },
+    {
+      "id": "profile_seat",
+      "slot": "bottomPelvis",
+      "view": "profile",
+      "variant": "trousers",
+      "tintChannel": "pants",
+      "referenceColor": "#534f67",
+      "attachJoint": "pelvis",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.4
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 12,
+      "calibrated": true,
+      "drawSize": [
+        88,
+        94
+      ],
+      "axisJoint": "chest",
+      "meshGrid": [
+        5,
+        5
+      ],
+      "box": [
+        1496,
+        2620,
+        1672,
+        2808
+      ]
+    },
+    {
+      "id": "profile_head",
+      "slot": "headBase",
+      "view": "profile",
+      "variant": "default",
+      "tintChannel": "skin",
+      "referenceColor": "#bc8054",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 32,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "meshGrid": [
+        5,
+        5
+      ],
+      "box": [
+        12,
+        3048,
+        204,
+        3248
+      ]
+    },
+    {
+      "id": "profile_ears",
+      "slot": "ears",
+      "view": "profile",
+      "variant": "default",
+      "tintChannel": "skin",
+      "referenceColor": "#bc8054",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 31,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        216,
+        3048,
+        408,
+        3248
+      ]
+    },
+    {
+      "id": "profile_hair",
+      "slot": "hairFront",
+      "view": "profile",
+      "variant": "curly",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 45,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        420,
+        3048,
+        612,
+        3248
+      ]
+    },
+    {
+      "id": "profile_hairback",
+      "slot": "hairBack",
+      "view": "profile",
+      "variant": "long",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.42105263157894735
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 1,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        114
+      ],
+      "axisJoint": "neck",
+      "box": [
+        624,
+        3048,
+        816,
+        3276
+      ]
+    },
+    {
+      "id": "profile_beard",
+      "slot": "beard",
+      "view": "profile",
+      "variant": "short",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 39,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        828,
+        3048,
+        1020,
+        3248
+      ]
+    },
+    {
+      "id": "profile_sclera",
+      "slot": "eyes",
+      "view": "profile",
+      "variant": "sclera",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 35,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        1032,
+        3048,
+        1224,
+        3248
+      ]
+    },
+    {
+      "id": "profile_iris",
+      "slot": "eyes",
+      "view": "profile",
+      "variant": "iris",
+      "tintChannel": "eyes",
+      "referenceColor": "#49352b",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 36,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "clipSlot": "eyes",
+      "clipVariant": "sclera",
+      "box": [
+        1236,
+        3048,
+        1428,
+        3248
+      ]
+    },
+    {
+      "id": "profile_brows",
+      "slot": "eyebrows",
+      "view": "profile",
+      "variant": "default",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        1440,
+        3048,
+        1632,
+        3248
+      ]
+    },
+    {
+      "id": "profile_brows_sad",
+      "slot": "eyebrows",
+      "view": "profile",
+      "variant": "sad",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        12,
+        3288,
+        204,
+        3488
+      ]
+    },
+    {
+      "id": "profile_brows_angry",
+      "slot": "eyebrows",
+      "view": "profile",
+      "variant": "angry",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        216,
+        3288,
+        408,
+        3488
+      ]
+    },
+    {
+      "id": "profile_brows_scared",
+      "slot": "eyebrows",
+      "view": "profile",
+      "variant": "scared",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        420,
+        3288,
+        612,
+        3488
+      ]
+    },
+    {
+      "id": "profile_brows_surprised",
+      "slot": "eyebrows",
+      "view": "profile",
+      "variant": "surprised",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        624,
+        3288,
+        816,
+        3488
+      ]
+    },
+    {
+      "id": "profile_brows_confused",
+      "slot": "eyebrows",
+      "view": "profile",
+      "variant": "confused",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        828,
+        3288,
+        1020,
+        3488
+      ]
+    },
+    {
+      "id": "profile_brows_sarcastic",
+      "slot": "eyebrows",
+      "view": "profile",
+      "variant": "sarcastic",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        1032,
+        3288,
+        1224,
+        3488
+      ]
+    },
+    {
+      "id": "profile_brows_embarrassed",
+      "slot": "eyebrows",
+      "view": "profile",
+      "variant": "embarrassed",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        1236,
+        3288,
+        1428,
+        3488
+      ]
+    },
+    {
+      "id": "profile_brows_laughing",
+      "slot": "eyebrows",
+      "view": "profile",
+      "variant": "laughing",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        1440,
+        3288,
+        1632,
+        3488
+      ]
+    },
+    {
+      "id": "profile_brows_happy",
+      "slot": "eyebrows",
+      "view": "profile",
+      "variant": "happy",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        12,
+        3500,
+        204,
+        3700
+      ]
+    },
+    {
+      "id": "profile_brows_neutral",
+      "slot": "eyebrows",
+      "view": "profile",
+      "variant": "neutral",
+      "tintChannel": "hair",
+      "referenceColor": "#392d27",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 38,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        216,
+        3500,
+        408,
+        3700
+      ]
+    },
+    {
+      "id": "profile_nose",
+      "slot": "nose",
+      "view": "profile",
+      "variant": "default",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 37,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        420,
+        3500,
+        612,
+        3700
+      ]
+    },
+    {
+      "id": "profile_mouth_happy",
+      "slot": "mouth",
+      "view": "profile",
+      "variant": "happy",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        624,
+        3500,
+        816,
+        3700
+      ]
+    },
+    {
+      "id": "profile_mouth_neutral",
+      "slot": "mouth",
+      "view": "profile",
+      "variant": "neutral",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        828,
+        3500,
+        1020,
+        3700
+      ]
+    },
+    {
+      "id": "profile_mouth_sad",
+      "slot": "mouth",
+      "view": "profile",
+      "variant": "sad",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        1032,
+        3500,
+        1224,
+        3700
+      ]
+    },
+    {
+      "id": "profile_mouth_angry",
+      "slot": "mouth",
+      "view": "profile",
+      "variant": "angry",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        1236,
+        3500,
+        1428,
+        3700
+      ]
+    },
+    {
+      "id": "profile_mouth_surprised",
+      "slot": "mouth",
+      "view": "profile",
+      "variant": "surprised",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        1440,
+        3500,
+        1632,
+        3700
+      ]
+    },
+    {
+      "id": "profile_mouth_scared",
+      "slot": "mouth",
+      "view": "profile",
+      "variant": "scared",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        12,
+        3712,
+        204,
+        3912
+      ]
+    },
+    {
+      "id": "profile_mouth_confused",
+      "slot": "mouth",
+      "view": "profile",
+      "variant": "confused",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        216,
+        3712,
+        408,
+        3912
+      ]
+    },
+    {
+      "id": "profile_mouth_sarcastic",
+      "slot": "mouth",
+      "view": "profile",
+      "variant": "sarcastic",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        420,
+        3712,
+        612,
+        3912
+      ]
+    },
+    {
+      "id": "profile_mouth_embarrassed",
+      "slot": "mouth",
+      "view": "profile",
+      "variant": "embarrassed",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        624,
+        3712,
+        816,
+        3912
+      ]
+    },
+    {
+      "id": "profile_mouth_laughing",
+      "slot": "mouth",
+      "view": "profile",
+      "variant": "laughing",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        828,
+        3712,
+        1020,
+        3912
+      ]
+    },
+    {
+      "id": "profile_mouth_A",
+      "slot": "mouth",
+      "view": "profile",
+      "variant": "A",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        1032,
+        3712,
+        1224,
+        3912
+      ]
+    },
+    {
+      "id": "profile_mouth_E",
+      "slot": "mouth",
+      "view": "profile",
+      "variant": "E",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        1236,
+        3712,
+        1428,
+        3912
+      ]
+    },
+    {
+      "id": "profile_mouth_I",
+      "slot": "mouth",
+      "view": "profile",
+      "variant": "I",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        1440,
+        3712,
+        1632,
+        3912
+      ]
+    },
+    {
+      "id": "profile_mouth_O",
+      "slot": "mouth",
+      "view": "profile",
+      "variant": "O",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        12,
+        3924,
+        204,
+        4124
+      ]
+    },
+    {
+      "id": "profile_mouth_U",
+      "slot": "mouth",
+      "view": "profile",
+      "variant": "U",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        216,
+        3924,
+        408,
+        4124
+      ]
+    },
+    {
+      "id": "profile_mouth_MBP",
+      "slot": "mouth",
+      "view": "profile",
+      "variant": "MBP",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 41,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        420,
+        3924,
+        612,
+        4124
+      ]
+    },
+    {
+      "id": "profile_age",
+      "slot": "ageOverlay",
+      "view": "profile",
+      "variant": "wrinkles",
+      "tintChannel": null,
+      "referenceColor": null,
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 43,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        624,
+        3924,
+        816,
+        4124
+      ]
+    },
+    {
+      "id": "profile_hat",
+      "slot": "hat",
+      "view": "profile",
+      "variant": "cap",
+      "tintChannel": "belt",
+      "referenceColor": "#a56a43",
+      "attachJoint": "head",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.48
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 48,
+      "calibrated": true,
+      "drawSize": [
+        96,
+        100
+      ],
+      "axisJoint": "neck",
+      "box": [
+        828,
+        3924,
+        1020,
+        4124
+      ]
+    },
+    {
+      "id": "upperArm",
+      "slot": "upperArm",
+      "view": "all",
+      "variant": "default",
+      "tintChannel": "skin",
+      "referenceColor": "#bc8054",
+      "attachJoint": "shoulder{side}",
+      "endJoint": "elbow{side}",
+      "pivotNormalized": [
+        0.5,
+        0.10377358490566038
+      ],
+      "endNormalized": [
+        0.5,
+        0.8962264150943396
+      ],
+      "zIndex": 8,
+      "calibrated": true,
+      "drawSize": [
+        50,
+        106
+      ],
+      "chain": [
+        "shoulder{side}",
+        "elbow{side}",
+        "wrist{side}"
+      ],
+      "segment": 0,
+      "boneFraction": 1.0,
+      "repeat": "LR",
+      "meshGrid": [
+        4,
+        6
+      ],
+      "box": [
+        1032,
+        3924,
+        1132,
+        4136
+      ]
+    },
+    {
+      "id": "forearm",
+      "slot": "forearm",
+      "view": "all",
+      "variant": "default",
+      "tintChannel": "skin",
+      "referenceColor": "#bc8054",
+      "attachJoint": "elbow{side}",
+      "endJoint": "wrist{side}",
+      "pivotNormalized": [
+        0.5,
+        0.10891089108910891
+      ],
+      "endNormalized": [
+        0.5,
+        0.8910891089108911
+      ],
+      "zIndex": 9,
+      "calibrated": true,
+      "drawSize": [
+        44,
+        101
+      ],
+      "chain": [
+        "shoulder{side}",
+        "elbow{side}",
+        "wrist{side}"
+      ],
+      "segment": 1,
+      "boneFraction": 1.0,
+      "repeat": "LR",
+      "meshGrid": [
+        4,
+        6
+      ],
+      "box": [
+        1144,
+        3924,
+        1232,
+        4126
+      ]
+    },
+    {
+      "id": "thigh",
+      "slot": "thigh",
+      "view": "all",
+      "variant": "default",
+      "tintChannel": "skin",
+      "referenceColor": "#bc8054",
+      "attachJoint": "hip{side}",
+      "endJoint": "knee{side}",
+      "pivotNormalized": [
+        0.5,
+        0.07971014492753623
+      ],
+      "endNormalized": [
+        0.5,
+        0.9202898550724637
+      ],
+      "zIndex": 4,
+      "calibrated": true,
+      "drawSize": [
+        58,
+        138
+      ],
+      "chain": [
+        "hip{side}",
+        "knee{side}",
+        "ankle{side}"
+      ],
+      "segment": 0,
+      "boneFraction": 1.0,
+      "repeat": "LR",
+      "meshGrid": [
+        4,
+        6
+      ],
+      "box": [
+        1244,
+        3924,
+        1360,
+        4200
+      ]
+    },
+    {
+      "id": "shin",
+      "slot": "shin",
+      "view": "all",
+      "variant": "default",
+      "tintChannel": "skin",
+      "referenceColor": "#bc8054",
+      "attachJoint": "knee{side}",
+      "endJoint": "ankle{side}",
+      "pivotNormalized": [
+        0.5,
+        0.07971014492753623
+      ],
+      "endNormalized": [
+        0.5,
+        0.9202898550724637
+      ],
+      "zIndex": 5,
+      "calibrated": true,
+      "drawSize": [
+        48,
+        138
+      ],
+      "chain": [
+        "hip{side}",
+        "knee{side}",
+        "ankle{side}"
+      ],
+      "segment": 1,
+      "boneFraction": 1.0,
+      "repeat": "LR",
+      "meshGrid": [
+        4,
+        6
+      ],
+      "box": [
+        1372,
+        3924,
+        1468,
+        4200
+      ]
+    },
+    {
+      "id": "bottomThigh",
+      "slot": "bottomThigh",
+      "view": "all",
+      "variant": "default",
+      "tintChannel": "pants",
+      "referenceColor": "#534f67",
+      "attachJoint": "hip{side}",
+      "endJoint": "knee{side}",
+      "pivotNormalized": [
+        0.5,
+        0.07971014492753623
+      ],
+      "endNormalized": [
+        0.5,
+        0.9202898550724637
+      ],
+      "zIndex": 6,
+      "calibrated": true,
+      "drawSize": [
+        62,
+        138
+      ],
+      "chain": [
+        "hip{side}",
+        "knee{side}",
+        "ankle{side}"
+      ],
+      "segment": 0,
+      "boneFraction": 1.0,
+      "repeat": "LR",
+      "meshGrid": [
+        4,
+        6
+      ],
+      "box": [
+        1480,
+        3924,
+        1604,
+        4200
+      ]
+    },
+    {
+      "id": "bottomShin",
+      "slot": "bottomShin",
+      "view": "all",
+      "variant": "default",
+      "tintChannel": "pants",
+      "referenceColor": "#534f67",
+      "attachJoint": "knee{side}",
+      "endJoint": "ankle{side}",
+      "pivotNormalized": [
+        0.5,
+        0.09166666666666666
+      ],
+      "endNormalized": [
+        0.5,
+        0.9083333333333333
+      ],
+      "zIndex": 7,
+      "calibrated": true,
+      "drawSize": [
+        52,
+        120
+      ],
+      "chain": [
+        "hip{side}",
+        "knee{side}",
+        "ankle{side}"
+      ],
+      "segment": 1,
+      "boneFraction": 0.8448275862068966,
+      "repeat": "LR",
+      "meshGrid": [
+        4,
+        6
+      ],
+      "box": [
+        1616,
+        3924,
+        1720,
+        4164
+      ]
+    },
+    {
+      "id": "sleeve",
+      "slot": "sleeve",
+      "view": "all",
+      "variant": "default",
+      "tintChannel": "shirt",
+      "referenceColor": "#648b88",
+      "attachJoint": "shoulder{side}",
+      "endJoint": "elbow{side}",
+      "pivotNormalized": [
+        0.5,
+        0.15714285714285714
+      ],
+      "endNormalized": [
+        0.5,
+        0.8428571428571429
+      ],
+      "zIndex": 21,
+      "calibrated": true,
+      "drawSize": [
+        58,
+        70
+      ],
+      "chain": [
+        "shoulder{side}",
+        "elbow{side}",
+        "wrist{side}"
+      ],
+      "segment": 0,
+      "boneFraction": 0.5714285714285714,
+      "repeat": "LR",
+      "meshGrid": [
+        4,
+        6
+      ],
+      "box": [
+        12,
+        4212,
+        128,
+        4352
+      ]
+    },
+    {
+      "id": "hand_relaxed",
+      "slot": "hands",
+      "view": "all",
+      "variant": "relaxed",
+      "tintChannel": "skin",
+      "referenceColor": "#bc8054",
+      "attachJoint": "wrist{side}",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.12
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 28,
+      "calibrated": true,
+      "drawSize": [
+        42,
+        48
+      ],
+      "axisJoint": "elbow{side}",
+      "repeat": "LR",
+      "meshGrid": [
+        4,
+        4
+      ],
+      "box": [
+        140,
+        4212,
+        224,
+        4308
+      ]
+    },
+    {
+      "id": "hand_open_wave",
+      "slot": "hands",
+      "view": "all",
+      "variant": "open_wave",
+      "tintChannel": "skin",
+      "referenceColor": "#bc8054",
+      "attachJoint": "wrist{side}",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.12
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 28,
+      "calibrated": true,
+      "drawSize": [
+        42,
+        48
+      ],
+      "axisJoint": "elbow{side}",
+      "repeat": "LR",
+      "meshGrid": [
+        4,
+        4
+      ],
+      "box": [
+        236,
+        4212,
+        320,
+        4308
+      ]
+    },
+    {
+      "id": "hand_grip",
+      "slot": "hands",
+      "view": "all",
+      "variant": "grip",
+      "tintChannel": "skin",
+      "referenceColor": "#bc8054",
+      "attachJoint": "wrist{side}",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.12
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 28,
+      "calibrated": true,
+      "drawSize": [
+        42,
+        48
+      ],
+      "axisJoint": "elbow{side}",
+      "repeat": "LR",
+      "meshGrid": [
+        4,
+        4
+      ],
+      "box": [
+        332,
+        4212,
+        416,
+        4308
+      ]
+    },
+    {
+      "id": "hand_point",
+      "slot": "hands",
+      "view": "all",
+      "variant": "point",
+      "tintChannel": "skin",
+      "referenceColor": "#bc8054",
+      "attachJoint": "wrist{side}",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.12
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 28,
+      "calibrated": true,
+      "drawSize": [
+        42,
+        48
+      ],
+      "axisJoint": "elbow{side}",
+      "repeat": "LR",
+      "meshGrid": [
+        4,
+        4
+      ],
+      "box": [
+        428,
+        4212,
+        512,
+        4308
+      ]
+    },
+    {
+      "id": "nails_relaxed",
+      "slot": "nails",
+      "view": "all",
+      "variant": "relaxed",
+      "tintChannel": "nails",
+      "referenceColor": "#b97a5d",
+      "attachJoint": "wrist{side}",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.12
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 29,
+      "calibrated": true,
+      "drawSize": [
+        42,
+        48
+      ],
+      "axisJoint": "elbow{side}",
+      "repeat": "LR",
+      "meshGrid": [
+        4,
+        4
+      ],
+      "box": [
+        524,
+        4212,
+        608,
+        4308
+      ]
+    },
+    {
+      "id": "nails_grip",
+      "slot": "nails",
+      "view": "all",
+      "variant": "grip",
+      "tintChannel": "nails",
+      "referenceColor": "#b97a5d",
+      "attachJoint": "wrist{side}",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.12
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 29,
+      "calibrated": true,
+      "drawSize": [
+        42,
+        48
+      ],
+      "axisJoint": "elbow{side}",
+      "repeat": "LR",
+      "meshGrid": [
+        4,
+        4
+      ],
+      "box": [
+        620,
+        4212,
+        704,
+        4308
+      ]
+    },
+    {
+      "id": "nails_point",
+      "slot": "nails",
+      "view": "all",
+      "variant": "point",
+      "tintChannel": "nails",
+      "referenceColor": "#b97a5d",
+      "attachJoint": "wrist{side}",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.12
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 29,
+      "calibrated": true,
+      "drawSize": [
+        42,
+        48
+      ],
+      "axisJoint": "elbow{side}",
+      "repeat": "LR",
+      "meshGrid": [
+        4,
+        4
+      ],
+      "box": [
+        716,
+        4212,
+        800,
+        4308
+      ]
+    },
+    {
+      "id": "front_foot",
+      "slot": "feet",
+      "view": "front",
+      "variant": "flat",
+      "tintChannel": "skin",
+      "referenceColor": "#bc8054",
+      "attachJoint": "ankle{side}",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.47,
+        0.13
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 2,
+      "calibrated": true,
+      "drawSize": [
+        48,
+        42
+      ],
+      "repeat": "LR",
+      "foot": true,
+      "meshGrid": [
+        4,
+        4
+      ],
+      "box": [
+        812,
+        4212,
+        908,
+        4296
+      ]
+    },
+    {
+      "id": "front_foot_toe",
+      "slot": "feet",
+      "view": "front",
+      "variant": "toe_off",
+      "tintChannel": "skin",
+      "referenceColor": "#bc8054",
+      "attachJoint": "ankle{side}",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.47,
+        0.13
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 2,
+      "calibrated": true,
+      "drawSize": [
+        48,
+        42
+      ],
+      "repeat": "LR",
+      "foot": true,
+      "meshGrid": [
+        4,
+        4
+      ],
+      "box": [
+        920,
+        4212,
+        1016,
+        4296
+      ]
+    },
+    {
+      "id": "front_sandal",
+      "slot": "footwear",
+      "view": "front",
+      "variant": "sandals",
+      "tintChannel": "sandals",
+      "referenceColor": "#78523b",
+      "attachJoint": "ankle{side}",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.47,
+        0.13
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 3,
+      "calibrated": true,
+      "drawSize": [
+        48,
+        42
+      ],
+      "repeat": "LR",
+      "foot": true,
+      "meshGrid": [
+        4,
+        4
+      ],
+      "box": [
+        1028,
+        4212,
+        1124,
+        4296
+      ]
+    },
+    {
+      "id": "front34_foot",
+      "slot": "feet",
+      "view": "front34",
+      "variant": "flat",
+      "tintChannel": "skin",
+      "referenceColor": "#bc8054",
+      "attachJoint": "ankle{side}",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.47,
+        0.13
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 2,
+      "calibrated": true,
+      "drawSize": [
+        48,
+        42
+      ],
+      "repeat": "LR",
+      "foot": true,
+      "meshGrid": [
+        4,
+        4
+      ],
+      "box": [
+        1136,
+        4212,
+        1232,
+        4296
+      ]
+    },
+    {
+      "id": "front34_foot_toe",
+      "slot": "feet",
+      "view": "front34",
+      "variant": "toe_off",
+      "tintChannel": "skin",
+      "referenceColor": "#bc8054",
+      "attachJoint": "ankle{side}",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.47,
+        0.13
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 2,
+      "calibrated": true,
+      "drawSize": [
+        48,
+        42
+      ],
+      "repeat": "LR",
+      "foot": true,
+      "meshGrid": [
+        4,
+        4
+      ],
+      "box": [
+        1244,
+        4212,
+        1340,
+        4296
+      ]
+    },
+    {
+      "id": "front34_sandal",
+      "slot": "footwear",
+      "view": "front34",
+      "variant": "sandals",
+      "tintChannel": "sandals",
+      "referenceColor": "#78523b",
+      "attachJoint": "ankle{side}",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.47,
+        0.13
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 3,
+      "calibrated": true,
+      "drawSize": [
+        48,
+        42
+      ],
+      "repeat": "LR",
+      "foot": true,
+      "meshGrid": [
+        4,
+        4
+      ],
+      "box": [
+        1352,
+        4212,
+        1448,
+        4296
+      ]
+    },
+    {
+      "id": "profile_foot",
+      "slot": "feet",
+      "view": "profile",
+      "variant": "flat",
+      "tintChannel": "skin",
+      "referenceColor": "#bc8054",
+      "attachJoint": "ankle{side}",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.29,
+        0.13
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 2,
+      "calibrated": true,
+      "drawSize": [
+        62,
+        42
+      ],
+      "repeat": "LR",
+      "foot": true,
+      "meshGrid": [
+        4,
+        4
+      ],
+      "box": [
+        1460,
+        4212,
+        1584,
+        4296
+      ]
+    },
+    {
+      "id": "profile_foot_toe",
+      "slot": "feet",
+      "view": "profile",
+      "variant": "toe_off",
+      "tintChannel": "skin",
+      "referenceColor": "#bc8054",
+      "attachJoint": "ankle{side}",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.29,
+        0.13
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 2,
+      "calibrated": true,
+      "drawSize": [
+        62,
+        42
+      ],
+      "repeat": "LR",
+      "foot": true,
+      "meshGrid": [
+        4,
+        4
+      ],
+      "box": [
+        1596,
+        4212,
+        1720,
+        4296
+      ]
+    },
+    {
+      "id": "profile_sandal",
+      "slot": "footwear",
+      "view": "profile",
+      "variant": "sandals",
+      "tintChannel": "sandals",
+      "referenceColor": "#78523b",
+      "attachJoint": "ankle{side}",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.29,
+        0.13
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 3,
+      "calibrated": true,
+      "drawSize": [
+        62,
+        42
+      ],
+      "repeat": "LR",
+      "foot": true,
+      "meshGrid": [
+        4,
+        4
+      ],
+      "box": [
+        12,
+        4364,
+        136,
+        4448
+      ]
+    },
+    {
+      "id": "belt",
+      "slot": "belt",
+      "view": "all",
+      "variant": "default",
+      "tintChannel": "belt",
+      "referenceColor": "#a56a43",
+      "attachJoint": "pelvis",
+      "endJoint": null,
+      "pivotNormalized": [
+        0.5,
+        0.7
+      ],
+      "endNormalized": [
+        0.5,
+        0.9
+      ],
+      "zIndex": 25,
+      "calibrated": true,
+      "drawSize": [
+        106,
+        19
+      ],
+      "axisJoint": "chest",
+      "box": [
+        148,
+        4364,
+        360,
+        4402
+      ]
+    }
+  ]
+}

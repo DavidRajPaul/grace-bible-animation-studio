@@ -1,11 +1,12 @@
-name: Grace Studio web checks
+name: Grace web studio
 on:
   push:
-    branches: ['chatgpt/grace-studio-web']
+    paths: ['web-studio/**', 'tools/**', '.github/workflows/web-studio.yml']
   pull_request:
-    paths: ['web-studio/**', '.github/workflows/web-studio.yml']
+    paths: ['web-studio/**', 'tools/**', '.github/workflows/web-studio.yml']
+  workflow_dispatch:
 jobs:
-  check:
+  asset-rig:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -14,28 +15,13 @@ jobs:
           node-version: '22'
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
-      - name: Build and run geometry regressions
-        working-directory: web-studio
-        run: |
-          python build.py
-          git diff --exit-code -- rig-lab.html
-          node test-rig.mjs
-          node test-closure.mjs
-      - name: Install browser
-        run: |
-          python -m pip install playwright
-          python -m playwright install --with-deps chromium
-      - name: Check browser interactions
-        working-directory: web-studio
-        run: python test_browser.py
-      - name: Install silhouette audit dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libcairo2
-          python -m pip install cairosvg opencv-python-headless numpy pillow
-      - name: Render and check silhouette continuity
-        working-directory: web-studio
-        run: |
-          node test-continuity.mjs
-          python test-continuity.py
+          python-version: '3.12'
+      - run: python -m pip install pillow numpy scipy cairosvg playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python tools/test_asset_pipeline.py
+      - run: python tools/make_demo_sheet.py
+      - run: python web-studio/build.py
+      - run: node web-studio/test-rig.mjs
+      - run: node web-studio/test-closure.mjs
+      - run: python tools/test_browser_assets.py --no-video
+      - run: python tools/audit_assets.py

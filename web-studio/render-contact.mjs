@@ -1,5 +1,5 @@
 // Debug diagram of the same gait state (not a directional character illustration).
-import {soleWalkingPose,footPoint,FOOT,GAIT,links} from './rig-core.mjs';
+import {soleWalkingPose,footPoint,FOOT,GAIT,links} from './rig-core.legacy.mjs';
 import {writeFileSync} from 'node:fs';
 const W=1100,H=760, tileW=275,tileH=380;
 let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="100%" height="100%" fill="#f7f3e9"/>`;
