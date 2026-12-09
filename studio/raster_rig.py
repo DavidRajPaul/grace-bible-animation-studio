@@ -263,6 +263,35 @@ class RasterCharacter:
             # blinks, gaze and brows are then painted from the new drawing, and the scene cannot switch them mid-shot
             require(n in self.swaps and self.swaps[n]["slot"] == "feature", f"{self.id}: feature {n} must be a swap with slot 'feature'")
             layers[self.swaps[n]["part"]] = layers[f"{self.swaps[n]['part']}@{n}"]
+        # Textiles are opt-in and baked in layer coordinates, before mesh/pyramid
+        # creation. The separation cache always contains untextured layers.
+        # Verify every external file even on a warm cache; do not replace approved art.
+        textiles = manifest.get("textiles", [])
+        require(isinstance(textiles, list), f"{self.id}: textiles must be a list")
+        if textiles:
+            from .painted_material import bake_textile
+            seen_textiles = set()
+            for material in textiles:
+                name = material["layer"]
+                require(name in layers and name not in seen_textiles,
+                        f"{self.id}: unknown or duplicate textile layer {name!r}")
+                seen_textiles.add(name)
+                images = {}
+                for field in ("texture", "mask"):
+                    asset = material[field]
+                    path = pack_path(self.pack, asset["path"], self.id)
+                    require(path.is_file() and sha256(path) == asset["sha256"],
+                            f"{self.id}: missing or changed textile {field}: {asset['path']}")
+                    with Image.open(path) as im:
+                        images[field] = im.convert("L")
+                require(images["mask"].size == (base.shape[1], base.shape[0]),
+                        f"{self.id}: textile mask must match the original drawing size")
+                rgba = Image.fromarray(layers[name], "RGBA")
+                mask = images["mask"].resize(rgba.size, Image.Resampling.LANCZOS)
+                layers[name] = np.array(bake_textile(
+                    rgba, images["texture"], mask,
+                    strength=float(material.get("strength", .12)),
+                    tile_px=int(material.get("tile_px", 160)) * k))
         self.parts: list[Part] = []
         self.variants: dict[str, dict[str, list[np.ndarray]]] = {}   # part -> swap name -> texture pyramid
         for spec in manifest["parts"]:
