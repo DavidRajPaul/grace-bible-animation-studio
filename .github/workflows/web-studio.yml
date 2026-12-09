@@ -1,0 +1,31 @@
+name: Grace Studio web checks
+on:
+  push:
+    branches: ['chatgpt/grace-studio-web']
+  pull_request:
+    paths: ['web-studio/**', '.github/workflows/web-studio.yml']
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build and run geometry regressions
+        working-directory: web-studio
+        run: |
+          python build.py
+          git diff --exit-code -- rig-lab.html
+          node test-rig.mjs
+          node test-closure.mjs
+      - name: Install browser
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Check browser interactions
+        working-directory: web-studio
+        run: python test_browser.py

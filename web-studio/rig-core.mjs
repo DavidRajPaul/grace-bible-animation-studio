@@ -102,7 +102,15 @@ export function gaitFoot(phase,side,config=GAIT){
  const lowest=Math.max(...[FOOT.heel,FOOT.toe].map(z=>footOffset(0,FOOT.sole,z,pitch)[1]));
  return {ankle:[x,ground-lowest-lift,z],pitch,contact:false,phase:f,anchor,mode:'swing'};
 }
-export function projectGait(v,state){const rad=state.cameraPitch*Math.PI/180;return [v[0],state.screenGround+(v[1]-state.ground)*Math.cos(rad)+(v[2]-state.rootZ)*Math.sin(rad)]}
+// A camera change projects the same world pose; it never regenerates motion.
+export function projectGait(v,state){const rad=state.cameraPitch*Math.PI/180, yaw=(state.cameraYaw||0)*Math.PI/180, x=v[0]-250,z=v[2]-state.rootZ;return [250+x*Math.cos(yaw)+z*Math.sin(yaw),state.screenGround+(v[1]-state.ground)*Math.cos(rad)+(z*Math.cos(yaw)-x*Math.sin(yaw))*Math.sin(rad)]}
+export function directionalPose(state,view='front'){
+ if(!state.world||view==='front')return state;
+ const q={...state,cameraYaw:90,cameraPitch:6,direction:'side'};
+ q.j=Object.fromEntries(Object.entries(q.world).map(([k,v])=>[k,projectGait(v,q)]));
+ q.tilt=Math.atan2(q.j.chest[0]-q.j.pelvis[0],q.j.pelvis[1]-q.j.chest[1])*180/Math.PI;
+ return q;
+}
 export function soleWalkingPose(t,config=GAIT){
  const {period,stride,stance,ground,running=false}=config,phase=t/period,rootZ=phase*stride,feet={L:gaitFoot(phase,'L',config),R:gaitFoot(phase,'R',config)};
  // Transfer pelvis toward the supporting foot; cross-fade during double support.
@@ -128,7 +136,7 @@ export function soleWalkingPose(t,config=GAIT){
   const hipOffset=[37*sign*Math.cos(rad)*Math.cos(rollRad),37*sign*Math.sin(rollRad),37*sign*Math.sin(rad)*Math.cos(rollRad)];
   const shoulderOffset=[68*sign*Math.cos(rad)*Math.cos(rollRad),68*sign*Math.sin(rollRad),-68*sign*Math.sin(rad)*Math.cos(rollRad)];
   w['hip'+s]=add(pelvis,hipOffset);w['shoulder'+s]=add(w.chest,shoulderOffset);w['ankle'+s]=feet[s].ankle;w['knee'+s]=ik3(w['hip'+s],feet[s].ankle,L.thigh,L.shin,[0,0,1]);
-  const f=feet[s].phase,a=-(running?39:29)*Math.cos(2*Math.PI*f)*Math.PI/180,b=a+(running?1.05:.28)+(running?.28:.17)*Math.max(0,Math.sin(2*Math.PI*f));
+  const f=feet[s].phase,a=-(running?44:30)*Math.cos(2*Math.PI*f)*Math.PI/180,b=a+(running?1.30:.34)+(running?.12:.19)*Math.max(0,Math.sin(2*Math.PI*f));
   const vec=(theta,len,lat)=>{const x=lat*sign,yz=Math.sqrt(len*len-x*x);return [x,yz*Math.cos(theta),yz*Math.sin(theta)]};
   w['elbow'+s]=add(w['shoulder'+s],vec(a,L.upper,10));w['wrist'+s]=add(w['elbow'+s],vec(b,L.fore,3));
  }
@@ -137,13 +145,43 @@ export function soleWalkingPose(t,config=GAIT){
 
 // Two-bone linear blend skinning on an authored strip, in local bind units.
 // Weight edits are bounded and deterministic; folded triangles are rejected.
-export function armMesh(a,b,c,blend=24){
- blend=clamp(blend,8,38);const rows=[26,40,54,66,76,85,91,98,108,120,138,156,174];
- const widths=[18,18,17.6,17,16.5,16,15.5,15.2,15,14.4,13,11.5,10];
- const transform=(o,e,len,x,y)=>{const d=sub(e,o),r=Math.hypot(...d);if(r<1e-6)return o;const u=mul(d,1/r),n=[u[1],-u[0]];return add(o,add(mul(u,y*r/len),mul(n,x)))};
+// Authored strip skinning for all four limbs. First try LBS. If it folds,
+// build a tangent-aligned corrective surface with a rounded quadratic bend.
+// This is pose-space corrective geometry, not a claim of full rigid-body physics.
+export function limbMesh(a,b,c,blend=24,kind='arm',rowWeights={}){
+ const l1=kind==='arm'?L.upper:L.thigh,l2=kind==='arm'?L.fore:L.shin;
+ const widths=kind==='arm'?[18,18,17.6,17,16.5,16,15.5,15.2,15,14.4,13,11.5,10]:[24,23,22,21,20,19,18,17.8,17,16.5,15.8,15,14];
+ const rows=[.29,.44,.59,.73,.84,.94,1,1+.08,1+.20,1+.35,1+.56,1+.78,2].map(v=>v<=1?v*l1:l1+(v-1)*l2);
+ blend=clamp(blend,8,38);
  const vertices=[],weights=[],triangles=[];
- for(let i=0;i<rows.length;i++)for(const side of [-1,0,1]){const y=rows[i],x=widths[i]*side,w=smooth((y-L.upper+blend)/(2*blend));vertices.push(mix(transform(a,b,L.upper,x,y),transform(b,c,L.fore,x,y-L.upper),w));weights.push(w)}
+ const transform=(o,e,len,x,y)=>{const d=sub(e,o),r=Math.hypot(...d);if(r<1e-6)return o;const u=mul(d,1/r),n=[u[1],-u[0]];return add(o,add(mul(u,y*r/len),mul(n,x)))};
+ for(let i=0;i<rows.length;i++)for(const side of [-1,0,1]){const y=rows[i],x=widths[i]*side,w=Number.isFinite(rowWeights[i])?clamp(rowWeights[i],0,1):smooth((y-l1+blend)/(2*blend));vertices.push(mix(transform(a,b,l1,x,y),transform(b,c,l2,x,y-l1),w));weights.push(w)}
  for(let i=0;i<rows.length-1;i++)for(let k=0;k<2;k++){let q=i*3+k;triangles.push([q,q+1,q+3],[q+1,q+4,q+3]);}
- const area=([i,j,k])=>{const u=sub(vertices[j],vertices[i]),v=sub(vertices[k],vertices[i]);return u[0]*v[1]-u[1]*v[0]};
- const minArea=Math.min(...triangles.map(area));return {vertices,weights,triangles,minArea,valid:minArea>1e-5,rows:rows.length};
+ const area=(vs,[i,j,k])=>{const u=sub(vs[j],vs[i]),v=sub(vs[k],vs[i]);return u[0]*v[1]-u[1]*v[0]};
+ const min=vs=>Math.min(...triangles.map(t=>area(vs,t)));
+ let result=vertices,method='weighted',minArea=min(result);
+ if(minArea<=1e-5){
+  const nrm=v=>mul(v,1/Math.max(1e-9,Math.hypot(...v))),u=nrm(sub(b,a)),v=nrm(sub(c,b));
+  const d1=dist(a,b),d2=dist(b,c),radius=Math.min(d1*.52,d2*.65,Math.max(14,blend));
+  const before=sub(b,mul(u,radius)),after=add(b,mul(v,radius));
+  // Smooth centreline with tangent-matched entry and exit; reduce only the
+  // joint envelope if projection causes local foldover. Do not alter bones.
+  const centers=[],normals=[];
+  for(const y of rows){let pt,tan;if(y<=l1-blend){pt=mix(a,before,(y/l1)/(1-blend/l1));tan=u}else if(y>=l1+blend){pt=mix(after,c,(y-l1-blend)/(l2-blend));tan=v}else{const t=(y-l1+blend)/(2*blend);pt=mix(mix(before,b,t),mix(b,after,t),t);tan=nrm(mix(sub(b,before),sub(after,b),t));}centers.push(pt);normals.push([tan[1],-tan[0]]);}
+  for(const factor of [1,.82,.64,.46,.28,.12,.04]){const trial=centers.flatMap((pt,i)=>[-1,0,1].map(sign=>add(pt,mul(normals[i],sign*widths[i]*(1-(1-factor)*Math.exp(-(((rows[i]-l1)/35)**2)))))));const m=min(trial);if(m>1e-5){result=trial;minArea=m;method='corrected';break;}}
+ }
+ // A foreshortened limb can reverse in projection even with a valid spatial
+ // skeleton. Represent overlapping upper and lower surfaces separately then.
+ // This is explicit occlusion, not a successful continuous weighted strip.
+ if(minArea<=1e-5){
+  const segments=[];
+  for(const [o,e,w0,w1,weight] of [[mix(a,b,.29),b,widths[0],widths[6],0],[b,c,widths[6],widths[12],1]]){
+   const d=sub(e,o),r=Math.hypot(...d);if(r<1e-5)continue;
+   const n=[d[1]/r,-d[0]/r];const vs=[add(o,mul(n,-w0)),add(o,mul(n,w0)),add(e,mul(n,-w1)),add(e,mul(n,w1))];
+   const ts=[[0,1,2],[1,3,2]];segments.push({vertices:vs,triangles:ts,minArea:Math.min(...ts.map(t=>area(vs,t))),weight});
+  }
+  return {vertices:result,weights,triangles,minArea,valid:false,rows:rows.length,method:'segmented',segments,joint:b,jointRadius:widths[6],segmentedValid:segments.length===2&&segments.every(s=>s.minArea>1e-5)};
+ }
+ return {vertices:result,weights,triangles,minArea,valid:true,rows:rows.length,method};
 }
+export function armMesh(a,b,c,blend=24,rowWeights={}){return limbMesh(a,b,c,blend,'arm',rowWeights)}
