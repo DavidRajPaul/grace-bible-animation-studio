@@ -11,6 +11,8 @@ with sync_playwright() as w:
  page.evaluate("graceTest.render('wave',1.4)");page.locator('#stage').screenshot(path=str(p/'wave.png'))
  page.evaluate("graceTest.render('squat',2)");page.locator('#stage').screenshot(path=str(p/'squat.png'))
  page.locator('[data-clip=walk]').click();page.locator('#timeline').fill('0.39');assert page.evaluate('!!graceTest.pose.world');assert '0.00000' in page.locator('#metrics').inner_text();page.locator('#stage').screenshot(path=str(p/'walk.png'))
+ page.locator('[data-clip=run]').click();page.locator('#timeline').fill('0.36');assert page.evaluate("graceTest.pose.view==='frontRun'");page.locator('#stage').screenshot(path=str(p/'run.png'))
+ page.locator('[data-clip=wave]').click();page.locator('#timeline').fill('1.4');page.locator('#meshEnabled').check();page.locator('#wire').check();page.locator('#blend').fill('30');assert 'valid' in page.locator('#metrics').inner_text();page.locator('#stage').screenshot(path=str(p/'mesh.png'));page.locator('#wire').uncheck();page.locator('#meshEnabled').uncheck()
  page.locator('#skin').fill('#805439');assert page.evaluate('graceTest.appearance.skin')=='#805439'
  page.locator('#hairStyle').select_option('straight');assert page.evaluate('graceTest.appearance.hairStyle')=='straight'
  page.locator('#pose').click();h=page.locator('[data-handle="wristR"]').bounding_box();page.mouse.move(h['x']+h['width']/2,h['y']+h['height']/2);page.mouse.down();page.mouse.move(h['x']+80,h['y']-120,steps=10);page.mouse.up();assert page.evaluate('graceTest.pose.j.wristR[1] < 400')

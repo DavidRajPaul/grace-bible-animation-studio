@@ -31,3 +31,18 @@ for(let i=0;i<=1680;i++){
 }
 assert(err<1e-7);assert(penetration<1e-7);assert(anchorErr<1e-7);assert(air===0);assert(cycleErr<1e-7);assert(maxStep<5);assert(heel&&toe&&flat);
 console.log(JSON.stringify({soleSamples:count,contactSamples,heel,toe,flat,air,err,penetration,anchorErr,cycleErr,maxStep,pass:true},null,2));
+const {RUN,armMesh}=await import('./rig-core.mjs');
+let runSamples=0,runFlight=0,runContact=0,runErr=0,runPen=0,runAnchor=0,runCycle=0,runStep=0,lastRun=null,meshValid=0,meshRejected=0;
+for(let i=0;i<=1920;i++){
+ const t=i/480,q=soleWalkingPose(t,RUN),r=soleWalkingPose(t+RUN.period,RUN);runSamples++;
+ if(!q.contact.L&&!q.contact.R)runFlight++;assert(!(q.contact.L&&q.contact.R));
+ for(const s of ['L','R']){const f=q.feet[s],w=q.world;
+ for(const [a,b,l]of [['hip','knee',L.thigh],['knee','ankle',L.shin],['shoulder','elbow',L.upper],['elbow','wrist',L.fore]])runErr=Math.max(runErr,Math.abs(dist3(w[a+s],w[b+s])-l));
+ for(const z of [FOOT.heel,FOOT.toe]){const p=footPoint(f,0,FOOT.sole,z);runPen=Math.max(runPen,p[1]-RUN.ground);if(f.contact&&(f.mode==='flat'||f.pivot===z)){runContact++;runAnchor=Math.max(runAnchor,Math.abs(p[1]-RUN.ground),Math.abs(p[2]-f.anchor-z))}}
+ if(lastRun)runStep=Math.max(runStep,dist3(w['ankle'+s],lastRun.world['ankle'+s]));
+ const m=armMesh(q.j['shoulder'+s],q.j['elbow'+s],q.j['wrist'+s]);assert(m.weights.every(x=>x>=0&&x<=1));assert(m.vertices.flat().every(Number.isFinite));if(m.valid)meshValid++;else meshRejected++;
+ }
+ for(const k in q.j)runCycle=Math.max(runCycle,dist(q.j[k],r.j[k]));lastRun=q;
+}
+assert(runFlight>0&&runErr<1e-7&&runPen<1e-7&&runAnchor<1e-7&&runCycle<1e-7&&runStep<3);
+assert(meshValid>0&&meshRejected>0);console.log(JSON.stringify({runSamples,runFlight,runContact,runErr,runPen,runAnchor,runCycle,runStep,meshValid,meshRejected,pass:true},null,2));
