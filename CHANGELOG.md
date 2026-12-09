@@ -124,3 +124,6 @@
 
 ### v0.7C native textured-family slice (unreleased)
 - Add shared indexed textured-mesh export and native Godot playback/capture tests, calibrated hybrid head/body asset preparation and CPU command-stream review. New private painted heads; prior vector bodies remain review candidates. Synthetic native capture passes; no private native or artistic acceptance.
+
+### Experimental directional metric review (unreleased)
+- Add opt-in shared metric front/side pose, front projected limb envelopes and coverage, reusable material, rounded sleeve/wrist curves and configurable layered headband/veil/belt to the existing procedural review path. Preserve the default side renderer. CPU lab evidence only.

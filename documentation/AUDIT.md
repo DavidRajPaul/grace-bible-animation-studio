@@ -170,3 +170,6 @@ Geometry fixtures and six private vector prototypes exercise one solver path. Cr
 
 ## Native textured-family audit
 The native renderer draws actual indexed mesh triangles, not prerecorded frames. Godot captures six synthetic-textured multi-family viewport frames and validates tile pixels and changing hashes. Private hybrid review uses same command stream in CPU rasterizer, but native private art not yet tested. Six painted head assets recovered; two generated presentation boards incorrectly claimed completion and are excluded. Vector body style mismatch, visible sleeve seams, stiff garment contours and actual pixel coverage remain unaccepted. This is not a live Godot IK solver or cloth physics.
+
+## V0.7C directional review limitations (2026-12-09)
+The earlier local front/side prototype used independent synthetic motion and per-cell scale normalization; it was not promoted. New metric lab path preserves original sagittal samples and fixed scale but assumes constant lateral limb planes. Front movement lacks transverse weight transfer, yaw/roll and directional painted identity. Vector anatomy and broad cloth remain visually unaccepted; the material contract does not certify baked legacy art. No native or mobile directional verification or production merge.

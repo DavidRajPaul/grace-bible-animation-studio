@@ -51,3 +51,6 @@ See [SEWN_DRAPE_REVIEW.md](SEWN_DRAPE_REVIEW.md). Two actual welded panels, grav
 4. Reusable complete procedural costume drafting — partial, pending sleeves/actual sewn drape.
 5. Klaus-inspired artist-controlled light, texture and depth — held until structure/pattern gates.
 See [COVERED_GARMENT_REVIEW.md](COVERED_GARMENT_REVIEW.md). Rejected 3D sewn solver unchanged. No final acceptance, no merge.
+
+## Directional metric pose checkpoint (v0.7C)
+See [DIRECTIONAL_METRIC_REVIEW.md](DIRECTIONAL_METRIC_REVIEW.md). Shared metric lab path, 528 original gait state and front polygon coverage checks, 22 local tests and six decoded 3-second CPU clips. Existing side default retained. No native directional runtime, production integration or final artistic acceptance. V0.7D held.

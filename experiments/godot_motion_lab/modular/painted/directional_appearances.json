@@ -1,0 +1,8 @@
+{
+  "adult_m_average_illustrated_v1": {"appearance":{"hair":"curls","beard":"short","jaw":1.0}, "accessories":[{"kind":"headband","color_key":"light"},{"kind":"belt","color_key":"trim"}]},
+  "adult_f_slender_illustrated_v1": {"appearance":{"hair":"waves","jaw":0.79}, "accessories":[{"kind":"veil","color_key":"light","length":1.2},{"kind":"belt","color_key":"trim"}]},
+  "boy_athletic_illustrated_v1": {"appearance":{"hair":"curls","jaw":0.87}, "accessories":[{"kind":"headband","color_key":"trim"},{"kind":"belt","color_key":"trim"}]},
+  "girl_average_illustrated_v1": {"appearance":{"hair":"braids","jaw":0.78}, "accessories":[{"kind":"headband","color_key":"trim"},{"kind":"belt","color_key":"light"}]},
+  "older_m_stocky_illustrated_v1": {"appearance":{"hair":"curls","beard":"full","jaw":1.04,"age_detail":true}, "accessories":[{"kind":"headband","color_key":"trim"},{"kind":"belt","color_key":"trim"}]},
+  "older_f_fuller_illustrated_v1": {"appearance":{"hair":"waves","jaw":1.02,"age_detail":true}, "accessories":[{"kind":"veil","color_key":"dark","length":1.15},{"kind":"belt","color_key":"trim"}]}
+}

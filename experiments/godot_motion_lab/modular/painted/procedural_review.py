@@ -21,13 +21,28 @@ def smooth(v):
         p,q=v[i:i+2];a=p+(q-v[max(0,i-1)])/6;b=q-(v[min(len(v)-1,i+2)]-p)/6;s+=' C'+xy(a)+' '+xy(b)+' '+xy(q)
     return s
 
-def actor(r,pal,b,d,t,mode,ox,oy,head=None,sewn=None,covered=False):
-    f=r.family;g=r.gaits[mode];P=pose(r,t,mode);lean=math.radians(P['lean']);phase=P['phase'];Q=lambda v:np.array([ox+S*(v[0]-P['root']),oy+S*v[1]]);hip=np.array(P['hip']);T=lambda x,y:Q(hip+rot(x,y,lean));ink=pal['ink'];skin=pal['skin'];cloth=pal['cloth'];trim=pal['trim'];out=[];flags=[]
+def actor(r,pal,b,d,t,mode,ox,oy,head=None,sewn=None,covered=False, *, metric=None, view="side_right", appearance=None, accessories=None):
+    if metric is not None and (metric.family_id != r.family.id or metric.mode != mode or metric.time != t):raise ValueError("pose/actor mismatch")
+    if view != "side_right":
+        if view != "front" or metric is None or appearance is None or not covered or sewn is not None:raise ValueError("front requires shared metric pose, directional art and covered garment")
+        from directional_render import front_actor
+        return front_actor(r,pal,b,d,metric,ox,oy,S,appearance,accessories or {})
+    directional=appearance is not None
+    if directional and metric is None:raise ValueError("directional art requires shared metric pose")
+    accessories=accessories or {}
+    f=r.family;g=r.gaits[mode];P=metric.sagittal() if metric is not None else pose(r,t,mode);lean=math.radians(P['lean']);phase=P['phase'];Q=lambda v:np.array([ox+S*(v[0]-P['root']),oy+S*v[1]]);hip=np.array(P['hip']);T=lambda x,y:Q(hip+rot(x,y,lean));ink=pal['ink'];skin=pal['skin'];cloth=pal['cloth'];trim=pal['trim'];out=[];flags=[]
     def fill(path,c,stroke=ink,w=1.5):out.append(f'<path d="{path}" fill="{c}" stroke="{stroke}" stroke-width="{w}" stroke-linejoin="round" stroke-linecap="round"/>')
     def line(v,c,w=1.2):fill(smooth(v),'none',c,w)
     def grad(tag,c):
         ident=f.id+tag;out.append(f'<defs><linearGradient id="{ident}"><stop stop-color="{shade(c,.76)}"/><stop offset=".45" stop-color="{shade(c,1.13)}"/><stop offset="1" stop-color="{shade(c,.87)}"/></linearGradient></defs>');return 'url(#'+ident+')'
-    cg=grad('cloth',cloth);sg=grad('skin',skin);dg=grad('far',shade(skin,.80))
+    cg=grad('cloth',cloth)
+    if directional:
+        from directional_material import SkinMaterial
+        from directional_art import neck_svg,head_svg
+        from directional_shapes import side_hand,sleeve_side
+        material=SkinMaterial.from_palette(pal);tag=r.family.id+'_side_'
+        out.append('<defs>'+material.gradient(tag+'skin')+material.gradient(tag+'far',True)+'</defs>');sg='url(#'+tag+'skin)';dg='url(#'+tag+'far)'
+    else:sg=grad('skin',skin);dg=grad('far',shade(skin,.80))
     from covered_garment import leg_profile,foot_polygon
     def limb(points,kind):
         rad=b.arm_radius if kind=='arm' else b.leg_radius;profile=np.interp(np.linspace(0,1,49),[0,.18,.49,.62,.90,1],[.96,1,.76,.82,.58,.51]) if kind=='arm' else leg_profile();L,R,bad,_=fillet_grid(points,np.stack((-rad*profile,rad*profile),axis=1));flags.extend([kind+'_bend'] if bad else []);return np.array([Q(v) for v in L]),np.array([Q(v) for v in R])
@@ -35,6 +50,10 @@ def actor(r,pal,b,d,t,mode,ox,oy,head=None,sewn=None,covered=False):
         a=Q(leg['points'][-1]);h=g['ankle_height'];heel=g['foot_heel'];toe=g['foot_toe'];F=lambda x,y:a+S*np.array(rot(x,y,leg['pitch']));v=[Q(v) for v in foot_polygon(leg,g)];fill(poly(v),dg if far else sg);line([F(-heel,h*.84),F(toe*.5,h*.90),F(toe,h*.84)],trim,2.6);line([F(-heel*.35,-h*.22),F(toe*.05,h*.42),F(toe*.44,h*.74)],trim,3.5)
     def arm(i):
         far=i==0;L,R=limb(P['arms'][i],'arm');m=(L+R)/2;u=m[-1]-m[-2];u/=np.linalg.norm(u);n=np.array([u[1],-u[0]]);e=m[-1];hw=S*b.hand_width/2;hl=S*b.hand_length
+        if directional:
+            out.append(side_hand(L,R,b,S,material,dg if far else sg,1 if i==0 else -1))
+            out.append(sleeve_side(L,R,b,d,S,shade(cloth,.83) if far else cg,ink,shade(cloth,.68)))
+            return
         hand=[e-u*hl*.16-n*hw*.55,e+u*hl*.3-n*hw,e+u*hl*.84-n*hw*.70,e+u*hl+n*hw*.12,e+u*hl*.8+n*hw*.8,e+u*hl*.32+n*hw,e-u*hl*.14+n*hw*.55];fill(smooth(hand)+' Z',dg if far else sg);fill(poly(np.r_[L,R[::-1]]),dg if far else sg)
         k=max(5,int(24*d.sleeve_fraction));l=L[:k].copy();rr=R[:k].copy();c=(l+rr)/2;l=c+(l-c)*1.30;rr=c+(rr-c)*1.30;u=c[1]-c[0];u/=np.linalg.norm(u);cap=c[0]-u*S*b.arm_radius*.65;boundary=np.r_[[cap],l,rr[::-1],[cap]];fill(smooth(boundary)+' Z',shade(cloth,.72) if far else cg);line([l[-1],c[-1]+u*2,rr[-1]],shade(cloth,.62),1.5)
     for i,leg in enumerate(P['legs']):
@@ -52,6 +71,10 @@ def actor(r,pal,b,d,t,mode,ox,oy,head=None,sewn=None,covered=False):
         outline=smooth(back)+' L'+' L'.join(map(xy,L[2:]))+bottom+' L'+' L'.join(map(xy,R[-2:0:-1]))+rev[rev.index(' C'):]+' Z'
     else:
         L,R,issues,_,_=cloth_pose(fitted_record(r,b,d),P,mode);flags.extend(issues);L=np.array([Q(v) for v in L]);R=np.array([Q(v) for v in R]);stations=upper(b,d);back=[T(-l,y) for y,l,rr in stations];front=[T(rr,y) for y,l,rr in stations];back[-1]=L[1];front[-1]=R[1];rev=smooth(front[::-1]);outline=smooth(back)+' L'+' L'.join(map(xy,L[2:]))+' L'+' L'.join(map(xy,R[:0:-1]))+rev[rev.index(' C'):]+' Z'
+    if directional:
+        n=T(*r.sockets['neck']);hh=b.head_height*S;hw=hh*.78
+        out.append(head_svg(*n,hh,hw,material,pal,'side_right',appearance,accessories,metric.phase,layer='back'))
+        out.append(neck_svg(*n,hh,hw,material,'side_right'))
     if sewn is None:fill(outline,cg)
     else:
         from sewn_review import draw_lower
@@ -64,9 +87,14 @@ def actor(r,pal,b,d,t,mode,ox,oy,head=None,sewn=None,covered=False):
             line(v,shade(cloth,.75 if u in (.21,.69) else 1.16),1.25)
         line([L[-1]*.98+L[-3]*.02,(L[-1]+R[-1])/2,R[-1]*.98+R[-3]*.02],shade(cloth,.65),2) if not covered else fill('M'+xy(hem[1])+' Q'+xy(hem[2])+' '+xy(hem[3]),'none',shade(cloth,.65),1.5)
     line([T(-b.chest*.26,-b.torso*.73),T(-b.chest*.30,-b.torso*.48),T(-b.waist*.22,-b.torso*.14)],shade(cloth,.73),1.7);line([T(b.chest*.28,-b.torso*.75),T(b.chest*.31,-b.torso*.42),T(b.waist*.18,-b.torso*.12)],shade(cloth,1.17),1.7)
-    belt=np.array([L[1],R[1]]);dv=T(0,-b.torso*.065)-T(0,0);fill(poly([belt[0]+dv,belt[1]+dv,belt[1]-dv*.3,belt[0]-dv*.3]),trim);line([belt[0]+dv*.55,belt[1]+dv*.55],shade(trim,1.35),1.2)
+    belt=np.array([L[1],R[1]]);dv=T(0,-b.torso*.065)-T(0,0)
+    if not directional or 'belt' in accessories:
+        belt_color=accessories['belt'].color if directional else trim
+        if directional:dv*=accessories['belt'].size
+        fill(poly([belt[0]+dv,belt[1]+dv,belt[1]-dv*.3,belt[0]-dv*.3]),belt_color);line([belt[0]+dv*.55,belt[1]+dv*.55],shade(belt_color,1.35),1.2)
     n=T(*r.sockets['neck']);line([T(-b.neck*.45,-b.torso),T(0,-b.torso*.955),T(b.neck*.45,-b.torso)],shade(cloth,.58),2);hh=b.head_height*S;hw=hh*(head[1]/head[2] if head else .79)
-    if head:out.append(f'<image x="{n[0]-hw*.48:.2f}" y="{n[1]-hh*.92:.2f}" width="{hw:.2f}" height="{hh:.2f}" href="data:image/png;base64,{head[0]}"/>')
+    if directional:out.append(head_svg(*n,hh,hh*.78,material,pal,'side_right',appearance,accessories,metric.phase,layer='front'))
+    elif head:out.append(f'<image x="{n[0]-hw*.48:.2f}" y="{n[1]-hh*.92:.2f}" width="{hw:.2f}" height="{hh:.2f}" href="data:image/png;base64,{head[0]}"/>')
     else:
         x,y=n;fill(f'M{x-hw*.38},{y} Q{x-hw*.63},{y-hh*.75} {x-hw*.1},{y-hh*.93} Q{x+hw*.48},{y-hh*.95} {x+hw*.43},{y-hh*.49} L{x+hw*.58},{y-hh*.34} Q{x+hw*.47},{y-hh*.24} {x+hw*.30},{y-hh*.24} Q{x+hw*.21},{y-hh*.08} {x+hw*.06},{y} Z',sg);fill(f'M{x-hw*.40},{y-hh*.20} Q{x-hw*.72},{y-hh*.95} {x},{y-hh*.99} Q{x+hw*.48},{y-hh*.99} {x+hw*.40},{y-hh*.65} Q{x-hw*.18},{y-hh*.80} {x-hw*.19},{y-hh*.25} Z',pal['hair']);out.append(f'<ellipse cx="{x+hw*.24}" cy="{y-hh*.53}" rx="{hw*.07}" ry="{hh*.06}" fill="{ink}"/>')
     arm(1);return ''.join(out),flags

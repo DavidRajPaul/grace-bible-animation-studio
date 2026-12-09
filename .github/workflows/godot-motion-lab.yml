@@ -117,3 +117,8 @@ jobs:
 
       - name: Check actual leg silhouette coverage and curved hems
         run: python experiments/godot_motion_lab/modular/painted/test_covered_garment.py
+
+      - name: Check shared directional metric pose and front coverage
+        run: |
+          python -m pip install cairosvg
+          python experiments/godot_motion_lab/modular/painted/test_directional.py

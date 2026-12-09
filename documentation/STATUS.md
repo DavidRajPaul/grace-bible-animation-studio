@@ -162,3 +162,6 @@ Six new independently painted upper costumes integrated into registered rigs via
 
 ## Sewn lower garment experiment (rejected)
 Measurement-based welded panel topology and local PBD solver, optional projected CPU preview. Six family walk clip decoded, 144 finite samples, all exceed provisional edge-strain gate, nine exceed sampled penetration tolerance. No external cloth solver integration, no sewn sleeves, no private native playback or final acceptance. See lab SEWN_DRAPE_REVIEW.md.
+
+## V0.7C directional metric laboratory checkpoint (unreleased)
+PR #11 adds opt-in shared metric pose and front projected polygon coverage using the existing family gait, registry and tailor. Six-family CPU review, 528 sampled pose and front coverage checks, 22 local tests and six decoded 3-second clips. Existing side default retained. Parallel lateral planes are not full 3D kinematics; no approved new art, native directional runtime, production integration, complete sewn wardrobe or V0.7C acceptance. See `experiments/godot_motion_lab/modular/painted/DIRECTIONAL_METRIC_REVIEW.md`.
