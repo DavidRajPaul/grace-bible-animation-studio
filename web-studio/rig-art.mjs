@@ -48,10 +48,50 @@ function meshSurface(m,fill,wire=false){
  if(wire)for(const tri of m.triangles)art+=path('M'+tri.map(i=>p(v[i])).join(' L')+' Z','none','#197b81',.8);
  return art;
 }
-function leg(j,s,c,pitch=0,state=null,meshOptions={}){const a=j['hip'+s],b=j['knee'+s],end=j['ankle'+s],ank=mix(b,end,.83),fill=c.pants;
- let surface=path(ribbon(a,b,ank,[23,19,15]),fill);
- if(meshOptions.enabled){const m=limbMesh(a,b,ank,meshOptions.kneeBlend??24,'leg',meshOptions.weights?.['leg'+s]);if(m.valid||m.segmentedValid)surface=meshSurface(m,fill,meshOptions.wire)}
- return (state?.feet?projectedFoot(state,s,c):foot(end,s,c,pitch))+path(ribbon(mix(b,end,.64),mix(b,end,.83),mix(end,add(end,sub(end,b)),.06),[15,13,12]),c.skin)+surface+path(`M${p(mix(a,b,.25))} Q${p(add(b,[s==='L'?-8:8,4]))} ${p(mix(b,ank,.4))}`,'none',color(fill,.72),3)+path(`M${p(add(ank,[-14,0]))} Q${p(add(ank,[0,4]))} ${p(add(ank,[14,0]))}`,'none',color(fill,.7),2)}
+// Lower-body artwork is a single garment silhouette. The hip bridges reach
+// the actual weighted thigh strips; the seat is drawn around the pelvis,
+// never inferred from the ends of two independently rendered legs.
+function loopD(v){return 'M'+v.map(p).join(' L')+' Z'}
+function legGeometry(j,s,c,state,meshOptions){
+ const a=j['hip'+s],b=j['knee'+s],end=j['ankle'+s],ank=mix(b,end,.83),fill=c.pants;
+ let shapes=[ribbon(a,b,ank,[23,19,15])],detail='',wire='';
+ if(meshOptions.enabled){const m=limbMesh(a,b,ank,meshOptions.kneeBlend??24,'leg',meshOptions.weights?.['leg'+s]);
+  if(m.method==='segmented'&&m.segmentedValid){
+   shapes=m.segments.map(seg=>loopD([0,1,3,2].map(i=>seg.vertices[i])));
+   const [x,y]=m.joint,r=m.jointRadius;shapes.push(`M${x-r} ${y} a${r} ${r} 0 1 0 ${2*r} 0 a${r} ${r} 0 1 0 ${-2*r} 0 Z`);
+   if(meshOptions.wire)for(const seg of m.segments)for(const tri of seg.triangles)wire+=path(loopD(tri.map(i=>seg.vertices[i])),'none','#197b81',.8);
+  }else if(m.valid){
+   const v=m.vertices,edge=[...Array.from({length:m.rows},(_,i)=>v[i*3]),...Array.from({length:m.rows},(_,i)=>v[(m.rows-i-1)*3+2])];shapes=[loopD(edge)];
+   const sh=[...Array.from({length:m.rows},(_,i)=>mix(v[i*3],v[i*3+1],.58)),...Array.from({length:m.rows},(_,i)=>v[(m.rows-i-1)*3])];detail+=path(loopD(sh),color(fill,.85),'none');
+   if(meshOptions.wire)for(const tri of m.triangles)wire+=path(loopD(tri.map(i=>v[i])),'none','#197b81',.8);
+  }
+ }
+ const base=(state?.feet?projectedFoot(state,s,c):foot(end,s,c,state?.footPitch?.[s]??0))+path(ribbon(mix(b,end,.64),mix(b,end,.83),mix(end,add(end,sub(end,b)),.06),[15,13,12]),c.skin);
+ detail+=path(`M${p(mix(a,b,.48))} Q${p(add(b,[s==='L'?-8:8,4]))} ${p(mix(b,ank,.4))}`,'none',color(fill,.72),2.5);
+ // The cuff is transverse to the local shin, not a floating horizontal line.
+ const n=norm(unit(sub(end,b)));detail+=path(`M${p(add(ank,mul(n,-13)))} Q${p(add(ank,mul(unit(sub(end,b)),3)))} ${p(add(ank,mul(n,13)))}`,'none',color(fill,.7),1.8);
+ return {base,shapes,detail,wire,bridge:ribbon(sub(a,mul(unit(sub(j.pelvis,j.chest)),12)),a,mix(a,b,.46),[17,24,23])};
+}
+export function pelvisOutline(state){const j=state.j,side=state.direction==='side';
+ const down=unit(sub(j.pelvis,j.chest)),right=[down[1],-down[0]],at=(x,y)=>p(add(j.pelvis,add(mul(right,x),mul(down,y))));
+ // Profile seat has posterior volume and a rounded gluteal fold; front uses
+ // both hip widths, not an identical side silhouette. Both overlap the shirt.
+ if(side)return `M${at(-22,-32)} C${at(-27,-19)} ${at(-33,-7)} ${at(-40,8)} C${at(-49,25)} ${at(-36,43)} ${at(-21,44)} Q${at(-6,45)} ${at(7,36)} C${at(23,30)} ${at(34,22)} ${at(35,7)} Q${at(28,-14)} ${at(22,-32)} Z`;
+ const hw=Math.max(36,Math.abs(j.hipR[0]-j.hipL[0])*.5);
+ return `M${at(-hw+2,-32)} Q${at(-hw-8,-12)} ${at(-hw-16,7)} C${at(-hw-19,25)} ${at(-hw-12,41)} ${at(-hw+5,44)} Q${at(-16,44)} ${at(0,34)} Q${at(16,44)} ${at(hw-5,44)} C${at(hw+12,41)} ${at(hw+19,25)} ${at(hw+16,7)} Q${at(hw+8,-12)} ${at(hw-2,-32)} Z`;
+}
+function unionGarment(shapes,fill){return shapes.map(d=>path(d,fill)).join('')+shapes.map(d=>path(d,fill,'none')).join('')}
+function lowerBody(state,c,order,meshOptions){const j=state.j,side=state.direction==='side',far={...c,skin:color(c.skin,.89),pants:color(c.pants,.83)};
+ const legs=Object.fromEntries(order.map((s,i)=>[s,legGeometry(j,s,side&&i===0?far:c,state,meshOptions)]));
+ const [back,near]=order.map(s=>legs[s]);let art='';
+ if(side){art+=back.base+unionGarment([back.bridge,...back.shapes],far.pants)+back.detail+back.wire;art+=near.base+unionGarment([pelvisOutline(state),near.bridge,...near.shapes],c.pants)+near.detail+near.wire;}
+ else{art+=back.base+near.base+unionGarment([pelvisOutline(state),back.bridge,near.bridge,...back.shapes,...near.shapes],c.pants)+back.detail+near.detail+back.wire+near.wire;}
+ // Intentional sewn creases, no stroke along the hidden pelvis/thigh join.
+ const down=unit(sub(j.pelvis,j.chest)),right=[down[1],-down[0]],at=(x,y)=>p(add(j.pelvis,add(mul(right,x),mul(down,y))));
+ if(side)art+=path(`M${at(-35,19)} Q${at(-32,34)} ${at(-21,39)}`,'none',color(c.pants,.72),2.1);
+ else art+=path(`M${at(0,24)} Q${at(-3,29)} ${at(0,34)}`,'none',color(c.pants,.72),2);
+ return art;
+}
 function arm(j,s,c,open,meshOptions={}){const a=j['shoulder'+s],b=j['elbow'+s],e=j['wrist'+s],f=c.skin,n=norm(unit(sub(e,b)));let surface=path(ribbon(mix(a,b,.26),b,e,[18,16,10.5]),f)+path(`M${p(add(mix(b,e,.15),mul(n,8)))} Q${p(add(mix(b,e,.6),mul(n,7)))} ${p(add(e,mul(n,4)))}`,'none',color(f,.8),2.2);
  if(meshOptions.enabled){const m=armMesh(a,b,e,meshOptions.blend,meshOptions.weights?.['arm'+s]);if(m.valid||m.segmentedValid)surface=meshSurface(m,f,meshOptions.wire)}
  return surface+hand(e,sub(e,b),s,c,open,meshOptions.closed)}
@@ -72,10 +112,10 @@ function torso(j,c,tilt){const f=c.shirt,sh=color(f,.76),hi=color(f,1.13),r=tilt
  const cuff=(side,sign)=>{const a=local(j['shoulder'+side]),b=local(j['elbow'+side]),u=unit(sub(b,a)),n=mul(norm(u),-sign),m=mix(a,b,.61),o=add(m,mul(n,24)),i=add(m,mul(n,-22));return {o,i,m,u,n,a}};
  const l=cuff('L',-1),rr=cuff('R',1);
  const arc=(v,sign)=>add(v.a,[sign*10,-17]);
- const silhouette=`M-24 -38 C${p(arc(l,-1))} ${p(add(l.o,mul(l.u,-22)))} ${p(l.o)} Q${p(add(l.m,mul(l.u,3)))} ${p(l.i)} C${p(add(l.i,mul(l.u,7)))} -58 69 -56 82 Q-55 104 -61 119 L-65 149 Q-39 158 -18 155 Q-3 151 14 156 Q40 158 65 149 L60 119 Q55 104 56 82 C58 69 ${p(add(rr.i,mul(rr.u,7)))} ${p(rr.i)} Q${p(add(rr.m,mul(rr.u,3)))} ${p(rr.o)} C${p(add(rr.o,mul(rr.u,-22)))} ${p(arc(rr,1))} 24 -38 Q18 -18 0 -3 Q-18 -18 -24 -38 Z`;
- let art=path(silhouette,f)+path('M-56 52 Q-50 75 -39 94 Q-31 108 -44 127 L-54 146 Q-41 151 -29 151 Q-33 136 -28 120 Q-23 104 -34 86 Q-43 61 -44 50Z',sh,'none');
+ const silhouette=`M-24 -38 C${p(arc(l,-1))} ${p(add(l.o,mul(l.u,-22)))} ${p(l.o)} Q${p(add(l.m,mul(l.u,3)))} ${p(l.i)} C${p(add(l.i,mul(l.u,7)))} -58 69 -56 82 Q-55 104 -61 119 L-61 138 Q-40 146 -18 143 Q-3 140 14 144 Q40 146 61 138 L60 119 Q55 104 56 82 C58 69 ${p(add(rr.i,mul(rr.u,7)))} ${p(rr.i)} Q${p(add(rr.m,mul(rr.u,3)))} ${p(rr.o)} C${p(add(rr.o,mul(rr.u,-22)))} ${p(arc(rr,1))} 24 -38 Q18 -18 0 -3 Q-18 -18 -24 -38 Z`;
+ let art=path(silhouette,f)+path('M-56 52 Q-50 75 -39 94 Q-31 108 -44 127 L-53 136 Q-41 143 -29 143 Q-33 136 -28 120 Q-23 104 -34 86 Q-43 61 -44 50Z',sh,'none');
  for(const v of [l,rr]){art+=path(`M${p(add(v.i,mul(v.u,-2)))} Q${p(add(v.m,mul(v.u,-1)))} ${p(add(v.o,mul(v.u,-2)))}`,'none',sh,2.8);art+=path(`M${p(mix(v.a,v.i,.35))} Q${p(mix(v.a,v.i,.55))} ${p(mix(v.a,v.i,.74))}`,'none',sh,2)}
- art+=path('M-24 -38 Q-18 -18 0 -3 M24 -38 Q18 -18 0 -3','none',color(f,.68),2.8)+path('M-50 104 Q-30 112 -14 110 M48 103 Q32 110 18 111 M-35 137 Q-31 145 -33 153 M33 137 Q35 145 40 151','none',sh,2.7)+path('M-52 119 Q0 132 53 119 L55 133 Q0 146 -55 133Z','#a56a43')+path('M-45 126 Q0 138 45 126','none','#d19a5b',2.5)+path('M-44 -13 Q-32 -16 -26 -21','none',hi,3);
+ art+=path('M-24 -38 Q-18 -18 0 -3 M24 -38 Q18 -18 0 -3','none',color(f,.68),2.8)+path('M-50 104 Q-30 112 -14 110 M48 103 Q32 110 18 111 M-35 128 Q-31 136 -33 141 M33 128 Q35 136 40 141','none',sh,2.7)+path('M-52 119 Q0 132 53 119 L55 133 Q0 146 -55 133Z','#a56a43')+path('M-45 126 Q0 138 45 126','none','#d19a5b',2.5)+path('M-44 -13 Q-32 -16 -26 -21','none',hi,3);
  return group(j.chest,tilt,art)}
 // Authored profile, not a scaled front. Shares skin/hair/eye/garment palettes.
 function profileHead(j,c,tilt){const f=c.skin,sh=color(f,.80),h=c.hair,hi=color(h,1.28),ey=c.eyes;let art=path('M-22 20 L-23 92 Q-3 103 21 92 L16 20 Z',f)+path('M-22 32 Q0 44 17 31 L18 48 Q-1 55 -23 43Z',sh,'none');
@@ -90,20 +130,20 @@ function profileHead(j,c,tilt){const f=c.skin,sh=color(f,.80),h=c.hair,hi=color(
  art+=c.mood==='happy'?path('M26 10 Q37 17 47 9 Q44 24 33 23 Q27 19 26 10Z','#6c3833')+path('M29 13 Q38 17 45 12 L41 17 Q35 20 29 13Z','#fff9e9','none'):path(c.mood==='sad'?'M29 18 Q38 9 45 17':'M29 14 Q38 17 45 13','none','#6e3c34',2.5);
  return group(j.head,tilt,art);
 }
-function profileTorso(j,c,tilt){const f=c.shirt,sh=color(f,.77),hi=color(f,1.12);return group(j.chest,tilt,path('M-23 -39 Q-46 -27 -45 5 Q-45 47 -34 79 Q-28 103 -40 146 Q-15 157 37 148 Q41 116 31 89 Q26 62 41 37 Q48 19 36 -2 Q25 -25 18 -38 Q5 -13 -23 -39Z',f)+path('M-35 28 Q-29 62 -20 78 Q-13 101 -23 145 L-36 146 Q-26 104 -34 79 Q-44 50 -35 28Z',sh,'none')+path('M-24 -38 Q0 -11 18 -38','none',color(f,.68),2.8)+path('M-28 103 Q-8 112 17 104 M-25 136 Q-19 144 -19 149','none',sh,2.5)+path('M-34 117 Q0 126 36 116 L37 130 Q3 142 -35 132Z','#a56a43')+path('M-30 124 Q0 134 33 123','none','#d19a5b',2)+path('M-27 -10 Q-20 -19 -14 -23','none',hi,2.6));}
+function profileTorso(j,c,tilt){const f=c.shirt,sh=color(f,.77),hi=color(f,1.12);return group(j.chest,tilt,path('M-23 -39 Q-46 -27 -45 5 Q-45 47 -34 79 Q-28 103 -42 133 Q-20 145 35 137 Q41 116 31 89 Q26 62 41 37 Q48 19 36 -2 Q25 -25 18 -38 Q5 -13 -23 -39Z',f)+path('M-35 28 Q-29 62 -20 78 Q-13 101 -23 137 L-39 133 Q-26 104 -34 79 Q-44 50 -35 28Z',sh,'none')+path('M-24 -38 Q0 -11 18 -38','none',color(f,.68),2.8)+path('M-28 103 Q-8 112 17 104 M-25 126 Q-19 134 -19 138','none',sh,2.5)+path('M-34 117 Q0 126 36 116 L37 130 Q3 142 -35 132Z','#a56a43')+path('M-30 124 Q0 134 33 123','none','#d19a5b',2)+path('M-27 -10 Q-20 -19 -14 -23','none',hi,2.6));}
 function profileSleeve(j,s,c){const a=j['shoulder'+s],b=j['elbow'+s],u=unit(sub(b,a)),n=norm(u),m=mix(a,b,.62),f=c.shirt,sh=color(f,.77);const a0=add(a,mul(n,23)),a1=add(a,mul(n,-23)),e0=add(m,mul(n,23)),e1=add(m,mul(n,-22));return path(`M${p(a0)} Q${p(sub(a,mul(u,22)))} ${p(a1)} Q${p(mix(a1,e1,.65))} ${p(e1)} Q${p(add(m,mul(u,3)))} ${p(e0)} Q${p(mix(e0,a0,.6))} ${p(a0)} Z`,f,'none')+path(`M${p(mix(a1,e1,.32))} Q${p(mix(a1,e1,.65))} ${p(e1)} Q${p(add(m,mul(u,3)))} ${p(e0)} Q${p(mix(e0,a0,.6))} ${p(mix(e0,a0,.76))}`,'none',ink,2.6)+path(`M${p(sub(e0,mul(u,5)))} Q${p(sub(m,mul(u,2)))} ${p(sub(e1,mul(u,5)))}`,'none',sh,2.5);}
 function profileArtwork(state,c,{skeleton=false,background=true,meshOptions={}}={}){const {j,tilt}=state;let art=background?'<rect width="500" height="700" fill="#f7f3e9"/><path d="M25 625 H475" stroke="#d9d3c4" stroke-width="1"/>':'';
  if(background&&state.world){for(let k=-2;k<=8;k++){const x=250+((Math.floor(state.rootZ/72)+k)*72-state.rootZ);if(x>20&&x<480)art+=path(`M${x.toFixed(2)} 625 v5`,'none','#c4bdac',1)}}
  const opts={...meshOptions,closed:state.view==='frontRun'};
  for(const s of ['R','L']){if(background&&state.feet){const f=state.feet[s],q=projectGait([f.ankle[0],state.ground,f.contact?f.anchor+f.pivot:f.ankle[2]],state);art+=ell(q[0],q[1],27,4,'#b3a58b','none')}}
  const far={...c,skin:color(c.skin,.89),shirt:color(c.shirt,.88),pants:color(c.pants,.87)};
- art+=leg(j,'R',far,0,state,meshOptions)+arm(j,'R',far,false,opts)+profileSleeve(j,'R',far)+leg(j,'L',c,0,state,meshOptions)+profileHead(j,c,tilt)+profileTorso(j,c,tilt)+arm(j,'L',c,false,opts)+profileSleeve(j,'L',c);
+ art+=lowerBody(state,c,['R','L'],meshOptions)+arm(j,'R',far,false,opts)+profileSleeve(j,'R',far)+profileHead(j,c,tilt)+profileTorso(j,c,tilt)+arm(j,'L',c,false,opts)+profileSleeve(j,'L',c);
  if(skeleton){for(const[a,b]of links)art+=path(`M${p(j[a])} L${p(j[b])}`,'none','#168c96',2);for(const v of Object.values(j))art+=ell(v[0],v[1],4,4,'#fff','#168c96',1.5);}
  return art;}
 export function artwork(state,c,{skeleton=false,handles=false,open=false,background=true,meshOptions={}}={}){if(state.direction==='side')return profileArtwork(state,c,{skeleton,background,meshOptions});const {j,tilt}=state;let svg=background?`<rect width="500" height="700" fill="#f7f3e9"/>${state.world?'<path d="M95 650 L210 520 M405 650 L290 520" stroke="#e0dacd" stroke-width="1" fill="none"/>':'<path d="M70 630 H430" stroke="#d9d3c4" stroke-width="1"/><ellipse cx="250" cy="632" rx="113" ry="12" fill="#807760" opacity=".16"/>'}`:'';
 const order=state.world?['L','R'].sort((a,b)=>state.world['ankle'+a][2]-state.world['ankle'+b][2]):['L','R'];
 if(background&&state.world){for(const side of order){const foot=j['ankle'+side];const contact=state.feet?projectGait([state.feet[side].ankle[0],state.ground,state.feet[side].contact?state.feet[side].anchor+state.feet[side].pivot:state.feet[side].ankle[2]+8],state):[foot[0],foot[1]+Math.cos(12*Math.PI/180)*(595-state.world['ankle'+side][1])+31];svg+=ell(contact[0],contact[1],22,5,'#b3a58b','none');}}
-for(const side of order)svg+=leg(j,side,c,state.footPitch?.[side]??0,state,meshOptions);
+svg+=lowerBody(state,c,order,meshOptions);
 const arms=state.world?['L','R'].sort((a,b)=>state.world['wrist'+a][2]-state.world['wrist'+b][2]):['L','R'];
 for(const side of arms)svg+=arm(j,side,c,side==='R'&&open,{...meshOptions,closed:state.view==='frontRun'});
 svg+=head(j,c,tilt)+torso(j,c,tilt);

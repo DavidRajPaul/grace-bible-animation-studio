@@ -29,3 +29,13 @@ jobs:
       - name: Check browser interactions
         working-directory: web-studio
         run: python test_browser.py
+      - name: Install silhouette audit dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libcairo2
+          python -m pip install cairosvg opencv-python-headless numpy pillow
+      - name: Render and check silhouette continuity
+        working-directory: web-studio
+        run: |
+          node test-continuity.mjs
+          python test-continuity.py
