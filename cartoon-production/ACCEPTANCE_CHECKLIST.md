@@ -1,0 +1,33 @@
+# Pre-production gates
+No animation implementation until infrastructure and proposed governance reviewed. Check only on actual evidence with revision, reviewer and artifact.
+## G0 feasibility and governance
+- [ ] David approves creative/governance choices; agents own technical review/merge; style not yet locked.
+- [ ] At least one remote Blender environment actually creates/saves/reopens blend, renders 5-second MP4; logs, version, resource and cost metrics; compare viable agents and independent render.
+- [ ] Mobile user manually triggers allowed render and watches artifact; private access, version metadata, retention/recovery verified.
+- [ ] Private asset storage, license and provenance policy, public/private boundary, clean checkout and dependencies; no credit spend.
+- [x] Legacy archive recoverability checked and open PR disposition reviewed; target <=2, hard cap 3 including drafts, no blind merges or destructive cleanup. GOV-001 retirement evidence and separate disposition review are recorded in [GOV-001.md](GOV-001.md). Private evidence recovery is partial.
+- [ ] One short task session, handoff, new session recovery tested; all-PR overlap scan and independent agent review/merge demonstrated; no David technical review.
+## G1 artistic and asset gates
+- [ ] Native Blender style comparison and approved canonical character/lighting/environment references; style locked only by David.
+- [ ] Two fixed appealing characters, front/side/three-quarter/back, proportions/colors stable, no deformation/skin/limb errors; expressions and natural locomotion test.
+- [ ] Park visually cohesive, metric scale; paths, slope, pond exclusion, bridge, bench/table/cup/ball anchors and physics.
+- [ ] Tripo optional: no spend until specifically approved; import, neutral and canonical renders, geometry/material/rig and reopen test if used.
+- [ ] Modular interior/exterior standard applies to every building (homes, shops, cafes, public buildings etc.); representative entry/exit, prop contact and lighting continuity validated before first use of interactive architecture (not a blocker for park-only pilot).
+## G2 45-second audiovisual acceptance (approved sequence)
+00–05 establishing pond/bridge/bench with ripples, leaves and birds; 05–12 character walks curved path, crosses bridge, approaches friend; 12–18 turns/greeting/dialogue; 18–25 cup pickup/handoff; 25–32 both sit on bench, converse/laugh; 32–39 ball rolls down slope into pond, splash/reaction; 39–45 closing laugh and camera move.
+- [ ] Attractive characters, natural front/side/diagonal walking, foot planting/weight transfer, smooth turns, stable proportions, expressive gaze/reactions, lip sync, sit/stand.
+- [ ] Correct terrain/bridge contact, no walking on water, correct scale, seating/table use, no visible clipping, accurate cup pickup/handover, gravity/rolling, splash/ripples, vegetation movement.
+- [ ] Camera continuity, readable framing and stable appearance from all angles, cinematic motion, coherent visual style.
+- [ ] Natural illumination, facial readability, contact shadows, continuity across cuts, no washed-out/dull colors, no flicker/noise; same park six lighting/weather presets (stills + selected motion); weather/wind/water coherent, indoor/outdoor test when applicable.
+- [ ] Emotional voices and acting, natural listener reactions, synced Foley, ambience, original/cleared music, balanced mix and silence where appropriate.
+- [ ] Actual native Blender MP4 reviewed by David, no Gemini dependency, actual editables and preview artifacts available, no concealed placeholders.
+- [ ] Rearrange bench and route, change light morning to evening, repeat render and validate interactions; reproducible pinned build, measured effort/cost and no extra subscription.
+## G3 first episode readiness
+- [ ] Rights-cleared public-domain source in distribution markets; script plot/logic/emotion review (proposed >=85/100), character continuity, no forced moral.
+- [ ] Storyboard, animatic, audio, shot continuity and final 60–90-second pilot; audience review and revised cost estimates. Publish only after David approves.
+- [ ] Three episodes with consistent art, then consider expanding cast, environments, production automation, screening room and audience metrics.
+Stop after two failed iterations per gate and reassess. Never weaken acceptance criteria to claim success. Overall production gates remain OPEN/BLOCKED; this is a review document, not production evidence.
+
+## Mobile-only owner gate (G0)
+- [ ] David can play private preview and compare versions on phone; simple render trigger; no mandatory desktop, code review or large manual file transfer.
+- [ ] Agent can independently recover native .blend and dependencies, review exact PR head, merge eligible technical PR, and record evidence; test separate agent's repository access or document relay fallback.

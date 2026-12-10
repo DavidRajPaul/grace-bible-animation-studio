@@ -1,3 +1,5 @@
+> **Proposed independent cartoon production pivot (review only):** see [pre-production plan and audit](cartoon-production/README.md). Legacy implementation below remains intact; do not treat the new pipeline as implemented. Agents own technical PR review/merge and legacy backlog triage; David is mobile-only and approves creative direction, rule changes, spending and release.
+
 # Grace Animation Studio
 
 An open-source, script-driven 2D animation production system for expressive, family-friendly cartoon films. The long-term goal is to transform a structured story into a complete animated film using reusable artwork, rigs, performances, cameras, voice and sound. Bible storytelling is the first application, not an architectural constraint.
