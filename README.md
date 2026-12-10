@@ -1,4 +1,4 @@
-> **Proposed independent cartoon production pivot (review only):** see [pre-production plan and audit](cartoon-production/README.md). Legacy implementation below remains intact; do not treat the new pipeline as implemented or merge/retire legacy work until reviewed.
+> **Proposed independent cartoon production pivot (review only):** see [pre-production plan and audit](cartoon-production/README.md). Legacy implementation below remains intact; do not treat the new pipeline as implemented. Agents own technical PR review/merge and legacy backlog triage; David is mobile-only and approves creative direction, rule changes, spending and release.
 
 # Grace Animation Studio
 
