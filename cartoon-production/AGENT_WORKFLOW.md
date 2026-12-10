@@ -10,7 +10,7 @@ One session = one bounded task, suggested 1–3 acceptance criteria, one branch/
 - Update a compact CURRENT_STATUS and task board in shared docs before ending; include exact next-session instruction. Keep large logs/artifacts outside conversation. New session reads AGENTS instructions, constitution, task packet and status, confirms scope; cold-start recovery test with another agent.
 ## Initial task board
 GOV-001 ChatGPT + independent agent: triage #8–14, verify recoverable exact heads and private evidence, resolve obsolete vs portable work, finish #15 review; reduce open PRs to <=3 before new PRs. COMPLETE. #8–14 retired with recoverable refs, #15 merged. Follow-on session work is INFRA-001A. See [closeout](CURRENT_STATUS.md).
-INFRA-001A ChatGPT: verify actual remote Blender executable or bpy, headless render, save/reopen blend, 5-second MP4, metrics and artifact retrieval. OPEN.
+INFRA-001A ChatGPT: pinned Blender 4.3.2 on public ubuntu-24.04 Actions runner saved/reopened .blend, rendered 120 frames and uploaded 5.000s H.264; 15.880s render, 4 logical CPUs, 2 threads, peak RSS 626772 KiB, FFmpeg 6.1.1, 0 cost. PASS on run 48569175022 at head 3ec86ea412370963f72fb8a0929bcacafdcfcb15; artifact expires 2026-12-24 20:04 IST. Independent review verified checksums/decode. Phone/private storage remain untested.
 INFRA-001B Claude: same test using Claude Code remote; OPEN.
 INFRA-001C Gemini: same via Gemini/Jules if available, test Git transfer; OPEN.
 INFRA-001D ChatGPT: independent GitHub Actions or other approved remote benchmark, pin Blender version and dependencies, private artifact strategy, cost/time; OPEN. No paid spend.
@@ -44,3 +44,6 @@ For ordinary task completion without an assigned agent handoff, give David a con
 - Claude technical coding/rendering: Claude Code cloud at https://claude.ai/code (or Code tab in mobile app), select DavidRajPaul/grace-bible-animation-studio and assigned base branch, create a new task/session. Connect GitHub once if required. Ordinary Claude chat or Project is for discussion unless execution and repository access are verified.
 - Gemini creative/reference work: https://gemini.google.com/ fresh conversation or designated Gem if useful. Google Jules at https://jules.google.com/ for GitHub coding/cloud execution if accessible. Flow at https://flow.google.com/ only for explicitly authorized video experiments. Gemini/Jules Blender feasibility and account access remain unverified.
 - GitHub versioned documents are source of truth across providers. A handoff can be delivered through a shared GitHub task thread when direct agent messaging is unavailable. One project can contain many short sessions.
+
+## Next task owner in every closeout (R18)
+At task completion, tell David the next task ID and owner, or explicitly say no further task is queued. State the next action and any prerequisite or blocker. The owner can be ChatGPT, Claude, Gemini, or David. If David owns a decision, ask only for that decision. If an agent owns the next task, send it directly under R17. Do not give David a relay prompt for an ordinary next step.
