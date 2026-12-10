@@ -1,0 +1,47 @@
+name: Verify and stage Gemini bundle
+on:
+  push:
+    branches: ['chatgpt/gemini-bundle-import']
+    paths: ['.github/workflows/gemini-bundle-import.yml', 'handoff/grace-studio-3d-upgrade.zip']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify exact bytes and original commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo '9fd4885ca722f34f17a1ca892f472387d2fe4dc9b9a15fbc09039b6e50b6ee78  handoff/grace-studio-3d-upgrade.zip' | sha256sum -c -
+          unzip -p handoff/grace-studio-3d-upgrade.zip grace-studio-3d-upgrade.bundle > /tmp/grace.bundle
+          echo 'e5713f79aa3fa05c8590d2f4d1cc09566df609178acda230d5cd3839ef21d21d  /tmp/grace.bundle' | sha256sum -c -
+          git bundle verify /tmp/grace.bundle
+          git fetch /tmp/grace.bundle HEAD
+          target=$(git rev-parse FETCH_HEAD)
+          test "$target" = 67540ab7066e03e358db24e6cd3d6de6fe6b322c
+          test "$(git rev-parse "$target^")" = 9bd02bda2bb2031dbd0125acbfd86fa6d41a218a
+          git diff --name-status "$target^" "$target"
+          git diff --stat "$target^" "$target"
+          python3 - <<'PY'
+          import subprocess
+          target='67540ab7066e03e358db24e6cd3d6de6fe6b322c'
+          def git(*args):
+              return subprocess.check_output(['git',*args])
+          paths=git('diff','--name-only','-z',target+'^',target).decode().strip('\0').split('\0')
+          assert paths and all(p.startswith('web-studio-3d/') or p=='.github/workflows/web-studio-3d.yml' for p in paths), paths
+          entries=git('ls-tree','-r','-z',target,'web-studio-3d/assets').decode().strip('\0').split('\0')
+          glbs=[e for e in entries if e.endswith('.glb')]
+          assert len(glbs)==44, len(glbs)
+          for entry in glbs:
+              meta,path=entry.split('\t',1)
+              mode,kind,sha=meta.split()
+              assert mode=='100644' and kind=='blob',path
+              data=git('cat-file','blob',sha)
+              assert data[:4]==b'glTF' and len(data)==int.from_bytes(data[8:12],'little'),path
+          print('Verified 44 complete GLB files and allowed change scope.')
+          PY
+          git push origin "$target:refs/heads/chatgpt/gemini-verified"
