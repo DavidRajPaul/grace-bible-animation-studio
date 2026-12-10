@@ -1,18 +1,18 @@
 # Pre-production gates — all untested
 No animation implementation until infrastructure and proposed governance reviewed. Check only on actual evidence with revision, reviewer and artifact.
 ## G0 feasibility and governance
-- [ ] David reviews constitution and open decisions; style not yet locked.
+- [ ] David approves creative/governance choices; agents own technical review/merge; style not yet locked.
 - [ ] At least one remote Blender environment actually creates/saves/reopens blend, renders 5-second MP4; logs, version, resource and cost metrics; compare viable agents and independent render.
 - [ ] Mobile user manually triggers allowed render and watches artifact; private access, version metadata, retention/recovery verified.
 - [ ] Private asset storage, license and provenance policy, public/private boundary, clean checkout and dependencies; no credit spend.
-- [ ] Legacy archive recoverability plan and open PR disposition approved before deletion/cleanup.
-- [ ] One short task session, handoff, new session recovery tested.
+- [ ] Legacy archive recoverability checked and open PR disposition reviewed; target <=2, hard cap 3 including drafts, no blind merges or destructive cleanup.
+- [ ] One short task session, handoff, new session recovery tested; all-PR overlap scan and independent agent review/merge demonstrated; no David technical review.
 ## G1 artistic and asset gates
 - [ ] Native Blender style comparison and approved canonical character/lighting/environment references; style locked only by David.
 - [ ] Two fixed appealing characters, front/side/three-quarter/back, proportions/colors stable, no deformation/skin/limb errors; expressions and natural locomotion test.
 - [ ] Park visually cohesive, metric scale; paths, slope, pond exclusion, bridge, bench/table/cup/ball anchors and physics.
 - [ ] Tripo optional: no spend until specifically approved; import, neutral and canonical renders, geometry/material/rig and reopen test if used.
-- [ ] Modular interior/exterior architecture standard validated before an episode needs a house; door/window continuity and camera cutaway test (not a blocker for park-only pilot).
+- [ ] Modular interior/exterior standard applies to every building (homes, shops, cafes, public buildings etc.); representative entry/exit, prop contact and lighting continuity validated before first use of interactive architecture (not a blocker for park-only pilot).
 ## G2 45-second audiovisual acceptance (approved sequence)
 00–05 establishing pond/bridge/bench with ripples, leaves and birds; 05–12 character walks curved path, crosses bridge, approaches friend; 12–18 turns/greeting/dialogue; 18–25 cup pickup/handoff; 25–32 both sit on bench, converse/laugh; 32–39 ball rolls down slope into pond, splash/reaction; 39–45 closing laugh and camera move.
 - [ ] Attractive characters, natural front/side/diagonal walking, foot planting/weight transfer, smooth turns, stable proportions, expressive gaze/reactions, lip sync, sit/stand.
@@ -27,3 +27,7 @@ No animation implementation until infrastructure and proposed governance reviewe
 - [ ] Storyboard, animatic, audio, shot continuity and final 60–90-second pilot; audience review and revised cost estimates. Publish only after David approves.
 - [ ] Three episodes with consistent art, then consider expanding cast, environments, production automation, screening room and audience metrics.
 Stop after two failed iterations per gate and reassess. Never weaken acceptance criteria to claim success. All gates currently OPEN/BLOCKED; this is a review document, not production evidence.
+
+## Mobile-only owner gate (G0)
+- [ ] David can play private preview and compare versions on phone; simple render trigger; no mandatory desktop, code review or large manual file transfer.
+- [ ] Agent can independently recover native .blend and dependencies, review exact PR head, merge eligible technical PR, and record evidence; test separate agent's repository access or document relay fallback.
