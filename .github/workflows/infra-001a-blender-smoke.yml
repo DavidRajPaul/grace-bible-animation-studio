@@ -20,7 +20,8 @@ jobs:
       - name: Install FFmpeg and archive tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ffmpeg xz-utils
+          sudo apt-get install -y --no-install-recommends ffmpeg xz-utils \
+            libegl1 libegl-mesa0 libgl1-mesa-dri libgl1
 
       - name: Download and verify Blender 4.3.2
         run: |
@@ -28,14 +29,14 @@ jobs:
           archive=blender-4.3.2-linux-x64.tar.xz
           base=https://download.blender.org/release/Blender4.3
           curl --fail --location --retry 3 --output "$archive" "$base/$archive"
-          curl --fail --location --retry 3 --output blender-4.3.2.sha256 "$base/blender-4.3.2.sha256"
-          grep -F "$archive" blender-4.3.2.sha256 | sha256sum --check
+          sha256sum --check infra/blender_smoke/blender-4.3.2-linux-x64.sha256
           mkdir blender-dist
           tar -xJf "$archive" --directory blender-dist --strip-components=1
           blender_path="$PWD/blender-dist/blender"
           "$blender_path" --version | tee blender-version.txt
           grep -F 'Blender 4.3.2' blender-version.txt
           echo "BLENDER_BIN=$blender_path" >> "$GITHUB_ENV"
+          echo "BLENDER_ARCHIVE_SHA256=$(cut -d ' ' -f1 infra/blender_smoke/blender-4.3.2-linux-x64.sha256)" >> "$GITHUB_ENV"
 
       - name: Save a clean diagnostic scene
         run: |
@@ -46,6 +47,10 @@ jobs:
           test -s build/infra-001a/infra_smoke.blend
 
       - name: Reopen the native file and render 120 frames
+        env:
+          BLENDER_THREADS: "2"
+          EGL_PLATFORM: surfaceless
+          LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
           "$BLENDER_BIN" --background build/infra-001a/infra_smoke.blend --threads 2 \
             --python infra/blender_smoke/render_scene.py -- \
@@ -60,10 +65,12 @@ jobs:
           ffprobe -v error -count_frames \
             -show_entries format=duration:stream=codec_name,codec_type,width,height,r_frame_rate,nb_read_frames \
             -of json build/infra-001a/infra_smoke.mp4 > build/infra-001a/ffprobe.json
+          ffmpeg -version | head -1 > build/infra-001a/ffmpeg-version.txt
           python infra/blender_smoke/finalize_report.py build/infra-001a
-          sha256sum build/infra-001a/infra_smoke.blend \
-            build/infra-001a/infra_smoke.mp4 build/infra-001a/render_report.json \
-            > build/infra-001a/SHA256SUMS
+          (
+            cd build/infra-001a
+            sha256sum infra_smoke.blend infra_smoke.mp4 render_report.json > SHA256SUMS
+          )
 
       - name: Retain native project, MP4 and measurements
         uses: actions/upload-artifact@v4
@@ -75,5 +82,6 @@ jobs:
             build/infra-001a/render_report.json
             build/infra-001a/ffprobe.json
             build/infra-001a/SHA256SUMS
+            build/infra-001a/ffmpeg-version.txt
           if-no-files-found: error
           retention-days: 14

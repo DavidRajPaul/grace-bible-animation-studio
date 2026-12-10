@@ -2,6 +2,7 @@
 from pathlib import Path
 import json
 import os
+import resource
 import sys
 import time
 
@@ -34,6 +35,9 @@ report = {
     "blender_version_tuple": list(bpy.app.version),
     "platform": os.uname().sysname + " " + os.uname().release + " " + os.uname().machine,
     "cpu_count": os.cpu_count(),
+    "render_threads": int(os.environ.get("BLENDER_THREADS", "2")),
+    "peak_rss_kib": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+    "blender_archive_sha256": os.environ.get("BLENDER_ARCHIVE_SHA256"),
     "reopened_blend": bpy.data.filepath,
     "renderer": scene.render.engine,
     "resolution": [scene.render.resolution_x, scene.render.resolution_y],

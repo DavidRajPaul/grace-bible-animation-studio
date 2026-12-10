@@ -2,6 +2,7 @@
 from pathlib import Path
 import hashlib
 import json
+import os
 import sys
 
 out_dir = Path(sys.argv[1]).resolve()
@@ -16,6 +17,9 @@ for name in ("infra_smoke.blend", "infra_smoke.mp4"):
         "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
     }
 report["ffprobe"] = json.loads((out_dir / "ffprobe.json").read_text())
+report["ffmpeg_version"] = (out_dir / "ffmpeg-version.txt").read_text().strip()
+if os.environ.get("BLENDER_ARCHIVE_SHA256"):
+    report["blender_archive_sha256"] = os.environ["BLENDER_ARCHIVE_SHA256"]
 video = next(stream for stream in report["ffprobe"]["streams"] if stream["codec_type"] == "video")
 duration = float(report["ffprobe"]["format"]["duration"])
 if video["width"] != 320 or video["height"] != 180 or int(video["nb_read_frames"]) != 120 or abs(duration - 5.0) > 0.05:
