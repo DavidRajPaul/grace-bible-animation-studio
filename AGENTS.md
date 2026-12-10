@@ -1,5 +1,14 @@
 > **New cartoon project tasks:** read [cartoon-production/README.md](cartoon-production/README.md) and its linked constitution, short-session workflow, asset/world standard and acceptance checklist before any new-series work. This is a draft review, not permission to start production or override legacy rules. Legacy tasks retain the instructions below.
 
+## Mandatory collaboration rules — independent cartoon series
+- David is mobile-only and is not a technical reviewer, tester, GitHub operator or Blender operator. Agents own technical review, corrections and merges; David approves creative direction, rule amendments, spending and publication.
+- Target at most two open PRs; hard cap three including drafts and stacked PRs. If three exist, or backlog exceeds three, no new PR/implementation task: prioritize reviewing, fixing and merging eligible work or archiving/closing superseded work. Never merge merely to reduce count. Legacy backlog is a migration exception only for finishing existing PR #15 and triaging existing work.
+- Before editing or reviewing, every agent reads the latest main, task board and every open PR's purpose, head/base, changed paths, dependencies, review state and relevant diff; review overlap and recent merged changes. Claim a task and nonoverlapping paths; record what was checked. Do not repeat or overwrite another agent's changes.
+- Small single-purpose PRs; split by independently testable task, not to evade cap. Aim 1–3 acceptance criteria; no sprawling unrelated refactors or long-lived draft PRs.
+- Author self-checks; a different agent reviews substantive changes against exact head SHA, rules, tests, evidence and scope. Record review identity and actual findings; no fabricated independent review. If only one agent is available, mark independent review blocked for substantive work. Low-risk documentation maintenance may use explicitly labelled orchestrator self-review; never substitute that for independent production review.
+- ChatGPT coordinates review and merges when checks/evidence, review, current base/head and dependencies are satisfied; another authorized agent may merge under same rules. No blind merges, bypass of required checks, force-pushes or waiting for David to review code. Technical merge is not creative approval or publication.
+- Before starting animation production prove mobile-only end-to-end access, including private native projects, playable previews, render controls and rollback. No required desktop step for David.
+
 # Working agreement for AI and human contributors
 
 - Read README, documentation/STATUS.md, documentation/AUDIT.md, documentation/ANIMATION_STANDARD.md, documentation/ASSET_LIBRARY.md and CHANGELOG.md before editing.
