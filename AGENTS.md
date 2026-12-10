@@ -31,3 +31,5 @@
 - For any face or rig change, attach before/after facial quality boards and crop sheets (`tools/face_board.py`) at native resolution on light and dark backgrounds, and bump the separation cache version in `studio/raster_rig.py` when layer cutting changes.
 
 - Agent handoff ownership: the outgoing agent prepares the next task packet, sends or posts it directly to the named incoming agent where possible, and confirms the handoff location and pinned revision. Never claim delivery until verified. Use David as a relay only when supported direct channels are unavailable.
+
+- Task owner in closeouts: every user-facing task completion names the next task or says there is no next task, names the responsible agent or David, and states the concrete next action plus any dependency. If David must decide something, state the exact decision. Agent handoffs follow R17. Routine closeouts do not include copy-paste prompts.
