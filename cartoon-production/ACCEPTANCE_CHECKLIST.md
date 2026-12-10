@@ -1,11 +1,11 @@
-# Pre-production gates — all untested
+# Pre-production gates
 No animation implementation until infrastructure and proposed governance reviewed. Check only on actual evidence with revision, reviewer and artifact.
 ## G0 feasibility and governance
 - [ ] David approves creative/governance choices; agents own technical review/merge; style not yet locked.
 - [ ] At least one remote Blender environment actually creates/saves/reopens blend, renders 5-second MP4; logs, version, resource and cost metrics; compare viable agents and independent render.
 - [ ] Mobile user manually triggers allowed render and watches artifact; private access, version metadata, retention/recovery verified.
 - [ ] Private asset storage, license and provenance policy, public/private boundary, clean checkout and dependencies; no credit spend.
-- [ ] Legacy archive recoverability checked and open PR disposition reviewed; target <=2, hard cap 3 including drafts, no blind merges or destructive cleanup.
+- [x] Legacy archive recoverability checked and open PR disposition reviewed; target <=2, hard cap 3 including drafts, no blind merges or destructive cleanup. GOV-001 retirement evidence and separate disposition review are recorded in [GOV-001.md](GOV-001.md). Private evidence recovery is partial.
 - [ ] One short task session, handoff, new session recovery tested; all-PR overlap scan and independent agent review/merge demonstrated; no David technical review.
 ## G1 artistic and asset gates
 - [ ] Native Blender style comparison and approved canonical character/lighting/environment references; style locked only by David.
@@ -26,7 +26,7 @@ No animation implementation until infrastructure and proposed governance reviewe
 - [ ] Rights-cleared public-domain source in distribution markets; script plot/logic/emotion review (proposed >=85/100), character continuity, no forced moral.
 - [ ] Storyboard, animatic, audio, shot continuity and final 60–90-second pilot; audience review and revised cost estimates. Publish only after David approves.
 - [ ] Three episodes with consistent art, then consider expanding cast, environments, production automation, screening room and audience metrics.
-Stop after two failed iterations per gate and reassess. Never weaken acceptance criteria to claim success. All gates currently OPEN/BLOCKED; this is a review document, not production evidence.
+Stop after two failed iterations per gate and reassess. Never weaken acceptance criteria to claim success. Overall production gates remain OPEN/BLOCKED; this is a review document, not production evidence.
 
 ## Mobile-only owner gate (G0)
 - [ ] David can play private preview and compare versions on phone; simple render trigger; no mandatory desktop, code review or large manual file transfer.

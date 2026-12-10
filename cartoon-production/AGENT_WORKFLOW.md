@@ -9,7 +9,7 @@ One session = one bounded task, suggested 1–3 acceptance criteria, one branch/
 - Pass/fail/blocked for each gate; defects, assumptions, conflicts, dependencies, next task and stop condition.
 - Update a compact CURRENT_STATUS and task board in shared docs before ending; include exact next-session instruction. Keep large logs/artifacts outside conversation. New session reads AGENTS instructions, constitution, task packet and status, confirms scope; cold-start recovery test with another agent.
 ## Initial task board
-GOV-001 ChatGPT + independent agent: triage #8–14, verify recoverable exact heads and private evidence, resolve obsolete vs portable work, finish #15 review; reduce open PRs to <=3 before new PRs. OPEN; no animation work.
+GOV-001 ChatGPT + independent agent: triage #8–14, verify recoverable exact heads and private evidence, resolve obsolete vs portable work, finish #15 review; reduce open PRs to <=3 before new PRs. TRIAGE COMPLETE; seven retired, one open. Final independent review and merge of #15 pending. See [checkpoint](CURRENT_STATUS.md).
 INFRA-001A ChatGPT: verify actual remote Blender executable or bpy, headless render, save/reopen blend, 5-second MP4, metrics and artifact retrieval. OPEN.
 INFRA-001B Claude: same test using Claude Code remote; OPEN.
 INFRA-001C Gemini: same via Gemini/Jules if available, test Git transfer; OPEN.
