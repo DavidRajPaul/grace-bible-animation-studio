@@ -14,7 +14,7 @@ INFRA-001A ChatGPT: pinned Blender 4.3.2 on public ubuntu-24.04 Actions runner s
 INFRA-001B Claude: same test using Claude Code remote; OPEN.
 INFRA-001C Gemini: same via Gemini/Jules if available, test Git transfer; OPEN.
 INFRA-001D ChatGPT: independent GitHub Actions or other approved remote benchmark, pin Blender version and dependencies, private artifact strategy, cost/time; OPEN. No paid spend.
-INFRA-002 ChatGPT: mobile workflow dispatch and playable artifact retrieval, permission checks, revision labels and cold-start recovery. BLOCKED on viable host.
+INFRA-002 ChatGPT: verify mobile workflow dispatch, phone playback, permissions, revision labels and cold-start recovery using the public runner. OPEN.
 STYLE-001 Gemini + Claude: three native style comparisons under same geometry/camera/lighting; David selects. BLOCKED.
 ASSET-001 Claude/Gemini: fixed two rigs, modular park and props; BLOCKED on style + infra.
 PILOT-001 all: 45-second audiovisual acceptance; BLOCKED.
