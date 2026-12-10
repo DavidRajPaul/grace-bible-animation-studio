@@ -1,0 +1,14 @@
+# Project constitution — draft consolidation v0.1
+David is creator and final approver; ChatGPT primary agent/orchestrator and coder; Claude animation engineering/coding; Gemini art, environment and lighting/coding. Roles overlap through assigned tasks, not concurrent edits to same assets.
+R01 Keep approved canonical visual/animation identity across shots and episodes: geometry, silhouettes, proportions, colors, materials, outline, expressive timing, camera, lighting, voices and music. Weather/time may vary within approved limits. Style not yet locked; compare miniature, illustrated storybook and cel-shaded native 3D.
+R02 Use native Blender and established tools, fixed original reusable characters, no custom universal engine. No dependence on generative video for publishable base render.
+R03 World is physical: metric scale, collision/navigation proxies, ground support, water exclusion, bridge, doors, seating, grips, object ownership, gravity and coherent weather.
+R04 Actual rendered video and listened audio required. No misleading placeholders, mocked evidence, AI reference images presented as output, or passing CI as visual approval. Label fixtures, animatics, diagnostics, production candidates.
+R05 Story first: believable motives, cause/effect, conflict, surprise, payoff, humor and emotion; no forced morals, recurring characters consistent. Public-domain source and territory/translation verification; no copying modern copyrighted adaptations.
+R06 Zero additional subscription initially. Tripo existing credits reserve; no automatic spend; confirm credit quote and approval of a capped experiment. No paid remote compute without approval. Stop if feasibility or cost unacceptable.
+R07 Repository-backed continuity; every task scoped to short session; checkpoint every meaningful change. No critical private asset in public repo.
+R08 Explicit change control: if any review comment conflicts with an approved rule, quote its ID, explain conflict and alternatives, block incompatible production change until David explicitly approves a versioned amendment; no silent overrides. Proposed new details need approval before being locked. Preserve old versions.
+R09 Canonical editable .blend and dependencies plus manifest; GLB is interchange/preview, MP4 review evidence. Reproducible native render, no silent substitutions.
+R10 Privacy/licensing: verify rights for assets, voices/music/SFX, fonts and adapted texts; keep originals and unpublished materials private; no credential leakage. Do not publish without David's approval.
+R11 Independent mobile preview and traceability: exact revision, asset versions, render settings, playable preview, review state. No agent-only access.
+R12 Stop after two failed prototype iterations per gate; report blockers, options and measured cost; no endless engine work or claims of guaranteed hit.
