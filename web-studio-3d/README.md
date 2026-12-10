@@ -1,28 +1,42 @@
-# Grace Studio — Web Studio 3D (experimental)
-A browser-only prototype for Grace Studio's Style 1: warm dark ink and two-tone cel shading. No paid APIs, no bundler, no account. Three.js (MIT) and three-vrm (MIT) are pinned CDN dependencies; network required on first load. Original procedural test geometry is not production artwork.
+# Grace Studio — Web Studio 3D
 
-## Run
+A 100% open-source, browser-based stylized 3D Character Creator and Animation Engine built on **Three.js** (MIT) and **`@pixiv/three-vrm`** (MIT), targeting **Style 1 — Cel-Shaded Toon 3D** (warm dark-brown `#2b1e18` ink outlines, flat 2-tone cel shading, classic animated-film proportions). No paid APIs, no bundler, no account required.
+
+## Run locally (Desktop & iPhone)
 From the repository root:
 ```sh
 python3 -m http.server 8000
 ```
-Open http://localhost:8000/web-studio-3d/ on desktop, or use the host's LAN IP from a phone on the same network. A static HTTPS host works too. Do not open with file://. On iOS use Safari, allow WebGL, and select files via Choose GLB / VRM. Drag/drop is optional. FPS indicator is live, DPR capped at 1.5, no realtime shadows. 60 FPS is a target, not a measured guarantee.
+Open `http://localhost:8000/web-studio-3d/` on desktop, or open `http://<your-lan-ip>:8000/web-studio-3d/` from iPhone Safari on the same Wi-Fi network. You can also serve the repository root or `web-studio-3d/` directly from any static HTTPS host (GitHub Pages, Cloudflare Pages, Netlify) with zero build step.
 
-## Test flow
-Orbit the procedural rig; change belly/build, height, colors, hair and robe; play walk/wave; turn wind from 0 to 2; export/import JSON. The primitive rig uses bone-parented face/hair pieces and rigid-weight body zones/garments on one actual live SkinnedMesh skeleton with geometry morph targets, not production weighted anatomy; sit/kneel are pose diagnostics without ground-contact IK. Archetypes share a topology and proportions with simple age/sex variations. Hair/braids are stylized chains, not authored hair. The app uses a fixed-step Verlet fallback and sphere collision approximations, not full cloth simulation.
+## Reproducible Blender 3D Asset Pipeline (100% CC0)
+All 44 modular stylized `.glb` assets in `web-studio-3d/assets/` are generated deterministically by `web-studio-3d/blender/generate_grace_assets.py` (original procedural Blender `bpy`/`bmesh` geometry, dedicated to the public domain under **CC0 1.0** for unrestricted commercial animation use):
 
-## Blender export contract
-- Units metric, 1 unit = 1 m, applied object transforms, origin at floor, glTF Y-up, character faces +Z in runtime. Export GLB, selected objects, skinning, shape keys, normals, materials, animations. No external textures or Draco dependencies. Keep meshes low-poly and merge materials where practical.
-- Base joint names are exactly Hips, Spine, Chest, Neck, Head, LeftShoulder, LeftUpperArm, LeftLowerArm, LeftHand, RightShoulder, RightUpperArm, RightLowerArm, RightHand, LeftUpperLeg, LeftLowerLeg, LeftFoot, RightUpperLeg, RightLowerLeg, RightFoot. Same axes/rest rotations and bind transforms across canonical assets. VRM imports use normalized humanoid nodes for animation; clothing must match the raw skin's skeleton names/inverse binds, not the normalized proxy nodes.
-- Skin weights <=4 per vertex, normalized. Clothing must be skinned to a duplicate of the canonical armature in the exact same bind pose and coordinate space. Export clothing meshes with matching named shape keys belly, shoulderWidth, chestBuild, hipWidth. Index ordering can differ: importer remaps skinIndex by bone name, checks inverse binds and binds to the live base skeleton. Author all corresponding shape keys and verify fit in Blender; a generic mesh cannot automatically infer good deformation.
-- Additional body shape keys: jawWidth, age. Each morph is 0..1. heightScale scales the full character. All body-zone materials are exact names zone_torso, zone_upperArms, zone_thighs, zone_shins, zone_feet. Put each zone in its own mesh object (no mixed covered and uncovered material groups). Coverage is slot-based; adapt the coverage table for sleeveless garments or short hems. Footwear hides feet, bottom hides thighs/shins, full robe hides torso/upper arms/thighs/shins. Use material names skin, hair, beard, eyes, top, bottom, belt, robe, footwear or those prefixes followed by underscore. For whites of eyes use sclera (not skin).
-- Head accessory GLBs use head-local coordinates, +Z forward, and origin at Head. Export standalone spring chains (not a second humanoid armature), with bone names sb_hair_*, sb_cloth_* or sb_beard_*. A child bone defines the simulated rest segment; terminal fallback length .13 m. Use VRM SpringBone colliders/joints for VRM. The lightweight fallback uses head/neck/chest/shoulder spheres; it cannot guarantee no penetration, especially for extreme poses.
-- Expressions/mouth morphs exactly neutral, happy, sad, angry, surprised, aa, ee, ih, oh, ou. VRM expression manager maps corresponding presets. Custom GLB uses a named blink morph when provided (placeholder eye groups blink); VRM uses blink preset. Manual viseme controls now; audio alignment/timeline comes later.
-- Shared clips must be named idle, walk, run, wave, sit, kneel, talk_gesture, bless. GLB animation tracks must target the above canonical names with quaternion rotations and consistent local rest axes. Retarget uses canonical name mapping, not arbitrary Mixamo/FBX rest-pose conversion. Translation/root motion and arbitrary rig retargeting are not supported. Imported clips are used when compatible; no fake fallback motions for imported rigs.
-- Import a base first, then choose clothing/hair/beard/hat or animation in the asset selector. For arbitrary CC0 assets such as Quaternius, convert their armature and author missing shapes before expecting all features. Respect individual asset and VRM licenses; no artwork downloaded in this change.
+```sh
+blender --background --python web-studio-3d/blender/generate_grace_assets.py
+```
 
-## JSON schema
-character-schema.mjs exports normalize(), defaults(), serialize(). Version 1 includes archetype, body morph values, hair/beard IDs, wardrobe slots, hex colors, animation/expression, wind, outline and assets (filenames). Files are not embedded or automatically fetched; re-import referenced assets after JSON load. This is a forward-compatible director input, not a script-to-movie implementation.
+Generated asset families:
+- **6 Distinct Anatomical Archetype Bases** (`assets/bases/*.glb`): `adult_male`, `adult_female`, `child_boy`, `child_girl`, `elder_male`, `elder_female` — each smoothly weighted to the 19 canonical bones with cullable body zones (`zone_torso`, `zone_upperArms`, `zone_thighs`, `zone_shins`, `zone_feet`), 4 body morphs (`belly`, `shoulderWidth`, `chestBuild`, `hipWidth`), 2 face morphs (`jawWidth`, `age`), and 10 facial expression/viseme/blink morphs (`happy`, `sad`, `angry`, `surprised`, `aa`, `ee`, `ih`, `oh`, `ou`, `blink`).
+- **30 Shared-Skeleton Garments** (`assets/wardrobe/<archetype>/*.glb`): `top_tunic` (with integrated contoured sleeves, vertical pleats, and knotted belt), `bottom_trousers`, `footwear_sandals`, `robe_mantle`, and `robe_full` — each carrying synchronized `belly`, `shoulderWidth`, `chestBuild`, and `hipWidth` shape keys plus leg-separated hem skinning.
+- **8 Head-Local Modular Accessories** (`assets/hair/`, `assets/beards/`, `assets/hats/`): `hair_long` (7 articulated `sb_hair_*` SpringBone chains), `hair_short`, `hair_braids` (2 articulated `sb_hair_*` chains), `hair_updo`, `beard_full`, `beard_short`, `hat_headband`, and `hat_veil`.
 
-## Acceptance gates not yet met
-Production art (including Jesus), realistic cloth fit on independently authored body families, arbitrary rig retarget, VRM-specific wind calibration, robust head/cloth capsule collision and occlusion, mobile performance, lip-sync timeline, artist sign-off, and browser visual QA. No existing 2D renderer is replaced. Review both outline quality and deformation on a real compatible model before approval.
+## Tests & Acceptance Evidence Capture
+```sh
+# 1. Syntax & schema regression checks
+for f in web-studio-3d/*.mjs; do node --check "$f"; done
+node web-studio-3d/schema.test.mjs
+
+# 2. Live Chromium WebGL smoke & rig regression test
+python3 -m http.server 8000 --bind 127.0.0.1 &
+node web-studio-3d/browser.test.mjs
+
+# 3. Capture full Priority 5 acceptance screenshots + 360 turntable & 12s animation MP4 previews
+node web-studio-3d/capture-acceptance.mjs
+```
+
+## Blender Export Contract (Custom GLB / VRM Imports)
+- Metric units (`1 unit = 1 m`), origin at floor, glTF Y-up, facing `+Z`, applied transforms, self-contained `.glb` / `.vrm` (no Draco or external texture dependencies).
+- Canonical 19 humanoid bones: `Hips`, `Spine`, `Chest`, `Neck`, `Head`, `LeftShoulder`, `LeftUpperArm`, `LeftLowerArm`, `LeftHand`, `RightShoulder`, `RightUpperArm`, `RightLowerArm`, `RightHand`, `LeftUpperLeg`, `LeftLowerLeg`, `LeftFoot`, `RightUpperLeg`, `RightLowerLeg`, `RightFoot`.
+- Shared-skeleton clothing must use the exact same bind pose and export `belly`, `shoulderWidth`, `chestBuild`, `hipWidth` shape keys.
+- Secondary spring chains use `sb_hair_*`, `sb_cloth_*`, or `sb_beard_*` bone names; the engine applies both sphere and capsule colliders (Head, Neck, Chest, Shoulders, Torso capsule, UpperArm capsules).
