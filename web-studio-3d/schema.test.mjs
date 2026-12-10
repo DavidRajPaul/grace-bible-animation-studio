@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {defaults,normalize,serialize,archetypes,bodyMorphs} from './character-schema.mjs';
+const initial=defaults();assert.deepEqual(normalize(JSON.parse(serialize(initial))),initial);
+assert.equal(archetypes.length,6);assert.equal(bodyMorphs.length,4);
+assert.equal(normalize({body:{belly:999,heightScale:0}}).body.belly,1);
+assert.equal(normalize({body:{heightScale:0}}).body.heightScale,.65);
+assert.equal(normalize({colors:{skin:'invalid'}}).colors.skin,initial.colors.skin);
+assert.equal(normalize({wind:{windDirectionDeg:999}}).wind.windDirectionDeg,360);
+assert.throws(()=>normalize({version:2}));assert.throws(()=>normalize(null));
+console.log('Grace schema checks passed');
