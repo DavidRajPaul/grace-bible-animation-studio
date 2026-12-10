@@ -1,5 +1,5 @@
-# Project constitution — draft consolidation v0.1
-David is creator and final approver; ChatGPT primary agent/orchestrator and coder; Claude animation engineering/coding; Gemini art, environment and lighting/coding. Roles overlap through assigned tasks, not concurrent edits to same assets.
+# Project constitution — draft consolidation v0.2
+David is creator and final artistic/financial approver, mobile-only, not a technical reviewer; ChatGPT primary agent/orchestrator and coder; Claude animation engineering/coding; Gemini art, environment and lighting/coding. Roles overlap through assigned tasks, not concurrent edits to same assets.
 R01 Keep approved canonical visual/animation identity across shots and episodes: geometry, silhouettes, proportions, colors, materials, outline, expressive timing, camera, lighting, voices and music. Weather/time may vary within approved limits. Style not yet locked; compare miniature, illustrated storybook and cel-shaded native 3D.
 R02 Use native Blender and established tools, fixed original reusable characters, no custom universal engine. No dependence on generative video for publishable base render.
 R03 World is physical: metric scale, collision/navigation proxies, ground support, water exclusion, bridge, doors, seating, grips, object ownership, gravity and coherent weather.
@@ -12,3 +12,7 @@ R09 Canonical editable .blend and dependencies plus manifest; GLB is interchange
 R10 Privacy/licensing: verify rights for assets, voices/music/SFX, fonts and adapted texts; keep originals and unpublished materials private; no credential leakage. Do not publish without David's approval.
 R11 Independent mobile preview and traceability: exact revision, asset versions, render settings, playable preview, review state. No agent-only access.
 R12 Stop after two failed prototype iterations per gate; report blockers, options and measured cost; no endless engine work or claims of guaranteed hit.
+
+R13 Agent-owned technical review and merge: no routine David code review. Target two open PRs, hard cap three including drafts. At cap prioritize backlog; merge only validated eligible work, archive/close obsolete work after recovery check. Every agent checks all open PRs before work; independent review of substantive work at exact revision. No fabricated review. Technical merge does not equal artistic approval.
+R14 All architecture, not only houses: shops, cafes, schools, stations, workshops, public buildings and relevant structures obey modular interior/exterior continuity, scale, navigability and lighting; background-only shells must be labeled and never used as interactive sets without upgrading.
+R15 Mobile-first owner: no workflow may require David to run Blender, inspect code, merge PRs, transfer large native files manually or troubleshoot rendering. Provide direct private mobile-playable evidence and simple render controls; agents handle technical operations. Any unavoidable relay or login is disclosed as a limitation.
