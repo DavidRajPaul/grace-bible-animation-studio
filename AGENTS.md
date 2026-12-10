@@ -1,3 +1,5 @@
+> **New cartoon project tasks:** read [cartoon-production/README.md](cartoon-production/README.md) and its linked constitution, short-session workflow, asset/world standard and acceptance checklist before any new-series work. This is a draft review, not permission to start production or override legacy rules. Legacy tasks retain the instructions below.
+
 # Working agreement for AI and human contributors
 
 - Read README, documentation/STATUS.md, documentation/AUDIT.md, documentation/ANIMATION_STANDARD.md, documentation/ASSET_LIBRARY.md and CHANGELOG.md before editing.
