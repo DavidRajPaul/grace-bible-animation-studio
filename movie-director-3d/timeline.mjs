@@ -1,0 +1,17 @@
+import {validateProject} from './scene-schema.mjs';
+const mix=(a,b,u)=>a+(b-a)*u;
+const vMix=(a,b,u)=>a.map((x,i)=>mix(x,b[i],u));
+const angle=(a,b,u)=>a+((((b-a+180)%360)+360)%360-180)*u;
+function pair(keys,t){let i=-1;while(i+1<keys.length&&keys[i+1].t<=t+1e-9)i++;return [keys[i],keys[i+1]];}
+function held(keys,t,fallback){return pair(keys,t)[0]??fallback;}
+function interpolate(keys,t,fallback,fn){const [a,b]=pair(keys,t);if(!a)return fallback;if(!b)return a.value;return fn(a.value,b.value,(t-a.t)/(b.t-a.t));}
+function windAt(keys,t){const def={windStrength:0,windDirectionDeg:0,gustFrequency:.6,turbulence:0};const [a,b]=pair(keys,t);if(!a)return def;const out={...a};delete out.t;if(b){const u=(t-a.t)/(b.t-a.t);for(const k of Object.keys(out))out[k]=(k==='windDirectionDeg'?angle:mix)(a[k],b[k],u);}return out;}
+export function compileProject(raw){const project=validateProject(raw);let frame=0;const scenes=project.scenes.map(s=>{const frames=Math.round(s.duration*project.fps),startFrame=frame;frame+=frames;return {...s,startFrame,endFrame:frame,frames};});return {project,scenes,totalFrames:frame,duration:frame/project.fps};}
+export function sampleFrame(compiled,index){if(!Number.isInteger(index)||index<0||index>=compiled.totalFrames)throw RangeError('Frame outside timeline');const s=compiled.scenes.find(x=>index<x.endFrame),t=(index-s.startFrame)/compiled.project.fps;
+const shot=s.shots.find(x=>t+1e-9>=x.start&&t<x.end-1e-9)??s.shots.at(-1);const u=Math.max(0,Math.min(1,(t-shot.start)/(shot.end-shot.start))),e=shot.ease==='smooth'?u*u*(3-2*u):u;const camera=shot.to?{position:vMix(shot.from.position,shot.to.position,e),target:vMix(shot.from.target,shot.to.target,e),fov:mix(shot.from.fov,shot.to.fov,e)}:structuredClone(shot.from);
+const dialogue=s.dialogue.filter(d=>t+1e-9>=d.start&&t<d.end-1e-9);
+const actors=s.actors.map(a=>{const motion=held(a.motion,t,{t:0,clip:'idle',fade:0});const line=dialogue.find(d=>d.actor===a.id);return {id:a.id,position:interpolate(a.position,t,[0,0,0],vMix),heading:interpolate(a.heading,t,0,angle),clip:motion.clip,clipTime:t-motion.t,clipStart:motion.t,fade:motion.fade,expression:held(a.expression,t,{value:'neutral'}).value,viseme:line?held(line.visemes,t-line.start,{value:'neutral'}).value:'neutral',gaze:held(a.gaze,t,{target:null}).target};});
+return {index,time:index/compiled.project.fps,scene:s.id,localTime:t,environment:s.environment,shot:shot.id,camera,actors,props:structuredClone(s.props),wind:windAt(s.wind,t),dialogue:dialogue.map(d=>({id:d.id,actor:d.actor,text:d.text,audio:d.audio,offset:t-d.start}))};}
+export function audioManifest(compiled){return compiled.scenes.flatMap(s=>s.dialogue.map(d=>({scene:s.id,id:d.id,actor:d.actor,text:d.text,voice:compiled.project.actors.find(a=>a.id===d.actor).voice,audio:d.audio,start:s.startFrame/compiled.project.fps+d.start,end:s.startFrame/compiled.project.fps+d.end,visemeStatus:d.visemes.length?'provided':'missing'})));}
+function stamp(seconds){const ms=Math.round(seconds*1000),h=Math.floor(ms/3600000),m=Math.floor(ms/60000)%60,s=Math.floor(ms/1000)%60;return [h,m,s].map(x=>String(x).padStart(2,'0')).join(':')+'.'+String(ms%1000).padStart(3,'0');}
+export function toWebVTT(compiled){const entries=audioManifest(compiled).sort((a,b)=>a.start-b.start||a.end-b.end);return 'WEBVTT\n\n'+entries.map((d,i)=>String(i+1)+'\n'+stamp(d.start)+' --> '+stamp(d.end)+'\n'+d.text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replace(/\n\s*\n/g,'\n')+'\n').join('\n');}

@@ -1,0 +1,23 @@
+name: Movie Director 3D checks
+on:
+  push:
+    branches: ['chatgpt/movie-director-3d']
+    paths: ['movie-director-3d/**', '.github/workflows/movie-director-3d.yml']
+  pull_request:
+    paths: ['movie-director-3d/**', '.github/workflows/movie-director-3d.yml']
+permissions:
+  contents: read
+jobs:
+  director:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test movie-director-3d/timeline.test.mjs
+      - run: node movie-director-3d/compile.mjs movie-director-3d/examples/axe-head.json /tmp/grace-director
+      - uses: actions/upload-artifact@v4
+        with:
+          name: grace-director-compiled-example
+          path: /tmp/grace-director/

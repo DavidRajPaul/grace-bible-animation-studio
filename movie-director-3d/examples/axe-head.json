@@ -1,0 +1,251 @@
+{
+  "version": 1,
+  "id": "axe_head_demo",
+  "title": "The Axe Head That Floated — blocking test",
+  "source": "2 Kings 6:1–7; original dramatized test dialogue, not a scripture quotation",
+  "fps": 30,
+  "format": "9:16",
+  "actors": [
+    {
+      "id": "elisha",
+      "name": "Elisha",
+      "character": "characters/elisha.json",
+      "voice": "bm_george"
+    },
+    {
+      "id": "woodcutter",
+      "name": "Young woodcutter",
+      "character": "characters/woodcutter.json",
+      "voice": "am_michael"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "riverbank",
+      "duration": 12,
+      "environment": "environments/riverbank.glb",
+      "actors": [
+        {
+          "id": "elisha",
+          "position": [
+            {
+              "t": 0,
+              "value": [
+                -0.6,
+                0,
+                0
+              ]
+            }
+          ],
+          "heading": [
+            {
+              "t": 0,
+              "value": 60
+            }
+          ],
+          "motion": [
+            {
+              "t": 0,
+              "clip": "idle"
+            },
+            {
+              "t": 7,
+              "clip": "talk_gesture"
+            },
+            {
+              "t": 10,
+              "clip": "idle"
+            }
+          ],
+          "gaze": [
+            {
+              "t": 0,
+              "target": "woodcutter"
+            }
+          ]
+        },
+        {
+          "id": "woodcutter",
+          "position": [
+            {
+              "t": 0,
+              "value": [
+                1.4,
+                0,
+                0.2
+              ]
+            },
+            {
+              "t": 3,
+              "value": [
+                0.5,
+                0,
+                0.2
+              ]
+            }
+          ],
+          "heading": [
+            {
+              "t": 0,
+              "value": -90
+            },
+            {
+              "t": 3,
+              "value": -60
+            }
+          ],
+          "motion": [
+            {
+              "t": 0,
+              "clip": "walk"
+            },
+            {
+              "t": 3,
+              "clip": "talk_gesture"
+            },
+            {
+              "t": 7,
+              "clip": "idle"
+            }
+          ],
+          "expression": [
+            {
+              "t": 0,
+              "value": "sad"
+            },
+            {
+              "t": 10,
+              "value": "surprised"
+            }
+          ],
+          "gaze": [
+            {
+              "t": 0,
+              "target": "elisha"
+            }
+          ]
+        }
+      ],
+      "shots": [
+        {
+          "id": "wide",
+          "start": 0,
+          "end": 3,
+          "from": {
+            "position": [
+              2,
+              1.6,
+              5
+            ],
+            "target": [
+              0,
+              0.9,
+              0
+            ],
+            "fov": 42
+          }
+        },
+        {
+          "id": "woodcutter_close",
+          "start": 3,
+          "end": 7,
+          "from": {
+            "position": [
+              -0.3,
+              1.6,
+              2.5
+            ],
+            "target": [
+              0.5,
+              1.4,
+              0.2
+            ],
+            "fov": 30
+          }
+        },
+        {
+          "id": "elisha_close",
+          "start": 7,
+          "end": 10,
+          "from": {
+            "position": [
+              0.5,
+              1.5,
+              2.2
+            ],
+            "target": [
+              -0.6,
+              1.4,
+              0
+            ],
+            "fov": 30
+          }
+        },
+        {
+          "id": "reaction",
+          "start": 10,
+          "end": 12,
+          "from": {
+            "position": [
+              1,
+              1.6,
+              3.5
+            ],
+            "target": [
+              0,
+              1,
+              0
+            ],
+            "fov": 40
+          },
+          "to": {
+            "position": [
+              1,
+              1.5,
+              3
+            ],
+            "target": [
+              0,
+              1,
+              0
+            ],
+            "fov": 40
+          }
+        }
+      ],
+      "dialogue": [
+        {
+          "id": "lost",
+          "actor": "woodcutter",
+          "start": 3,
+          "end": 6.5,
+          "text": "My master, the axe head was borrowed!",
+          "audio": null,
+          "visemes": []
+        },
+        {
+          "id": "where",
+          "actor": "elisha",
+          "start": 7,
+          "end": 9.5,
+          "text": "Show me where it fell.",
+          "audio": null,
+          "visemes": []
+        }
+      ],
+      "wind": [
+        {
+          "t": 0,
+          "windStrength": 0.25,
+          "windDirectionDeg": 45
+        },
+        {
+          "t": 10,
+          "windStrength": 0.6,
+          "windDirectionDeg": 70
+        }
+      ],
+      "props": []
+    }
+  ]
+}
