@@ -1,0 +1,20 @@
+name: Web Studio 3D checks
+on:
+  push:
+    branches: ['chatgpt/web-studio-3d']
+    paths: ['web-studio-3d/**', '.github/workflows/web-studio-3d.yml']
+  pull_request:
+    paths: ['web-studio-3d/**', '.github/workflows/web-studio-3d.yml']
+permissions:
+  contents: read
+jobs:
+  syntax-schema:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          for f in web-studio-3d/*.mjs; do node --check "$f"; done
+          node web-studio-3d/schema.test.mjs
