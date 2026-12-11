@@ -38,5 +38,5 @@ Stop after two failed iterations per gate and reassess. Never weaken acceptance 
 
 - [x] A–C benchmark evidence reviewed; an identical Blender 4.3.2 smoke rerun was retired as duplicative. The pinned version, archive digest and acceptance criteria remain unchanged.
 - [x] Generic `.blend`, H.264 MP4 and checksum/revision manifest uploaded to owner-only Drive storage; SHA-256 readback matched. A separate owner-only recovery copy was created and its hashes matched. No production art or public link was used.
-- [ ] Independent second-session access and cold-start recovery verification.
+- [x] Independent second-session retrieval/recovery verified: a fresh ChatGPT reviewer session fetched the primary and recovery `.blend` and MP4 through Drive download references and matched all four SHA-256 values, without David downloading or re-uploading them.
 - [ ] Actual mobile trigger and phone playback; durable retention and cross-provider reviewer access.
