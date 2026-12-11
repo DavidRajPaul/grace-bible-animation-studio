@@ -1,6 +1,6 @@
 # INFRA-001D — infrastructure reassessment and private artifact strategy
 
-Status: **IN REVIEW** (2026-12-11). Source main: `96c698bbf7adf653cf014820e3a645eb24506a82`. Scope is infrastructure only; no production, animation, character, environment or style work.
+Status: **CLOSEOUT IN THIS PR** (2026-12-11). Source main: `96c698bbf7adf653cf014820e3a645eb24506a82`. Scope is infrastructure only; no production, animation, character, environment or style work.
 
 ## Benchmark decision
 
@@ -29,6 +29,6 @@ No private production asset was transferred or exposed. No paid storage or compu
 
 ## Handoff and open gates
 
-The exact next reviewer must open this PR head and independently verify the documentation and the owner-only Drive smoke/recovery copies using their own session and the connected Drive integration, without requiring David to download or re-upload files. Record the reviewer identity, reviewed PR head, file hashes, permission result and verdict before merging.
+Independent review round 1: a separate Codex agent `/root/infra_001d_independent_review` reviewed PR #21 at head `3c59a4b64f6d7041f0cb05751f662127c5cc1f4b` and returned **PASS WITH LIMITATIONS**. It reviewed the full diff and exact-head CI, confirmed no private Drive URLs/IDs or assets were added, then used a fresh Drive session to fetch both `.blend` and MP4 from primary and recovery folders. All four downloaded byte streams matched their expected SHA-256 values; both folders reported owner-only permissions. It did not play the MP4. The updated final PR head must receive a final exact-head review before merge.
 
 After this closeout, INFRA-002 is owned by ChatGPT: test mobile trigger, phone playback, exact revision labels and session-expiry/cold-start recovery. Overall G0 remains open. Do not start INFRA-002 in this session and do not start production.
