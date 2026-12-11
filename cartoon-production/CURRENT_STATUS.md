@@ -22,7 +22,7 @@ The preceding latest-head failure was run [48570859042](https://github.com/David
 
 The independent review passed the exact tested head `bb8554d6676422553a76d87dc51e8765e43278e9` against base `024605408d764a52c7f8dc9f9c24edfacd4cf4ee`. Both the smoke workflow and normal engine checks are green. PR #18 was merged as `68d67a08b6c1b3e67a1a90c5ca7ead5e5f2c74f9`; that was main at INFRA-001B task start.
 
-The **remote Blender capability** checkbox is complete. Overall G0 and production gates remain open: mobile manual trigger/phone playback, private storage and recovery, handoff recovery, and other required reviews are unverified. The Actions/Claude comparison and independent same-version reproduction are recorded below; Gemini/Jules assessment is still pending. This is a primitive diagnostic only. No animation/character production, Tripo credits or paid service was used.
+The **remote Blender capability** checkbox is complete. Overall G0 and production gates remain open: mobile manual trigger/phone playback, private storage and recovery, handoff recovery, and other required reviews are unverified. The Actions/Claude comparison and independent same-version reproduction are recorded below; Gemini's INFRA-001C run and independently verified shared output are recorded later below. Jules remains untested. This is a primitive diagnostic only. No animation/character production, Tripo credits or paid service was used.
 
 ## INFRA-001B closeout — remote PASS; independent same-version reproduction PASS
 
@@ -36,7 +36,21 @@ Compared results: Claude reported 8.216 s, 4 CPUs and 629892 KiB peak RSS; the i
 
 INFRA-001B is complete for remote execution and repeatability, with the original artifact-access limitation recorded above. Overall G0 and production remain open for mobile triggering and phone playback, private storage/recovery and handoff recovery. No paid compute, Tripo credits, animation or character work were used.
 
-**Next task owner: Gemini — INFRA-001C.** The complete task packet is in the shared PR #19 description. It asks Gemini/Jules to assess no-cost repository and remote Blender access, run the same pinned diagnostic only if available without payment, and return reviewable evidence. The next agent's receipt is not yet confirmed.
+## INFRA-001C closeout — Gemini remote PASS; shared artifact independently verified
+
+Gemini reported a no-cost Linux x86_64 sandbox run from clean main `e32fc6862e9fc0a38b270b692aaede32975d504d` with the repository smoke scripts unchanged. The reported environment was Linux 6.12.105+ on Debian 12, 2 logical CPUs, 7.8 GiB RAM, Blender 4.3.2 using 2 render threads, and FFmpeg 5.1.9. Both the primary Blender host and the official mirror redirector returned HTTP 403; Gemini downloaded the exact 4.3.2 archive from the official Clarkson mirror and reported that it matched the required SHA-256 `4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6`. Mesa EGL packages were unpacked locally without modifying system directories.
+
+Gemini reported a successful separate-process save/reopen, BLENDER_WORKBENCH render of 120 frames at 320×180/24 fps, and 5.000-second H.264 encode. Reported metrics were 10.922 s render time, 2 CPUs, 2 Blender threads and 447956 KiB peak RSS. Additional cost was $0; no paid compute/service, Tripo credit, animation, character work or rule change was used.
+
+The shared [Google Drive diagnostic ZIP](https://drive.google.com/file/d/1Tx3wtdk5Ngiwht20T_D4NVm9A25_woPo/view?usp=drivesdk) was independently downloaded by ChatGPT. It was exactly 129491 bytes and matched SHA-256 `026e7e17083488555e827bac1b0b0d14a18f02fd2ce562372c25e6b103bb8088`. All three entries in its `SHA256SUMS` passed: `infra_smoke.blend` `355de56cb9f5962e2439b657f0b2627a0236badd1fb2e092d4aa1801d96f52e0`; `infra_smoke.mp4` `848f2096029fed650fe3fb5949927604b96eef93859698c7b3bb25e08543728d`; and `render_report.json` `eea617fdff97e671fd4bb7a089dedde14e7549fa0028e8a5a78de0ea2e82e05d`. Additional members matched their supplied hashes: `ffprobe.json` `a8fbe97d47f3049b82fabbea0f7d17858918e6d857054ade27492cd64e153941`; `ffmpeg-version.txt` `89f3784ea959b6f597d99686cc047b1629fb7797f024b706b50b99a423b4f203`; and `SHA256SUMS` `017cb86f2d0cf2cb49bc80de844b28ba5644ae7d1350513fb6a63060bfebfa28`.
+
+Independent FFprobe inspection confirmed H.264, 320×180, 24/1 fps, 120 stored and decoded frames, and 5.000000 seconds. An error-strict FFmpeg decode completed for all 120 frames, and raw-frame MD5 inspection found 120 distinct frame hashes. This verifies the shared output files; the environment and source-archive download steps remain Gemini's execution report rather than a second download of the 368 MB Blender archive.
+
+Gemini could not push or create a PR because its sandbox had no GitHub credential and browser actuation was policy-blocked. Google Jules was not separately exercised. ChatGPT therefore owns this documentation-only closeout. The public anyone-with-link diagnostic transfer proves independent artifact sharing, but it does not satisfy the still-open private storage/recovery gate.
+
+Overall G0 and production remain open for mobile triggering and phone playback, private storage/recovery, and handoff recovery. No production work is authorized by this closeout.
+
+**Next task owner: ChatGPT — INFRA-001D, queued for a fresh session and not started here.** Reassess the remaining infrastructure benchmark/private-artifact strategy against the now-complete A–C evidence before any run. David owns no technical action.
 
 
 David's requested handoff policy is recorded in [PR #16](https://github.com/DavidRajPaul/grace-bible-animation-studio/pull/16). The outgoing agent delivers assigned task packets directly through a verified shared channel when available. David relays one complete prompt only if no direct route exists. Ordinary task completion states the next recommended action without a relay prompt.
