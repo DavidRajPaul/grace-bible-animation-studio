@@ -1,13 +1,13 @@
 # Pre-production gates
-No animation implementation until infrastructure and proposed governance reviewed. Check only on actual evidence with revision, reviewer and artifact.
+No animation implementation until infrastructure and proposed governance reviewed. Check only on actual evidence with revision, reviewer and artifact. **2026-12-11: the final INFRA-002B/R15B decision below supersedes older open infrastructure checkpoints; G0 is satisfied for the initial MVP style diagnostic only, subject to amendment merge. Later artistic, asset, rights and production gates remain open.**
 ## G0 feasibility and governance
-- [ ] David approves creative/governance choices; agents own technical review/merge; style not yet locked.
+- [x] David approves initial-MVP governance and documented recovery limitations (R15A/R15B); agents own technical review/merge. Creative style remains unlocked and requires David's G1 selection.
 - [x] At least one remote Blender environment actually creates/saves/reopens blend, renders 5-second MP4; logs, version, resource and cost metrics. Evidence: exact PR head, independent artifact verification and run links in CURRENT_STATUS.md.
 - [x] Compare viable agents and independent render. GitHub Actions, Claude Code, the independent same-version reproduction, and Gemini's no-cost remote run are recorded in CURRENT_STATUS.md. Gemini's shared ZIP was independently hash/metadata/decode verified; Claude's exact ephemeral files remain unavailable. Private storage resilience and separate reviewer access remain open.
 - [x] Authorized GitHub interface triggers the allowed render and the owner watches the revision-labelled private artifact on a real phone. Owner-approved R15A permits dispatch-origin equivalence when no agent-controlled mobile surface exists; run #6 and iPhone playback evidence satisfy this trigger/playback portion.
-- [ ] Private asset storage, license and provenance policy, public/private boundary, clean checkout and dependencies; no credit spend.
+- [x] Initial-MVP infrastructure: private storage/recovery verified under R15B; license/provenance and public/private policies documented (R07/R09/R10 and ASSET_WORLD_STANDARD), clean diagnostic checkout and pinned Blender dependencies evidenced in INFRA-001; no credit spend. Actual future asset rights/dependency completeness must be verified per asset before use.
 - [x] Legacy archive recoverability checked and open PR disposition reviewed; target <=2, hard cap 3 including drafts, no blind merges or destructive cleanup. GOV-001 retirement evidence and separate disposition review are recorded in [GOV-001.md](GOV-001.md). Private evidence recovery is partial.
-- [ ] One short task session, handoff, new session recovery tested; all-PR overlap scan and independent agent review/merge demonstrated; no David technical review.
+- [x] Bounded task, handoff and fresh-session recovery demonstrated; independent Claude review/merge evidence in GOV-001, PR #18 reviewer evidence and INFRA-002B Claude-to-ChatGPT readback in issue #26; no David technical review. Relay of agent-start prompt remains necessary where direct invocation is unavailable.
 ## G1 artistic and asset gates
 - [ ] Native Blender style comparison and approved canonical character/lighting/environment references; style locked only by David.
 - [ ] Two fixed appealing characters, front/side/three-quarter/back, proportions/colors stable, no deformation/skin/limb errors; expressions and natural locomotion test.
@@ -30,8 +30,8 @@ No animation implementation until infrastructure and proposed governance reviewe
 Stop after two failed iterations per gate and reassess. Never weaken acceptance criteria to claim success. Overall production gates remain OPEN/BLOCKED; this is a review document, not production evidence.
 
 ## Mobile-only owner gate (G0)
-- [ ] David can play private preview and compare versions on phone; simple render trigger; no mandatory desktop, code review or large manual file transfer.
-- [ ] Agent can independently recover native .blend and dependencies, review exact PR head, merge eligible technical PR, and record evidence; test separate agent's repository access or document relay fallback.
+- [x] Initial-MVP mobile infrastructure: David played the private diagnostic MP4 on iPhone; revision-labelled storage supports version identification and R15A authorized dispatch passed; no mandatory desktop/code review/large manual transfer. Actual visual version comparison is a STYLE-001 deliverable, not yet observed.
+- [x] Initial-MVP diagnostic native recovery and exact-byte verification by separate agent via private second provider, prior exact-head technical review/merge and relay fallback documented. Actual production asset dependency recovery still requires per-asset evidence.
 
 
 ### INFRA-001D evidence (2026-12-11)
@@ -82,3 +82,12 @@ No device-specific check remains open: real-iPhone playback passed, and dispatch
 - [ ] `INFRA-002B` must still verify durable cross-provider recovery and access by an independently assigned reviewer without David transferring large files.
 
 Next owner: ChatGPT. G0 and production remain closed until `INFRA-002B` passes.
+
+
+## INFRA-002B / R15B final initial-MVP disposition (2026-12-11)
+- [x] Claude established private second-provider backup and retrieved exact original four files; ChatGPT independently retrieved all four from that provider alone, checked SHA-256 against the expected hashes and all three entries in SHA256SUMS, and parsed the manifest. See [issue #26](https://github.com/DavidRajPaul/grace-bible-animation-studio/issues/26).
+- [x] David explicitly accepted dual-provider owner-controlled recovery with retention/account-loss limitations for the initial MVP, recorded as R15B. This is a scoped equivalence, not a successful account-loss or protected-retention test.
+- [ ] Before full-scale production: reassess and strengthen account-loss/branch-deletion/retention protection. Separate-account access remains unverified; do not represent it as passed.
+- [ ] STYLE-001: actual private matched native Blender comparisons, reviewer evidence and owner artistic selection. No style has been chosen, no production asset or episode authorized.
+
+G0 initial-MVP feasibility passes under R15A/R15B once this amendment is merged; G1 style diagnostic is the only next authorized task. Full-scale production/publication remain closed. Earlier unchecked historical recovery items above are preserved as historical evidence, superseded for the initial-MVP decision only.
