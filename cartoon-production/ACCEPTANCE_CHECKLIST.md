@@ -98,5 +98,5 @@ G0 initial-MVP feasibility passes under R15A/R15B once this amendment is merged;
 ## STYLE-001 / STYLE-001B decision checkpoint (2026-12-11)
 - [x] Native matched style comparison and refined C technical review, exact-byte private backup readback and explicit owner selection (see issue #28 and CURRENT_STATUS.md).
 - [x] Artistic direction selected: refined C cel-shaded 3D; no new rule amendment. This does not approve canonical asset references.
-- [ ] Actual revision-labelled style comparison played on David's phone (not explicitly confirmed; approval alone is not playback evidence).
-- [ ] Canonical character, environment and lighting references approved; fixed rigs and modular park validated. G1 remains open; ASSET-001A preparation only, issue #29.
+- [x] Actual revision-labelled STYLE-001B before/after comparison played on David's iPhone, explicitly owner-confirmed 2026-12-11 ([issue #28](https://github.com/DavidRajPaul/grace-bible-animation-studio/issues/28#issuecomment-7627516064)); not a claim that all original individual clips were played.
+- [ ] Canonical character, environment and lighting references approved; fixed rigs and modular park validated. G1 remains open; ASSET-001A preparation complete (#29); reference art ASSET-001B ready (#31), no production asset acceptance.
