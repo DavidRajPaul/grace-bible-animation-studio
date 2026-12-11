@@ -32,3 +32,11 @@ Stop after two failed iterations per gate and reassess. Never weaken acceptance 
 ## Mobile-only owner gate (G0)
 - [ ] David can play private preview and compare versions on phone; simple render trigger; no mandatory desktop, code review or large manual file transfer.
 - [ ] Agent can independently recover native .blend and dependencies, review exact PR head, merge eligible technical PR, and record evidence; test separate agent's repository access or document relay fallback.
+
+
+### INFRA-001D evidence (2026-12-11)
+
+- [x] A–C benchmark evidence reviewed; an identical Blender 4.3.2 smoke rerun was retired as duplicative. The pinned version, archive digest and acceptance criteria remain unchanged.
+- [x] Generic `.blend`, H.264 MP4 and checksum/revision manifest uploaded to owner-only Drive storage; SHA-256 readback matched. A separate owner-only recovery copy was created and its hashes matched. No production art or public link was used.
+- [x] Independent second-session retrieval/recovery verified: a fresh ChatGPT reviewer session fetched the primary and recovery `.blend` and MP4 through Drive download references and matched all four SHA-256 values, without David downloading or re-uploading them.
+- [ ] Actual mobile trigger and phone playback; durable retention and cross-provider reviewer access.
