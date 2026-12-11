@@ -5,6 +5,9 @@ on:
   push:
     branches:
       - chatgpt/infra-001a-blender-smoke
+    paths:
+      - .github/workflows/infra-001a-blender-smoke.yml
+      - infra/blender_smoke/**
 
 permissions:
   contents: read
@@ -27,8 +30,13 @@ jobs:
         run: |
           set -euo pipefail
           archive=blender-4.3.2-linux-x64.tar.xz
-          base=https://download.blender.org/release/Blender4.3
-          curl --fail --location --retry 3 --output "$archive" "$base/$archive"
+          primary=https://download.blender.org/release/Blender4.3
+          official_mirror=https://mirror.blender.org/release/Blender4.3
+          if ! curl --fail --location --retry 3 --output "$archive" "$primary/$archive"; then
+            rm -f "$archive"
+            echo "::warning::Primary Blender download returned an error; trying Blender's official mirror service."
+            curl --fail --location --retry 3 --output "$archive" "$official_mirror/$archive"
+          fi
           sha256sum --check infra/blender_smoke/blender-4.3.2-linux-x64.sha256
           mkdir blender-dist
           tar -xJf "$archive" --directory blender-dist --strip-components=1

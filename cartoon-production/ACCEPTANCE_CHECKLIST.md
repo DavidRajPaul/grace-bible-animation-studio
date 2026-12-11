@@ -2,7 +2,7 @@
 No animation implementation until infrastructure and proposed governance reviewed. Check only on actual evidence with revision, reviewer and artifact.
 ## G0 feasibility and governance
 - [ ] David approves creative/governance choices; agents own technical review/merge; style not yet locked.
-- [ ] At least one remote Blender environment actually creates/saves/reopens blend, renders 5-second MP4; logs, version, resource and cost metrics; compare viable agents and independent render.
+- [ ] At least one remote Blender environment actually creates/saves/reopens blend, renders 5-second MP4; logs, version, resource and cost metrics; compare viable agents and independent render. The earlier successful run is recorded in CURRENT_STATUS.md; keep this unchecked until the corrected PR head passes and its artifact is verified.
 - [ ] Mobile user manually triggers allowed render and watches artifact; private access, version metadata, retention/recovery verified.
 - [ ] Private asset storage, license and provenance policy, public/private boundary, clean checkout and dependencies; no credit spend.
 - [x] Legacy archive recoverability checked and open PR disposition reviewed; target <=2, hard cap 3 including drafts, no blind merges or destructive cleanup. GOV-001 retirement evidence and separate disposition review are recorded in [GOV-001.md](GOV-001.md). Private evidence recovery is partial.
