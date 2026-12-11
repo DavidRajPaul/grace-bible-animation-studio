@@ -39,7 +39,7 @@ Stop after two failed iterations per gate and reassess. Never weaken acceptance 
 - [x] A–C benchmark evidence reviewed; an identical Blender 4.3.2 smoke rerun was retired as duplicative. The pinned version, archive digest and acceptance criteria remain unchanged.
 - [x] Generic `.blend`, H.264 MP4 and checksum/revision manifest uploaded to owner-only Drive storage; SHA-256 readback matched. A separate owner-only recovery copy was created and its hashes matched. No production art or public link was used.
 - [x] Independent second-session retrieval/recovery verified: a fresh ChatGPT reviewer session fetched the primary and recovery `.blend` and MP4 through Drive download references and matched all four SHA-256 values, without David downloading or re-uploading them.
-- [ ] Actual mobile trigger and phone playback; durable retention and cross-provider reviewer access.
+- [ ] Actual mobile trigger; durable retention after account/provider loss; and separate-account/provider reviewer access. Phone playback and same-account agent-session recovery are verified.
 
 
 ### INFRA-002 evidence checkpoint (2026-12-11) — partial; G0 remains open
@@ -62,3 +62,14 @@ INFRA-002 remains OPEN/BLOCKED on the device-specific checks. Do not start produ
 - [ ] Verify access from a separate reviewer account/provider.
 
 INFRA-002 remains OPEN/BLOCKED on mobile GitHub triggering and the remaining storage/reviewer-access gates. No production work is authorized.
+
+
+### INFRA-002 fresh-session recovery recheck (2026-12-11)
+
+- [x] From public main `9860f2516625b9dfad0a8cfd4dd5b8ceba5f3904`, a later ChatGPT session independently rediscovered the private primary and recovery folders by the revision label `INFRA-002 run 6 e29fc25`.
+- [x] Both folders contained the revision-labelled `.blend`, playable MP4, `manifest.json` and `SHA256SUMS`; every item reported `shared=false` with owner-only permission.
+- [x] Drive-reported SHA-256 values matched across primary/recovery copies and the stored checksum list: `.blend` `1aebf5e32b50dfc633d4310a4be85de705fcfc9a238b8f6296ae8a4c2fa9be93`; MP4 `5e7b256314639f4d474107a3ec1279ca446dc27a9b5cea22ed03454a04bbddba`; manifest `23df0f15a5daf7e39888561e6e8c036db5db2a587a00e4542c94c02e5e4554bb`; checksum file `9fccaceebd939ae482228df5832b7d166f462765dd5f4782e7c07c2c1396ff1e`.
+- [x] Same-account recovery after an agent/chat session boundary required no David download, re-upload or technical action.
+- [ ] Recovery after Google authentication/account/provider loss remains unverified; this recheck does not prove independent-account access or indefinite retention.
+
+The GitHub Mobile trigger remains the only open device-specific check. G0 and production remain closed.
