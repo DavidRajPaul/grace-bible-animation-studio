@@ -47,7 +47,7 @@ Stop after two failed iterations per gate and reassess. Never weaken acceptance 
 - [x] Desktop-browser `workflow_dispatch` to public GitHub Actions run #6 / 48720463944 at source `e29fc25b560c648965e07cae7fa480094d462cb1` succeeded; pinned Blender 4.3.2 smoke workflow and criteria were not changed.
 - [x] Private primary/recovery storage, owner-only permissions, full source/run/revision manifest, checksums and byte-identical fresh-session same-account recovery verified for the generic diagnostic files.
 - [x] Authorized GitHub dispatch plus real-phone playback accepted under owner-approved R15A. Run #6 was dispatched from desktop web at source `e29fc25b560c648965e07cae7fa480094d462cb1`; David played the matching private MP4 on his iPhone. No claim is made that the phone dispatched the run.
-- [ ] Play the private MP4 on an actual phone. Container metadata alone is not playback evidence.
+- [x] Play the private MP4 on an actual phone. David confirmed playback on his iPhone with two owner-observed screenshots; container metadata alone was not treated as sufficient.
 - [ ] Verify durable retention and recovery after provider/account failure; the GitHub artifact expires 2026-12-25 and Drive retention is unverified.
 - [ ] Verify access through a separate reviewer account/provider. Same-account fresh-session retrieval is the only independent recovery path tested.
 
