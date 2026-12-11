@@ -82,3 +82,10 @@ For recovery, owner-only Drive folders titled “Independent Cartoon Studio — 
 Costs: no purchase, paid service or Tripo credit; no additional charge was reported for this public-runner workflow. No production, art, character or animation work was started. Blender 4.3.2 and the approved checksum/acceptance criteria remain unchanged.
 
 **Task state: INFRA-002 remains OPEN / BLOCKED on device-specific evidence. Next owner: ChatGPT.** Next action is to use an authorized real mobile device/session to dispatch the workflow and play the private MP4, then record the observed account/device and result. If no authorized mobile surface becomes available, document the blocker and keep G0/production closed; David has no technical task in this closeout.
+
+
+### INFRA-002 mobile playback evidence update (2026-12-11)
+
+David reports that he opened the owner-only Drive preview for `infra-002-e29fc25-run6.mp4` on his iPhone and the video played. He attached two screenshots from playback in the task conversation. Record **phone playback PASS (owner-observed)**. The file remains owner-only in Drive (`shared=false`; sole owner permission), and its SHA-256 is `5e7b256314639f4d474107a3ec1279ca446dc27a9b5cea22ed03454a04bbddba`. No public link was created and no production asset was involved. The screenshots remain conversation evidence and were not added to public Git.
+
+The GitHub mobile-app/interface trigger remains **UNVERIFIED**. The available computer-control surface still exposes only a remote desktop Chrome browser and no iPhone/native mobile controls; the previously verified dispatch was desktop web UI. No GitHub action is assigned to David. ChatGPT remains owner of finding an authorized mobile test surface or reporting the exact capability blocker. Durable retention and separate-account/provider reviewer access also remain open; G0 and production stay closed.
