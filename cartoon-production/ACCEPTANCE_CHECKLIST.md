@@ -93,3 +93,10 @@ Next owner: ChatGPT. G0 and production remain closed until `INFRA-002B` passes.
 - [ ] STYLE-001: actual private matched native Blender comparisons, reviewer evidence and owner artistic selection. No style has been chosen, no production asset or episode authorized.
 
 G0 initial-MVP feasibility passes under R15A/R15B once this amendment is merged; G1 style diagnostic is the only next authorized task. Full-scale production/publication remain closed. Earlier unchecked historical recovery items above are preserved as historical evidence, superseded for the initial-MVP decision only.
+
+
+## STYLE-001 / STYLE-001B decision checkpoint (2026-12-11)
+- [x] Native matched style comparison and refined C technical review, exact-byte private backup readback and explicit owner selection (see issue #28 and CURRENT_STATUS.md).
+- [x] Artistic direction selected: refined C cel-shaded 3D; no new rule amendment. This does not approve canonical asset references.
+- [ ] Actual revision-labelled style comparison played on David's phone (not explicitly confirmed; approval alone is not playback evidence).
+- [ ] Canonical character, environment and lighting references approved; fixed rigs and modular park validated. G1 remains open; ASSET-001A preparation only, issue #29.
