@@ -10,11 +10,11 @@ One session = one bounded task, suggested 1–3 acceptance criteria, one branch/
 - Update a compact CURRENT_STATUS and task board in shared docs before ending; include exact next-session instruction. Keep large logs/artifacts outside conversation. New session reads AGENTS instructions, constitution, task packet and status, confirms scope; cold-start recovery test with another agent.
 ## Initial task board
 GOV-001 ChatGPT + independent agent: triage #8–14, verify recoverable exact heads and private evidence, resolve obsolete vs portable work, finish #15 review; reduce open PRs to <=3 before new PRs. COMPLETE. #8–14 retired with recoverable refs, #15 merged. Follow-on session work is INFRA-001A. See [closeout](CURRENT_STATUS.md).
-INFRA-001A ChatGPT: verify actual remote Blender executable or bpy, headless render, save/reopen blend, 5-second MP4, metrics and artifact retrieval. OPEN.
-INFRA-001B Claude: same test using Claude Code remote; OPEN.
+INFRA-001A ChatGPT: COMPLETE — public GitHub Actions Ubuntu 24.04 smoke PASS on exact PR head `bb8554d6676422553a76d87dc51e8765e43278e9`, run 48683060626. Blender 4.3.2 archive SHA-256 pinned and verified; saved/reopened native .blend; 120-frame 320×180, 24 fps 5.000s H.264; render 14.357 s; 4 logical CPUs, 2 threads, peak RSS 631228 KiB; zero charge. Artifact 16472611899 (ZIP SHA-256 f003833ce6e094d2abbe775a44e4bd058e68c23bf1e9563e9440c859c313e3de) independently verified. Primary URL succeeded; mirror fallback remains checksum-guarded but was not exercised. Mobile/private storage remain open.
+INFRA-001B Claude: NEXT — compare the same diagnostic through Claude Code remote after INFRA-001A merges. Direct task packet is posted and verified readable in PR #18 comment 7605633257. No animation/character work; zero-cost route only.
 INFRA-001C Gemini: same via Gemini/Jules if available, test Git transfer; OPEN.
 INFRA-001D ChatGPT: independent GitHub Actions or other approved remote benchmark, pin Blender version and dependencies, private artifact strategy, cost/time; OPEN. No paid spend.
-INFRA-002 ChatGPT: mobile workflow dispatch and playable artifact retrieval, permission checks, revision labels and cold-start recovery. BLOCKED on viable host.
+INFRA-002 ChatGPT: verify mobile workflow dispatch, phone playback, permissions, revision labels and cold-start recovery using the public runner. OPEN.
 STYLE-001 Gemini + Claude: three native style comparisons under same geometry/camera/lighting; David selects. BLOCKED.
 ASSET-001 Claude/Gemini: fixed two rigs, modular park and props; BLOCKED on style + infra.
 PILOT-001 all: 45-second audiovisual acceptance; BLOCKED.
