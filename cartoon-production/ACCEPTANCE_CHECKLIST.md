@@ -3,7 +3,7 @@ No animation implementation until infrastructure and proposed governance reviewe
 ## G0 feasibility and governance
 - [x] David approves initial-MVP governance and documented recovery limitations (R15A/R15B); agents own technical review/merge. Creative style remains unlocked and requires David's G1 selection.
 - [x] At least one remote Blender environment actually creates/saves/reopens blend, renders 5-second MP4; logs, version, resource and cost metrics. Evidence: exact PR head, independent artifact verification and run links in CURRENT_STATUS.md.
-- [x] Compare viable agents and independent render. GitHub Actions, Claude Code, the independent same-version reproduction, and Gemini's no-cost remote run are recorded in CURRENT_STATUS.md. Gemini's shared ZIP was independently hash/metadata/decode verified; Claude's exact ephemeral files remain unavailable. Private storage resilience and separate reviewer access remain open.
+- [x] Compare viable agents and independent render. GitHub Actions, Claude Code, the independent same-version reproduction, and Gemini's no-cost remote run are recorded in CURRENT_STATUS.md. Gemini's shared ZIP was independently hash/metadata/decode verified; Claude's exact ephemeral files remain unavailable. Initial-MVP private cross-provider recovery and independent reviewer access are recorded in the R15B closeout below; separate-account loss resilience remains unverified.
 - [x] Authorized GitHub interface triggers the allowed render and the owner watches the revision-labelled private artifact on a real phone. Owner-approved R15A permits dispatch-origin equivalence when no agent-controlled mobile surface exists; run #6 and iPhone playback evidence satisfy this trigger/playback portion.
 - [x] Initial-MVP infrastructure: private storage/recovery verified under R15B; license/provenance and public/private policies documented (R07/R09/R10 and ASSET_WORLD_STANDARD), clean diagnostic checkout and pinned Blender dependencies evidenced in INFRA-001; no credit spend. Actual future asset rights/dependency completeness must be verified per asset before use.
 - [x] Legacy archive recoverability checked and open PR disposition reviewed; target <=2, hard cap 3 including drafts, no blind merges or destructive cleanup. GOV-001 retirement evidence and separate disposition review are recorded in [GOV-001.md](GOV-001.md). Private evidence recovery is partial.
@@ -30,8 +30,10 @@ No animation implementation until infrastructure and proposed governance reviewe
 Stop after two failed iterations per gate and reassess. Never weaken acceptance criteria to claim success. Overall production gates remain OPEN/BLOCKED; this is a review document, not production evidence.
 
 ## Mobile-only owner gate (G0)
-- [x] Initial-MVP mobile infrastructure: David played the private diagnostic MP4 on iPhone; revision-labelled storage supports version identification and R15A authorized dispatch passed; no mandatory desktop/code review/large manual transfer. Actual visual version comparison is a STYLE-001 deliverable, not yet observed.
-- [x] Initial-MVP diagnostic native recovery and exact-byte verification by separate agent via private second provider, prior exact-head technical review/merge and relay fallback documented. Actual production asset dependency recovery still requires per-asset evidence.
+- [x] Initial-MVP mobile infrastructure: David played the private diagnostic MP4 on iPhone; revision-labelled storage supports version identification and R15A authorized dispatch passed; no mandatory desktop/code review/large manual transfer. 
+- [ ] Actual visual version comparison on David's phone is a STYLE-001 deliverable, not yet observed; keep this owner-facing acceptance open until the comparison is played.
+- [x] Initial-MVP diagnostic native recovery and exact-byte verification by separate agent via private second provider, prior exact-head technical review/merge and relay fallback documented. 
+- [ ] Actual production asset dependency recovery still requires per-asset evidence before production use.
 
 
 ### INFRA-001D evidence (2026-12-11)
