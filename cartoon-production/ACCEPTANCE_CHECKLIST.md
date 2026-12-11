@@ -3,8 +3,8 @@ No animation implementation until infrastructure and proposed governance reviewe
 ## G0 feasibility and governance
 - [ ] David approves creative/governance choices; agents own technical review/merge; style not yet locked.
 - [x] At least one remote Blender environment actually creates/saves/reopens blend, renders 5-second MP4; logs, version, resource and cost metrics. Evidence: exact PR head, independent artifact verification and run links in CURRENT_STATUS.md.
-- [x] Compare viable agents and independent render. GitHub Actions, Claude Code, the independent same-version reproduction, and Gemini's no-cost remote run are recorded in CURRENT_STATUS.md. Gemini's shared ZIP was independently hash/metadata/decode verified; Claude's exact ephemeral files remain unavailable. Mobile/private storage, mobile trigger and handoff recovery remain open.
-- [ ] Mobile user manually triggers allowed render and watches artifact; private access, version metadata, retention/recovery verified.
+- [x] Compare viable agents and independent render. GitHub Actions, Claude Code, the independent same-version reproduction, and Gemini's no-cost remote run are recorded in CURRENT_STATUS.md. Gemini's shared ZIP was independently hash/metadata/decode verified; Claude's exact ephemeral files remain unavailable. Private storage resilience and separate reviewer access remain open.
+- [x] Authorized GitHub interface triggers the allowed render and the owner watches the revision-labelled private artifact on a real phone. Owner-approved R15A permits dispatch-origin equivalence when no agent-controlled mobile surface exists; run #6 and iPhone playback evidence satisfy this trigger/playback portion.
 - [ ] Private asset storage, license and provenance policy, public/private boundary, clean checkout and dependencies; no credit spend.
 - [x] Legacy archive recoverability checked and open PR disposition reviewed; target <=2, hard cap 3 including drafts, no blind merges or destructive cleanup. GOV-001 retirement evidence and separate disposition review are recorded in [GOV-001.md](GOV-001.md). Private evidence recovery is partial.
 - [ ] One short task session, handoff, new session recovery tested; all-PR overlap scan and independent agent review/merge demonstrated; no David technical review.
@@ -39,29 +39,29 @@ Stop after two failed iterations per gate and reassess. Never weaken acceptance 
 - [x] A–C benchmark evidence reviewed; an identical Blender 4.3.2 smoke rerun was retired as duplicative. The pinned version, archive digest and acceptance criteria remain unchanged.
 - [x] Generic `.blend`, H.264 MP4 and checksum/revision manifest uploaded to owner-only Drive storage; SHA-256 readback matched. A separate owner-only recovery copy was created and its hashes matched. No production art or public link was used.
 - [x] Independent second-session retrieval/recovery verified: a fresh ChatGPT reviewer session fetched the primary and recovery `.blend` and MP4 through Drive download references and matched all four SHA-256 values, without David downloading or re-uploading them.
-- [ ] Actual mobile trigger; durable retention after account/provider loss; and separate-account/provider reviewer access. Phone playback and same-account agent-session recovery are verified.
+- [ ] Durable retention after account/provider loss and separate-account/provider reviewer access. Authorized dispatch, phone playback and same-account agent-session recovery are verified under owner-approved R15A.
 
 
 ### INFRA-002 evidence checkpoint (2026-12-11) — partial; G0 remains open
 
 - [x] Desktop-browser `workflow_dispatch` to public GitHub Actions run #6 / 48720463944 at source `e29fc25b560c648965e07cae7fa480094d462cb1` succeeded; pinned Blender 4.3.2 smoke workflow and criteria were not changed.
 - [x] Private primary/recovery storage, owner-only permissions, full source/run/revision manifest, checksums and byte-identical fresh-session same-account recovery verified for the generic diagnostic files.
-- [ ] Trigger through GitHub mobile app/UI. Desktop-sized browser dispatch is not mobile evidence.
+- [x] Authorized GitHub dispatch plus real-phone playback accepted under owner-approved R15A. Run #6 was dispatched from desktop web at source `e29fc25b560c648965e07cae7fa480094d462cb1`; David played the matching private MP4 on his iPhone. No claim is made that the phone dispatched the run.
 - [ ] Play the private MP4 on an actual phone. Container metadata alone is not playback evidence.
 - [ ] Verify durable retention and recovery after provider/account failure; the GitHub artifact expires 2026-12-25 and Drive retention is unverified.
 - [ ] Verify access through a separate reviewer account/provider. Same-account fresh-session retrieval is the only independent recovery path tested.
 
-INFRA-002 remains OPEN/BLOCKED on the device-specific checks. Do not start production or infer owner approval from this diagnostic.
+INFRA-002 remains OPEN on durable recovery and separate reviewer-access checks. The trigger/playback portion is complete under R15A. Do not start production until the remaining G0 checks pass.
 
 
 ### INFRA-002 mobile playback update (2026-12-11)
 
 - [x] Playable private MP4 opened and played on David's iPhone, confirmed by David with two attached screenshots (owner-observed evidence; no screenshots or private URLs committed publicly).
-- [ ] Trigger workflow from GitHub mobile app/interface; only desktop web UI dispatch is verified.
+- [x] Dispatch-origin requirement amended by David under R15A: verified desktop-web dispatch plus verified real-iPhone playback satisfies this gate when no agent mobile-control surface exists.
 - [ ] Verify durable retention/recovery after provider or account failure.
 - [ ] Verify access from a separate reviewer account/provider.
 
-INFRA-002 remains OPEN/BLOCKED on mobile GitHub triggering and the remaining storage/reviewer-access gates. No production work is authorized.
+INFRA-002 remains OPEN on durable storage/recovery and separate reviewer-access gates. The GitHub trigger/phone-playback gate is complete under R15A. No production work is authorized yet.
 
 
 ### INFRA-002 fresh-session recovery recheck (2026-12-11)
@@ -72,4 +72,13 @@ INFRA-002 remains OPEN/BLOCKED on mobile GitHub triggering and the remaining sto
 - [x] Same-account recovery after an agent/chat session boundary required no David download, re-upload or technical action.
 - [ ] Recovery after Google authentication/account/provider loss remains unverified; this recheck does not prove independent-account access or indefinite retention.
 
-The GitHub Mobile trigger remains the only open device-specific check. G0 and production remain closed.
+No device-specific check remains open: real-iPhone playback passed, and dispatch-origin equivalence was owner-approved under R15A. G0 and production remain closed on durable recovery and separate reviewer access.
+
+
+### Owner-approved mobile dispatch amendment (2026-12-11)
+
+- [x] David explicitly approved replacing the GitHub Mobile dispatch-origin requirement with the R15A evidence combination: authorized GitHub dispatch, exact revision/run/checksums, owner-only artifact storage, and actual private MP4 playback on his iPhone.
+- [x] Run #6 / `48720463944` and the owner-observed iPhone playback evidence satisfy the amended trigger/playback gate. This does not claim that the phone initiated the run.
+- [ ] `INFRA-002B` must still verify durable cross-provider recovery and access by an independently assigned reviewer without David transferring large files.
+
+Next owner: ChatGPT. G0 and production remain closed until `INFRA-002B` passes.
