@@ -22,7 +22,7 @@ The preceding latest-head failure was run [48570859042](https://github.com/David
 
 The independent review passed the exact tested head `bb8554d6676422553a76d87dc51e8765e43278e9` against base `024605408d764a52c7f8dc9f9c24edfacd4cf4ee`. Both the smoke workflow and normal engine checks are green. PR #18 was merged as `68d67a08b6c1b3e67a1a90c5ca7ead5e5f2c74f9`; that was main at INFRA-001B task start.
 
-The **remote Blender capability** checkbox is complete. Overall G0 and production gates remain open: mobile manual trigger/phone playback, private storage and recovery, handoff recovery, and other required reviews are unverified. The Actions/Claude comparison and independent same-version reproduction are recorded below; Gemini's INFRA-001C run and independently verified shared output are recorded in the next section. Jules remains untested. This is a primitive diagnostic only. No animation/character production, Tripo credits or paid service was used.
+The **remote Blender capability** checkbox is complete. Overall G0 and production gates remain open: mobile manual trigger/phone playback, private storage and recovery, handoff recovery, and other required reviews are unverified. The Actions/Claude comparison and independent same-version reproduction are recorded below; Gemini's INFRA-001C run and independently verified shared output are recorded later below. Jules remains untested. This is a primitive diagnostic only. No animation/character production, Tripo credits or paid service was used.
 
 ## INFRA-001B closeout — remote PASS; independent same-version reproduction PASS
 
