@@ -52,3 +52,13 @@ Stop after two failed iterations per gate and reassess. Never weaken acceptance 
 - [ ] Verify access through a separate reviewer account/provider. Same-account fresh-session retrieval is the only independent recovery path tested.
 
 INFRA-002 remains OPEN/BLOCKED on the device-specific checks. Do not start production or infer owner approval from this diagnostic.
+
+
+### INFRA-002 mobile playback update (2026-12-11)
+
+- [x] Playable private MP4 opened and played on David's iPhone, confirmed by David with two attached screenshots (owner-observed evidence; no screenshots or private URLs committed publicly).
+- [ ] Trigger workflow from GitHub mobile app/interface; only desktop web UI dispatch is verified.
+- [ ] Verify durable retention/recovery after provider or account failure.
+- [ ] Verify access from a separate reviewer account/provider.
+
+INFRA-002 remains OPEN/BLOCKED on mobile GitHub triggering and the remaining storage/reviewer-access gates. No production work is authorized.
