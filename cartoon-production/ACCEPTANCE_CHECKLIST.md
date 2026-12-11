@@ -40,3 +40,15 @@ Stop after two failed iterations per gate and reassess. Never weaken acceptance 
 - [x] Generic `.blend`, H.264 MP4 and checksum/revision manifest uploaded to owner-only Drive storage; SHA-256 readback matched. A separate owner-only recovery copy was created and its hashes matched. No production art or public link was used.
 - [x] Independent second-session retrieval/recovery verified: a fresh ChatGPT reviewer session fetched the primary and recovery `.blend` and MP4 through Drive download references and matched all four SHA-256 values, without David downloading or re-uploading them.
 - [ ] Actual mobile trigger and phone playback; durable retention and cross-provider reviewer access.
+
+
+### INFRA-002 evidence checkpoint (2026-12-11) — partial; G0 remains open
+
+- [x] Desktop-browser `workflow_dispatch` to public GitHub Actions run #6 / 48720463944 at source `e29fc25b560c648965e07cae7fa480094d462cb1` succeeded; pinned Blender 4.3.2 smoke workflow and criteria were not changed.
+- [x] Private primary/recovery storage, owner-only permissions, full source/run/revision manifest, checksums and byte-identical fresh-session same-account recovery verified for the generic diagnostic files.
+- [ ] Trigger through GitHub mobile app/UI. Desktop-sized browser dispatch is not mobile evidence.
+- [ ] Play the private MP4 on an actual phone. Container metadata alone is not playback evidence.
+- [ ] Verify durable retention and recovery after provider/account failure; the GitHub artifact expires 2026-12-25 and Drive retention is unverified.
+- [ ] Verify access through a separate reviewer account/provider. Same-account fresh-session retrieval is the only independent recovery path tested.
+
+INFRA-002 remains OPEN/BLOCKED on the device-specific checks. Do not start production or infer owner approval from this diagnostic.
